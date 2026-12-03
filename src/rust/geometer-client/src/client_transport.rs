@@ -143,6 +143,10 @@ async fn observe_shutdown_response(
             .diagnostics
             .iter()
             .any(|diagnostic| diagnostic.code == "geometer.transport.server_shutting_down"),
+        OperationOutcome::C0(OperationOutcomeC0::Failure(value)) => value
+            .diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == "geometer.transport.server_shutting_down"),
         _ => false,
     };
     if rejected {

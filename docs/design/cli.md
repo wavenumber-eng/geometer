@@ -50,26 +50,27 @@ Projection CLI options:
 - `--outline-algorithm <mesh-shadow|fast-mesh-shadow>`
 - `--deflection-mode <absolute|bbox-relative>`
 - `--deflection-coefficient <value>`
+- `--line-mode <lines|arcs|curves>` (default `lines` for legacy A0 commands; `arcs` for C0 operations)
+- `--arc-tolerance <mm>` (default `0.005` mm = 5 µm)
 
 Fast vector detail and Fast Mesh Shadow are the defaults when the algorithm
-selectors are omitted. The selectors can explicitly request an older compatible
-counterpart for model/STEP projection.
+selectors are omitted. For outlines, `--outline-algorithm mesh-shadow` selects
+the older Clipper2 triangle-union path.
 
 The direct projection commands expose the common selectors above. The `run`
-request is the file-oriented route for the full canonical nested `fast` block,
+request is the file-oriented route for the full nested `fast` options block,
 including boundary, crease, silhouette, hidden-line, coplanar-seam, tolerance,
-and resource-limit controls. Canonical angles such as `crease_angle_rad` are
+and resource-limit controls. Angles such as `crease_angle_rad` are in
 radians; the browser demos convert their degree controls at the UI boundary.
 See [HLR Projection A0](hlr-projection-a0.md#fast-controls) for every member,
 default, unit, and compatibility alias.
 
-`mesh-project-hlr` accepts the governed indexed-triangle-mesh A0 packet and
+`mesh-project-hlr` accepts the indexed-triangle-mesh A0 packet and
 writes `geometry.hlr_projection.result.a0`. With no options file, it selects
 Fast detail and Fast mesh-shadow, the only applicable mesh backends. Its
-optional `--options` file is a strict canonical
-`geometry.hlr_projection.options.a0` object. The equivalent batch operation is
-`mesh_hlr_projection_json`, with `mesh_path`, `output_path`, and optional
-canonical `options`; batch-level options are applied first.
+optional `--options` file is a strict `geometry.hlr_projection.options.a0` JSON
+object. The equivalent batch operation is `mesh_hlr_projection_json`, taking
+`mesh_path`, `output_path`, and optional `options`; batch-level options apply first.
 
 STEP-to-GLB CLI options:
 

@@ -2,6 +2,7 @@
 
 #include "fast_hlr_occt.h"
 #include "fast_mesh_shadow_outline.h"
+#include "illustration_curves.h"
 #include "mesh_shadow_outline.h"
 #include "step_xcaf_root_frame.h"
 
@@ -548,25 +549,53 @@ int step_hlr_projection_from_bytes(const unsigned char* step_data, std::size_t s
             {
                 const auto fast_start = std::chrono::high_resolution_clock::now();
                 ProjectedModeGeometry hidden_geometry;
-                const int fast_code = project_fast_hlr_detail(
-                    fast_prepared, view, options.fast, &projected_view.detail,
-                    options.fast.include_hidden ? &hidden_geometry : nullptr, nullptr, status);
-                if (fast_code != 0)
+                if (options.fast.chain_paths || options.fast.fit_arcs || options.fast.fit_beziers)
                 {
-                    return fast_code;
+                    const int fast_code = project_fast_hlr_detail_with_scale(
+                        fast_prepared, view, options.fast, scale, &projected_view.detail,
+                        options.fast.include_hidden ? &hidden_geometry : nullptr, nullptr, status);
+                    if (fast_code != 0)
+                    {
+                        return fast_code;
+                    }
+                    if (options.fast.include_hidden)
+                    {
+                        projected_view.detail.segments.insert(projected_view.detail.segments.end(),
+                                                              hidden_geometry.segments.begin(),
+                                                              hidden_geometry.segments.end());
+                        projected_view.detail.arcs.insert(projected_view.detail.arcs.end(),
+                                                          hidden_geometry.arcs.begin(),
+                                                          hidden_geometry.arcs.end());
+                        projected_view.detail.beziers.insert(projected_view.detail.beziers.end(),
+                                                             hidden_geometry.beziers.begin(),
+                                                             hidden_geometry.beziers.end());
+                        projected_view.detail.paths.insert(projected_view.detail.paths.end(),
+                                                           hidden_geometry.paths.begin(),
+                                                           hidden_geometry.paths.end());
+                    }
                 }
-                if (options.fast.include_hidden)
+                else
                 {
-                    projected_view.detail.segments.insert(projected_view.detail.segments.end(),
-                                                          hidden_geometry.segments.begin(),
-                                                          hidden_geometry.segments.end());
+                    const int fast_code = project_fast_hlr_detail(
+                        fast_prepared, view, options.fast, &projected_view.detail,
+                        options.fast.include_hidden ? &hidden_geometry : nullptr, nullptr, status);
+                    if (fast_code != 0)
+                    {
+                        return fast_code;
+                    }
+                    if (options.fast.include_hidden)
+                    {
+                        projected_view.detail.segments.insert(projected_view.detail.segments.end(),
+                                                              hidden_geometry.segments.begin(),
+                                                              hidden_geometry.segments.end());
+                    }
+                    std::set<SegmentKey> fast_segment_keys;
+                    for (const ProjectedSegment& segment : projected_view.detail.segments)
+                    {
+                        add_segment(&fast_segment_keys, segment, scale);
+                    }
+                    projected_view.detail = geometry_from_keys(fast_segment_keys, scale);
                 }
-                std::set<SegmentKey> fast_segment_keys;
-                for (const ProjectedSegment& segment : projected_view.detail.segments)
-                {
-                    add_segment(&fast_segment_keys, segment, scale);
-                }
-                projected_view.detail = geometry_from_keys(fast_segment_keys, scale);
                 timings.hlr_ms += elapsed_ms(fast_start);
             }
             if (options.output_outline &&
@@ -574,6 +603,12 @@ int step_hlr_projection_from_bytes(const unsigned char* step_data, std::size_t s
             {
                 const auto outline_start = std::chrono::high_resolution_clock::now();
                 projected_view.outline = mesh_shadow_outline_geometry(shape, view, options, scale);
+                if (options.fast.chain_paths || options.fast.fit_arcs || options.fast.fit_beziers)
+                {
+                    illustration_detail::fit_projected_mode_geometry(
+                        &projected_view.outline, {options.fast.fit_arcs, options.fast.fit_beziers,
+                                                  options.fast.arc_tolerance_mm});
+                }
                 timings.extract_ms += elapsed_ms(outline_start);
             }
             else if (needs_fast_outline)
@@ -591,6 +626,11 @@ int step_hlr_projection_from_bytes(const unsigned char* step_data, std::size_t s
             if (options.output_bbox)
             {
                 projected_view.bbox = projected_shape_bbox_geometry(shape, view, scale);
+                if (options.fast.chain_paths)
+                {
+                    illustration_detail::fit_projected_mode_geometry(
+                        &projected_view.bbox, {false, false, options.fast.arc_tolerance_mm});
+                }
             }
             output.views.push_back(std::move(projected_view));
         }

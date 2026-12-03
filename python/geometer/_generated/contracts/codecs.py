@@ -20,14 +20,20 @@ from .models import (
     IpcShutdownAckA0,
     IpcWelcomeA0,
     IpcRequestB0,
+    IpcRequestC0,
     HlrProjectionResultB0,
     MeshHlrProjectionRequestB0,
+    HlrProjectionResultC0,
+    MeshHlrProjectionRequestC0,
     MeshIllustrationInputA0,
     MeshIllustrationResultA0,
     MeshIllustrationStyleA0,
     MeshIllustrationInputB0,
     MeshIllustrationRequestB0,
     MeshIllustrationResultB0,
+    MeshIllustrationInputC0,
+    MeshIllustrationRequestC0,
+    MeshIllustrationResultC0,
     MeshIllustrationGeometryA0,
     MeshIllustrationGeometryInputA0,
     MeshIllustrationGeometryRequestA0,
@@ -36,9 +42,15 @@ from .models import (
     MeshIllustrationGeometryInputB0,
     MeshIllustrationGeometryRequestB0,
     MeshIllustrationGeometryResultB0,
+    MeshIllustrationGeometryC0,
+    MeshIllustrationGeometryInputC0,
+    MeshIllustrationGeometryRequestC0,
+    MeshIllustrationGeometryResultC0,
     MeshIllustrationRequestA0,
     ModelBoundsOptionsA0,
     ModelBoundsResultA0,
+    ModelHlrProjectionRequestC0,
+    ModelHlrProjectionResultC0,
     ModelIllustrationGeometryRequestA0,
     ModelIllustrationGeometryResultA0,
     ModelIllustrationRequestA0,
@@ -47,11 +59,16 @@ from .models import (
     ModelIllustrationGeometryResultB0,
     ModelIllustrationRequestB0,
     ModelIllustrationResultB0,
+    ModelIllustrationGeometryRequestC0,
+    ModelIllustrationGeometryResultC0,
+    ModelIllustrationRequestC0,
+    ModelIllustrationResultC0,
     MeshCollectionA0,
     ModelTessellationRequestA0,
     ModelTessellationResultA0,
     OperationOutcomeA0,
     OperationOutcomeB0,
+    OperationOutcomeC0,
     StepTopologyAnalyzeRecoveryRequestA0,
     StepTopologyAnalyzeRecoveryResultA0,
     StepTopologyApplyHierarchyRequestA0,
@@ -2568,6 +2585,61 @@ DECLARATIONS: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    "Wavenumber.Geometer.Contracts.IpcC0.IpcRequestC0": {
+        "kind": "object",
+        "properties": {
+            "operation": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "string",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_length": 1,
+                    "max_length": 128,
+                },
+                "field": "operation",
+            },
+            "request": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IpcC0.IpcRequestValueC0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "request",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.IpcC0.IpcRequestValueC0": {
+        "kind": "union",
+        "variants": [
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationGeometryRequestC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationRequestC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryRequestC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationRequestC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.MeshHlrProjectionRequestC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.ModelHlrProjectionC0.ModelHlrProjectionRequestC0",
+            },
+        ],
+    },
     "Wavenumber.Geometer.Contracts.MeshHlrProjectionB0.HlrProjectionResultB0": {
         "kind": "object",
         "properties": {
@@ -2762,6 +2834,431 @@ DECLARATIONS: dict[str, dict[str, Any]] = {
                 "optional": True,
                 "constraints": {},
                 "field": "clipping",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectedPathC0": {
+        "kind": "object",
+        "properties": {
+            "points": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationPoint2",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 2,
+                    "max_items": 6000000,
+                },
+                "field": "points",
+            },
+            "segs": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentC0",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 1,
+                    "max_items": 6000000,
+                },
+                "field": "segs",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectedViewC0": {
+        "kind": "object",
+        "properties": {
+            "id": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "string",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_length": 1,
+                    "max_length": 128,
+                },
+                "field": "id",
+            },
+            "direction": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrVector3",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "direction",
+            },
+            "up": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrVector3",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "up",
+            },
+            "modes": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectionModesC0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "modes",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectionModesC0": {
+        "kind": "object",
+        "properties": {
+            "outline": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.ProjectedGeometryC0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "outline",
+            },
+            "detail": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.ProjectedGeometryC0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "detail",
+            },
+            "bbox": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.ProjectedGeometryC0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "bbox",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectionResultC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.hlr_projection.result.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "units": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "mm",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "units",
+            },
+            "empty": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "empty",
+            },
+            "source": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.MeshCollectionHlrSourceC0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "source",
+            },
+            "views": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectedViewC0",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 64,
+                },
+                "field": "views",
+            },
+            "timings": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrProjectionTimings",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "timings",
+            },
+            "fragment": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.FragmentMetadata",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "fragment",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.MeshCollectionHlrSourceC0": {
+        "kind": "object",
+        "properties": {
+            "kind": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "mesh_collection",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "kind",
+            },
+            "hash": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "string",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_length": 64,
+                    "max_length": 64,
+                },
+                "field": "hash",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.MeshHlrProjectionRequestC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.mesh_hlr_projection.request.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "views": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrViewSpec",
+                    },
+                },
+                "optional": True,
+                "constraints": {
+                    "max_items": 64,
+                },
+                "field": "views",
+            },
+            "output_outline": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "output_outline",
+            },
+            "output_detail": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "output_detail",
+            },
+            "output_bbox": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "output_bbox",
+            },
+            "model_transform": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrMatrix4x4",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "model_transform",
+            },
+            "round_digits": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "uint32",
+                },
+                "optional": True,
+                "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                },
+                "field": "round_digits",
+            },
+            "fast": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.FastHlrOptionsA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "fast",
+            },
+            "clipping": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.IllustrationClipping",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "clipping",
+            },
+            "curves": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationCurveOptionsC0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "curves",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.ProjectedBezierC0": {
+        "kind": "object",
+        "properties": {
+            "start": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationPoint2",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "start",
+            },
+            "control_points": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationPoint2",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 1,
+                    "max_items": 2,
+                },
+                "field": "control_points",
+            },
+            "end": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationPoint2",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "end",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.ProjectedGeometryC0": {
+        "kind": "object",
+        "properties": {
+            "segments": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.ProjectedSegment",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 4000000,
+                },
+                "field": "segments",
+            },
+            "arcs": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.ProjectedArc",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 4000000,
+                },
+                "field": "arcs",
+            },
+            "beziers": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.ProjectedBezierC0",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 4000000,
+                },
+                "field": "beziers",
+            },
+            "paths": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectedPathC0",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 2000000,
+                },
+                "field": "paths",
+            },
+            "bounds": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.ProjectionBounds",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "bounds",
             },
         },
     },
@@ -3593,6 +4090,224 @@ DECLARATIONS: dict[str, dict[str, Any]] = {
                     "kind": "literal",
                     "value_type": "string",
                     "value": "geometry.mesh_illustration.result.b0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "empty": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "empty",
+            },
+            "svg": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "string",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "svg",
+            },
+            "stats": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationRenderStats",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "stats",
+            },
+            "fragment": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.FragmentMetadata",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "fragment",
+            },
+            "warnings": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "primitive",
+                        "name": "string",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 256,
+                },
+                "field": "warnings",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationInputC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.mesh_illustration.input.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "meshes": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationMesh",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 1,
+                    "max_items": 65536,
+                },
+                "field": "meshes",
+            },
+            "view": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationView",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "view",
+            },
+            "prepare": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationPrepareOptions",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "prepare",
+            },
+            "style": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationStyleA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "style",
+            },
+            "svg": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationSvgOptions",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "svg",
+            },
+            "clipping": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.IllustrationClipping",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "clipping",
+            },
+            "curves": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationCurveOptionsC0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "curves",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationRequestC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.mesh_illustration.request.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "view": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationView",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "view",
+            },
+            "prepare": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationPrepareOptions",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "prepare",
+            },
+            "style": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationStyleA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "style",
+            },
+            "svg": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationSvgOptions",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "svg",
+            },
+            "clipping": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.IllustrationClipping",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "clipping",
+            },
+            "curves": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationCurveOptionsC0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "curves",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationResultC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.mesh_illustration.result.c0",
                 },
                 "optional": False,
                 "constraints": {},
@@ -4575,6 +5290,721 @@ DECLARATIONS: dict[str, dict[str, Any]] = {
             },
         },
     },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationArcDirectionC0": {
+        "kind": "enum",
+        "values": ["cw", "ccw"],
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationCurveOptionsC0": {
+        "kind": "object",
+        "properties": {
+            "line_mode": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationLineModeC0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "line_mode",
+            },
+            "arc_tolerance_mm": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "float64",
+                },
+                "optional": True,
+                "constraints": {
+                    "min_value": 0.000001,
+                    "max_value": 1,
+                },
+                "field": "arc_tolerance_mm",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometryAttachmentC0": {
+        "kind": "object",
+        "properties": {
+            "attachment": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "illustration_geometry",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "attachment",
+            },
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.mesh_illustration.geometry.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "byte_length": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "uint32",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_value": 1,
+                    "max_value": 268435456,
+                },
+                "field": "byte_length",
+            },
+            "sha256": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "string",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_length": 64,
+                    "max_length": 64,
+                },
+                "field": "sha256",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometryLayerC0": {
+        "kind": "object",
+        "properties": {
+            "regions": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationRegionC0",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 1,
+                    "max_items": 2000000,
+                },
+                "field": "regions",
+            },
+            "fill": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "string",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_length": 1,
+                    "max_length": 128,
+                },
+                "field": "fill",
+            },
+            "opacity": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "float64",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_value": 0,
+                    "max_value": 1,
+                },
+                "field": "opacity",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometryPathC0": {
+        "kind": "object",
+        "properties": {
+            "points": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationPoint2",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 2,
+                    "max_items": 6000000,
+                },
+                "field": "points",
+            },
+            "segs": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentC0",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 1,
+                    "max_items": 6000000,
+                },
+                "field": "segs",
+            },
+            "color": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "string",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_length": 1,
+                    "max_length": 128,
+                },
+                "field": "color",
+            },
+            "width": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "float64",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_value": 0,
+                },
+                "field": "width",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometrySurfaceC0": {
+        "kind": "object",
+        "properties": {
+            "kind": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationSurfaceKind",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "kind",
+            },
+            "layers": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometryLayerC0",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 1,
+                    "max_items": 2000000,
+                },
+                "field": "layers",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationLineModeC0": {
+        "kind": "enum",
+        "values": ["lines", "arcs", "curves"],
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentBezierC0": {
+        "kind": "object",
+        "properties": {
+            "kind": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "bezier",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "kind",
+            },
+            "control_points": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationPoint2",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 1,
+                    "max_items": 2,
+                },
+                "field": "control_points",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentC0": {
+        "kind": "union",
+        "variants": [
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentLineC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentCircularArcByRadiusC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentBezierC0",
+            },
+        ],
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentCircularArcByRadiusC0": {
+        "kind": "object",
+        "properties": {
+            "kind": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "circular_arc_by_radius",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "kind",
+            },
+            "radius": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "float64",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_value_exclusive": 0,
+                },
+                "field": "radius",
+            },
+            "direction": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationArcDirectionC0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "direction",
+            },
+            "major_arc": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "major_arc",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentLineC0": {
+        "kind": "object",
+        "properties": {
+            "kind": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "line",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "kind",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationRegionC0": {
+        "kind": "object",
+        "properties": {
+            "outer": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationRingC0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "outer",
+            },
+            "holes": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationRingC0",
+                    },
+                },
+                "optional": True,
+                "constraints": {
+                    "min_items": 1,
+                    "max_items": 2000000,
+                },
+                "field": "holes",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationRingC0": {
+        "kind": "object",
+        "properties": {
+            "points": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationPoint2",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 3,
+                    "max_items": 6000000,
+                },
+                "field": "points",
+            },
+            "segs": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentC0",
+                    },
+                },
+                "optional": True,
+                "constraints": {
+                    "min_items": 3,
+                    "max_items": 6000000,
+                },
+                "field": "segs",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.mesh_illustration.geometry.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "length_unit": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "millimeter",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "length_unit",
+            },
+            "empty": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "empty",
+            },
+            "view": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationView",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "view",
+            },
+            "bounds": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationGeometryBounds",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "bounds",
+            },
+            "surfaces": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometrySurfaceC0",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 2000000,
+                },
+                "field": "surfaces",
+            },
+            "paths": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometryPathC0",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 1000000,
+                },
+                "field": "paths",
+            },
+            "presentation": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationGeometryPresentation",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "presentation",
+            },
+            "stats": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationRenderStats",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "stats",
+            },
+            "fragment": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.FragmentMetadata",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "fragment",
+            },
+            "warnings": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "primitive",
+                        "name": "string",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 256,
+                },
+                "field": "warnings",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryInputC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.mesh_illustration_geometry.input.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "length_unit": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "millimeter",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "length_unit",
+            },
+            "meshes": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationMesh",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 1,
+                    "max_items": 65536,
+                },
+                "field": "meshes",
+            },
+            "view": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationView",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "view",
+            },
+            "prepare": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationPrepareOptions",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "prepare",
+            },
+            "style": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationStyleA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "style",
+            },
+            "clipping": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.IllustrationClipping",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "clipping",
+            },
+            "curves": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationCurveOptionsC0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "curves",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryRequestC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.mesh_illustration_geometry.request.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "view": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationView",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "view",
+            },
+            "prepare": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationPrepareOptions",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "prepare",
+            },
+            "style": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationStyleA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "style",
+            },
+            "clipping": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.IllustrationClipping",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "clipping",
+            },
+            "curves": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationCurveOptionsC0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "curves",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryResultC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.mesh_illustration_geometry.result.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "empty": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "empty",
+            },
+            "geometry": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometryAttachmentC0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "geometry",
+            },
+            "stats": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationRenderStats",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "stats",
+            },
+            "fragment": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.FragmentMetadata",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "fragment",
+            },
+            "warnings": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "primitive",
+                        "name": "string",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 256,
+                },
+                "field": "warnings",
+            },
+        },
+    },
     "Wavenumber.Geometer.Contracts.MeshIllustrationOperationA0.MeshIllustrationRequestA0": {
         "kind": "object",
         "properties": {
@@ -4816,6 +6246,237 @@ DECLARATIONS: dict[str, dict[str, Any]] = {
         "constraints": {
             "min_items": 3,
             "max_items": 3,
+        },
+    },
+    "Wavenumber.Geometer.Contracts.ModelHlrProjectionC0.ModelHlrProjectionRequestC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.model_hlr_projection.request.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "views": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrViewSpec",
+                    },
+                },
+                "optional": True,
+                "constraints": {
+                    "max_items": 64,
+                },
+                "field": "views",
+            },
+            "output_outline": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "output_outline",
+            },
+            "output_detail": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "output_detail",
+            },
+            "output_bbox": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "output_bbox",
+            },
+            "model_transform": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrMatrix4x4",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "model_transform",
+            },
+            "strip_root_placement": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "strip_root_placement",
+            },
+            "round_digits": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "uint32",
+                },
+                "optional": True,
+                "constraints": {
+                    "min_value": 0,
+                    "max_value": 9,
+                },
+                "field": "round_digits",
+            },
+            "projection_algorithm": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrProjectionAlgorithm",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "projection_algorithm",
+            },
+            "mesh_linear_deflection": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "float64",
+                },
+                "optional": True,
+                "constraints": {
+                    "min_value": 0,
+                },
+                "field": "mesh_linear_deflection",
+            },
+            "mesh_angular_deflection": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "float64",
+                },
+                "optional": True,
+                "constraints": {
+                    "min_value": 0,
+                    "max_value": 3.141592653589793,
+                },
+                "field": "mesh_angular_deflection",
+            },
+            "mesh_relative": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "mesh_relative",
+            },
+            "mesh_deflection_mode": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrMeshDeflectionMode",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "mesh_deflection_mode",
+            },
+            "mesh_deflection_coefficient": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "float64",
+                },
+                "optional": True,
+                "constraints": {
+                    "min_value": 0,
+                },
+                "field": "mesh_deflection_coefficient",
+            },
+            "outline_algorithm": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrOutlineAlgorithm",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "outline_algorithm",
+            },
+            "fast": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.FastHlrOptionsA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "fast",
+            },
+            "curves": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationCurveOptionsC0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "curves",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.ModelHlrProjectionC0.ModelHlrProjectionResultC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.model_hlr_projection.result.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "units": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "mm",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "units",
+            },
+            "source": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrProjectionSource",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "source",
+            },
+            "views": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectedViewC0",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 64,
+                },
+                "field": "views",
+            },
+            "timings": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.HlrProjectionTimings",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "timings",
+            },
         },
     },
     "Wavenumber.Geometer.Contracts.ModelIllustrationA0.AnalyticCylinderA0": {
@@ -6418,6 +8079,414 @@ DECLARATIONS: dict[str, dict[str, Any]] = {
             },
         },
     },
+    "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationGeometryRequestC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.model_illustration_geometry.request.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "source": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationA0.ModelIllustrationSourceA0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "source",
+            },
+            "view": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationView",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "view",
+            },
+            "prepare": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationPrepareOptions",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "prepare",
+            },
+            "linework": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationLineworkOptionsC0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "linework",
+            },
+            "style": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationStyleA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "style",
+            },
+            "work_limits": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationA0.ModelIllustrationWorkLimitsA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "work_limits",
+            },
+            "clipping": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.IllustrationClipping",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "clipping",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationGeometryResultC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.model_illustration_geometry.result.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "empty": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "empty",
+            },
+            "geometry": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometryAttachmentC0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "geometry",
+            },
+            "bounds_mm": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationA0.ModelIllustrationBounds3MmA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "bounds_mm",
+            },
+            "source": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationA0.ModelIllustrationSourceSummaryA0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "source",
+            },
+            "stats": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationRenderStats",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "stats",
+            },
+            "timings": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationA0.ModelIllustrationTimingsA0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "timings",
+            },
+            "fragment": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.FragmentMetadata",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "fragment",
+            },
+            "warnings": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "primitive",
+                        "name": "string",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 256,
+                },
+                "field": "warnings",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationLineworkOptionsC0": {
+        "kind": "object",
+        "properties": {
+            "fast": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.HlrProjectionA0.FastHlrOptionsA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "fast",
+            },
+            "outline_width_mm": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "float64",
+                },
+                "optional": True,
+                "constraints": {
+                    "max_value": 1000,
+                    "min_value_exclusive": 0,
+                },
+                "field": "outline_width_mm",
+            },
+            "detail_width_mm": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "float64",
+                },
+                "optional": True,
+                "constraints": {
+                    "max_value": 1000,
+                    "min_value_exclusive": 0,
+                },
+                "field": "detail_width_mm",
+            },
+            "line_mode": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationLineModeC0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "line_mode",
+            },
+            "arc_tolerance_mm": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "float64",
+                },
+                "optional": True,
+                "constraints": {
+                    "min_value": 0.000001,
+                    "max_value": 1,
+                },
+                "field": "arc_tolerance_mm",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationRequestC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.model_illustration.request.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "source": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationA0.ModelIllustrationSourceA0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "source",
+            },
+            "view": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationView",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "view",
+            },
+            "prepare": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationPrepareOptions",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "prepare",
+            },
+            "linework": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationLineworkOptionsC0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "linework",
+            },
+            "style": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationStyleA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "style",
+            },
+            "svg": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationSvgOptions",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "svg",
+            },
+            "work_limits": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationA0.ModelIllustrationWorkLimitsA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "work_limits",
+            },
+            "clipping": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.IllustrationClipping",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "clipping",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationResultC0": {
+        "kind": "object",
+        "properties": {
+            "schema": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "string",
+                    "value": "geometry.model_illustration.result.c0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "schema",
+            },
+            "empty": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "boolean",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "empty",
+            },
+            "svg": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "string",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "svg",
+            },
+            "bounds_mm": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationA0.ModelIllustrationBounds3MmA0",
+                },
+                "optional": True,
+                "constraints": {},
+                "field": "bounds_mm",
+            },
+            "source": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationA0.ModelIllustrationSourceSummaryA0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "source",
+            },
+            "stats": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationRenderStats",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "stats",
+            },
+            "timings": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.ModelIllustrationA0.ModelIllustrationTimingsA0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "timings",
+            },
+            "fragment": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.IllustrationClippingB0.FragmentMetadata",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "fragment",
+            },
+            "warnings": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "primitive",
+                        "name": "string",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "max_items": 256,
+                },
+                "field": "warnings",
+            },
+        },
+    },
     "Wavenumber.Geometer.Contracts.ModelTessellationA0.MeshCollectionA0": {
         "kind": "object",
         "properties": {
@@ -6996,6 +9065,125 @@ DECLARATIONS: dict[str, dict[str, Any]] = {
                 "type": {
                     "kind": "reference",
                     "target": "Wavenumber.Geometer.Contracts.OperationOutcomeB0.OperationResultValueB0",
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "result",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.OperationOutcomeC0.OperationFailureC0": {
+        "kind": "object",
+        "properties": {
+            "operation": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "string",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_length": 1,
+                    "max_length": 128,
+                },
+                "field": "operation",
+            },
+            "ok": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "boolean",
+                    "value": False,
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "ok",
+            },
+            "diagnostics": {
+                "type": {
+                    "kind": "array",
+                    "element": {
+                        "kind": "reference",
+                        "target": "Wavenumber.Geometer.Contracts.Common.DiagnosticA0",
+                    },
+                },
+                "optional": False,
+                "constraints": {
+                    "min_items": 1,
+                },
+                "field": "diagnostics",
+            },
+        },
+    },
+    "Wavenumber.Geometer.Contracts.OperationOutcomeC0.OperationOutcomeC0": {
+        "kind": "union",
+        "variants": [
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.OperationOutcomeC0.OperationSuccessC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.OperationOutcomeC0.OperationFailureC0",
+            },
+        ],
+    },
+    "Wavenumber.Geometer.Contracts.OperationOutcomeC0.OperationResultValueC0": {
+        "kind": "union",
+        "variants": [
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationGeometryResultC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationResultC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryResultC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationResultC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectionResultC0",
+            },
+            {
+                "kind": "reference",
+                "target": "Wavenumber.Geometer.Contracts.ModelHlrProjectionC0.ModelHlrProjectionResultC0",
+            },
+        ],
+    },
+    "Wavenumber.Geometer.Contracts.OperationOutcomeC0.OperationSuccessC0": {
+        "kind": "object",
+        "properties": {
+            "operation": {
+                "type": {
+                    "kind": "primitive",
+                    "name": "string",
+                },
+                "optional": False,
+                "constraints": {
+                    "min_length": 1,
+                    "max_length": 128,
+                },
+                "field": "operation",
+            },
+            "ok": {
+                "type": {
+                    "kind": "literal",
+                    "value_type": "boolean",
+                    "value": True,
+                },
+                "optional": False,
+                "constraints": {},
+                "field": "ok",
+            },
+            "result": {
+                "type": {
+                    "kind": "reference",
+                    "target": "Wavenumber.Geometer.Contracts.OperationOutcomeC0.OperationResultValueC0",
                 },
                 "optional": False,
                 "constraints": {},
@@ -12691,6 +14879,21 @@ def encode_ipc_request_b0_json(value: IpcRequestB0) -> bytes:
     )
 
 
+def decode_ipc_request_c0_json(data: str | bytes | bytearray | memoryview) -> IpcRequestC0:
+    return cast(
+        IpcRequestC0,
+        decode_contract_json(
+            data, "Wavenumber.Geometer.Contracts.IpcC0.IpcRequestC0", DECLARATIONS, MODEL_TYPES, ENUM_TYPES
+        ),
+    )
+
+
+def encode_ipc_request_c0_json(value: IpcRequestC0) -> bytes:
+    return encode_contract_json(
+        value, "Wavenumber.Geometer.Contracts.IpcC0.IpcRequestC0", DECLARATIONS, MODEL_TYPES, ENUM_TYPES
+    )
+
+
 def decode_hlr_projection_result_b0_json(data: str | bytes | bytearray | memoryview) -> HlrProjectionResultB0:
     return cast(
         HlrProjectionResultB0,
@@ -12733,6 +14936,54 @@ def encode_mesh_hlr_projection_request_b0_json(value: MeshHlrProjectionRequestB0
     return encode_contract_json(
         value,
         "Wavenumber.Geometer.Contracts.MeshHlrProjectionB0.MeshHlrProjectionRequestB0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_hlr_projection_result_c0_json(data: str | bytes | bytearray | memoryview) -> HlrProjectionResultC0:
+    return cast(
+        HlrProjectionResultC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectionResultC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_hlr_projection_result_c0_json(value: HlrProjectionResultC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectionResultC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_mesh_hlr_projection_request_c0_json(
+    data: str | bytes | bytearray | memoryview,
+) -> MeshHlrProjectionRequestC0:
+    return cast(
+        MeshHlrProjectionRequestC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.MeshHlrProjectionRequestC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_mesh_hlr_projection_request_c0_json(value: MeshHlrProjectionRequestC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.MeshHlrProjectionRequestC0",
         DECLARATIONS,
         MODEL_TYPES,
         ENUM_TYPES,
@@ -12871,6 +15122,75 @@ def encode_mesh_illustration_result_b0_json(value: MeshIllustrationResultB0) -> 
     return encode_contract_json(
         value,
         "Wavenumber.Geometer.Contracts.MeshIllustrationB0.MeshIllustrationResultB0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_mesh_illustration_input_c0_json(data: str | bytes | bytearray | memoryview) -> MeshIllustrationInputC0:
+    return cast(
+        MeshIllustrationInputC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationInputC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_mesh_illustration_input_c0_json(value: MeshIllustrationInputC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationInputC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_mesh_illustration_request_c0_json(data: str | bytes | bytearray | memoryview) -> MeshIllustrationRequestC0:
+    return cast(
+        MeshIllustrationRequestC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationRequestC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_mesh_illustration_request_c0_json(value: MeshIllustrationRequestC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationRequestC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_mesh_illustration_result_c0_json(data: str | bytes | bytearray | memoryview) -> MeshIllustrationResultC0:
+    return cast(
+        MeshIllustrationResultC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationResultC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_mesh_illustration_result_c0_json(value: MeshIllustrationResultC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationResultC0",
         DECLARATIONS,
         MODEL_TYPES,
         ENUM_TYPES,
@@ -13073,6 +15393,104 @@ def encode_mesh_illustration_geometry_result_b0_json(value: MeshIllustrationGeom
     )
 
 
+def decode_mesh_illustration_geometry_c0_json(data: str | bytes | bytearray | memoryview) -> MeshIllustrationGeometryC0:
+    return cast(
+        MeshIllustrationGeometryC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_mesh_illustration_geometry_c0_json(value: MeshIllustrationGeometryC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_mesh_illustration_geometry_input_c0_json(
+    data: str | bytes | bytearray | memoryview,
+) -> MeshIllustrationGeometryInputC0:
+    return cast(
+        MeshIllustrationGeometryInputC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryInputC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_mesh_illustration_geometry_input_c0_json(value: MeshIllustrationGeometryInputC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryInputC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_mesh_illustration_geometry_request_c0_json(
+    data: str | bytes | bytearray | memoryview,
+) -> MeshIllustrationGeometryRequestC0:
+    return cast(
+        MeshIllustrationGeometryRequestC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryRequestC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_mesh_illustration_geometry_request_c0_json(value: MeshIllustrationGeometryRequestC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryRequestC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_mesh_illustration_geometry_result_c0_json(
+    data: str | bytes | bytearray | memoryview,
+) -> MeshIllustrationGeometryResultC0:
+    return cast(
+        MeshIllustrationGeometryResultC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryResultC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_mesh_illustration_geometry_result_c0_json(value: MeshIllustrationGeometryResultC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryResultC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
 def decode_mesh_illustration_request_a0_json(data: str | bytes | bytearray | memoryview) -> MeshIllustrationRequestA0:
     return cast(
         MeshIllustrationRequestA0,
@@ -13131,6 +15549,56 @@ def decode_model_bounds_result_a0_json(data: str | bytes | bytearray | memoryvie
 def encode_model_bounds_result_a0_json(value: ModelBoundsResultA0) -> bytes:
     return encode_contract_json(
         value, "Wavenumber.Geometer.Contracts.ModelBoundsA0.ModelBoundsResultA0", DECLARATIONS, MODEL_TYPES, ENUM_TYPES
+    )
+
+
+def decode_model_hlr_projection_request_c0_json(
+    data: str | bytes | bytearray | memoryview,
+) -> ModelHlrProjectionRequestC0:
+    return cast(
+        ModelHlrProjectionRequestC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.ModelHlrProjectionC0.ModelHlrProjectionRequestC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_model_hlr_projection_request_c0_json(value: ModelHlrProjectionRequestC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.ModelHlrProjectionC0.ModelHlrProjectionRequestC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_model_hlr_projection_result_c0_json(
+    data: str | bytes | bytearray | memoryview,
+) -> ModelHlrProjectionResultC0:
+    return cast(
+        ModelHlrProjectionResultC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.ModelHlrProjectionC0.ModelHlrProjectionResultC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_model_hlr_projection_result_c0_json(value: ModelHlrProjectionResultC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.ModelHlrProjectionC0.ModelHlrProjectionResultC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
     )
 
 
@@ -13326,6 +15794,102 @@ def encode_model_illustration_result_b0_json(value: ModelIllustrationResultB0) -
     )
 
 
+def decode_model_illustration_geometry_request_c0_json(
+    data: str | bytes | bytearray | memoryview,
+) -> ModelIllustrationGeometryRequestC0:
+    return cast(
+        ModelIllustrationGeometryRequestC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationGeometryRequestC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_model_illustration_geometry_request_c0_json(value: ModelIllustrationGeometryRequestC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationGeometryRequestC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_model_illustration_geometry_result_c0_json(
+    data: str | bytes | bytearray | memoryview,
+) -> ModelIllustrationGeometryResultC0:
+    return cast(
+        ModelIllustrationGeometryResultC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationGeometryResultC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_model_illustration_geometry_result_c0_json(value: ModelIllustrationGeometryResultC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationGeometryResultC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_model_illustration_request_c0_json(data: str | bytes | bytearray | memoryview) -> ModelIllustrationRequestC0:
+    return cast(
+        ModelIllustrationRequestC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationRequestC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_model_illustration_request_c0_json(value: ModelIllustrationRequestC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationRequestC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_model_illustration_result_c0_json(data: str | bytes | bytearray | memoryview) -> ModelIllustrationResultC0:
+    return cast(
+        ModelIllustrationResultC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationResultC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_model_illustration_result_c0_json(value: ModelIllustrationResultC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationResultC0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
 def decode_mesh_collection_a0_json(data: str | bytes | bytearray | memoryview) -> MeshCollectionA0:
     return cast(
         MeshCollectionA0,
@@ -13435,6 +15999,29 @@ def encode_operation_outcome_b0_json(value: OperationOutcomeB0) -> bytes:
     return encode_contract_json(
         value,
         "Wavenumber.Geometer.Contracts.OperationOutcomeB0.OperationOutcomeB0",
+        DECLARATIONS,
+        MODEL_TYPES,
+        ENUM_TYPES,
+    )
+
+
+def decode_operation_outcome_c0_json(data: str | bytes | bytearray | memoryview) -> OperationOutcomeC0:
+    return cast(
+        OperationOutcomeC0,
+        decode_contract_json(
+            data,
+            "Wavenumber.Geometer.Contracts.OperationOutcomeC0.OperationOutcomeC0",
+            DECLARATIONS,
+            MODEL_TYPES,
+            ENUM_TYPES,
+        ),
+    )
+
+
+def encode_operation_outcome_c0_json(value: OperationOutcomeC0) -> bytes:
+    return encode_contract_json(
+        value,
+        "Wavenumber.Geometer.Contracts.OperationOutcomeC0.OperationOutcomeC0",
         DECLARATIONS,
         MODEL_TYPES,
         ENUM_TYPES,
@@ -14051,14 +16638,20 @@ ROOT_DECODERS: dict[str, Callable[[str | bytes | bytearray | memoryview], Any]] 
     "geometer.ipc.shutdown_ack.a0": decode_ipc_shutdown_ack_a0_json,
     "geometer.ipc.welcome.a0": decode_ipc_welcome_a0_json,
     "geometer.ipc.request.b0": decode_ipc_request_b0_json,
+    "geometer.ipc.request.c0": decode_ipc_request_c0_json,
     "geometry.hlr_projection.result.b0": decode_hlr_projection_result_b0_json,
     "geometry.mesh_hlr_projection.request.b0": decode_mesh_hlr_projection_request_b0_json,
+    "geometry.hlr_projection.result.c0": decode_hlr_projection_result_c0_json,
+    "geometry.mesh_hlr_projection.request.c0": decode_mesh_hlr_projection_request_c0_json,
     "geometry.mesh_illustration.input.a0": decode_mesh_illustration_input_a0_json,
     "geometry.mesh_illustration.result.a0": decode_mesh_illustration_result_a0_json,
     "geometry.mesh_illustration.style.a0": decode_mesh_illustration_style_a0_json,
     "geometry.mesh_illustration.input.b0": decode_mesh_illustration_input_b0_json,
     "geometry.mesh_illustration.request.b0": decode_mesh_illustration_request_b0_json,
     "geometry.mesh_illustration.result.b0": decode_mesh_illustration_result_b0_json,
+    "geometry.mesh_illustration.input.c0": decode_mesh_illustration_input_c0_json,
+    "geometry.mesh_illustration.request.c0": decode_mesh_illustration_request_c0_json,
+    "geometry.mesh_illustration.result.c0": decode_mesh_illustration_result_c0_json,
     "geometry.mesh_illustration.geometry.a0": decode_mesh_illustration_geometry_a0_json,
     "geometry.mesh_illustration_geometry.input.a0": decode_mesh_illustration_geometry_input_a0_json,
     "geometry.mesh_illustration_geometry.request.a0": decode_mesh_illustration_geometry_request_a0_json,
@@ -14067,9 +16660,15 @@ ROOT_DECODERS: dict[str, Callable[[str | bytes | bytearray | memoryview], Any]] 
     "geometry.mesh_illustration_geometry.input.b0": decode_mesh_illustration_geometry_input_b0_json,
     "geometry.mesh_illustration_geometry.request.b0": decode_mesh_illustration_geometry_request_b0_json,
     "geometry.mesh_illustration_geometry.result.b0": decode_mesh_illustration_geometry_result_b0_json,
+    "geometry.mesh_illustration.geometry.c0": decode_mesh_illustration_geometry_c0_json,
+    "geometry.mesh_illustration_geometry.input.c0": decode_mesh_illustration_geometry_input_c0_json,
+    "geometry.mesh_illustration_geometry.request.c0": decode_mesh_illustration_geometry_request_c0_json,
+    "geometry.mesh_illustration_geometry.result.c0": decode_mesh_illustration_geometry_result_c0_json,
     "geometry.mesh_illustration.request.a0": decode_mesh_illustration_request_a0_json,
     "geometry.model_bounds.options.a0": decode_model_bounds_options_a0_json,
     "geometry.model_bounds.a0": decode_model_bounds_result_a0_json,
+    "geometry.model_hlr_projection.request.c0": decode_model_hlr_projection_request_c0_json,
+    "geometry.model_hlr_projection.result.c0": decode_model_hlr_projection_result_c0_json,
     "geometry.model_illustration_geometry.request.a0": decode_model_illustration_geometry_request_a0_json,
     "geometry.model_illustration_geometry.result.a0": decode_model_illustration_geometry_result_a0_json,
     "geometry.model_illustration.request.a0": decode_model_illustration_request_a0_json,
@@ -14078,11 +16677,16 @@ ROOT_DECODERS: dict[str, Callable[[str | bytes | bytearray | memoryview], Any]] 
     "geometry.model_illustration_geometry.result.b0": decode_model_illustration_geometry_result_b0_json,
     "geometry.model_illustration.request.b0": decode_model_illustration_request_b0_json,
     "geometry.model_illustration.result.b0": decode_model_illustration_result_b0_json,
+    "geometry.model_illustration_geometry.request.c0": decode_model_illustration_geometry_request_c0_json,
+    "geometry.model_illustration_geometry.result.c0": decode_model_illustration_geometry_result_c0_json,
+    "geometry.model_illustration.request.c0": decode_model_illustration_request_c0_json,
+    "geometry.model_illustration.result.c0": decode_model_illustration_result_c0_json,
     "geometry.mesh_collection.a0": decode_mesh_collection_a0_json,
     "geometry.model_tessellation.request.a0": decode_model_tessellation_request_a0_json,
     "geometry.model_tessellation.result.a0": decode_model_tessellation_result_a0_json,
     "geometer.operation.outcome.a0": decode_operation_outcome_a0_json,
     "geometer.operation.outcome.b0": decode_operation_outcome_b0_json,
+    "geometer.operation.outcome.c0": decode_operation_outcome_c0_json,
     "geometry.step_topology.analyze_recovery.request.a0": decode_step_topology_analyze_recovery_request_a0_json,
     "geometry.step_topology.analyze_recovery.result.a0": decode_step_topology_analyze_recovery_result_a0_json,
     "geometry.step_topology.apply_hierarchy.request.a0": decode_step_topology_apply_hierarchy_request_a0_json,

@@ -13,6 +13,7 @@ from ._generated.contracts.models import (
     ModelTessellationResultA0,
     OperationFailureA0,
     OperationFailureB0,
+    OperationFailureC0,
 )
 from ._ipc_a0 import Attachment
 
@@ -40,7 +41,7 @@ def model_tessellation(
         (Attachment(name="model", media_type="model/step", data=model),),
         timeout=timeout,
     )
-    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0)):
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
         raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
     try:
         result = _decode_response(response, sha256(model).hexdigest())
@@ -54,7 +55,7 @@ def model_tessellation(
 
 
 def _decode_response(response: OperationResponse, source_hash: str) -> ModelTessellation:
-    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0)):
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
         raise ValueError("unexpected failed response")
     result = response.outcome.result
     if not isinstance(result, ModelTessellationResultA0) or len(response.attachments) != 1:

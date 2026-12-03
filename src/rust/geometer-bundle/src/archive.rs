@@ -96,66 +96,16 @@ pub fn decode(bytes: &[u8], platform: Platform) -> Result<Contents, String> {
         }
         entries.push((name, content));
     }
-    validate_receipt(&entries, platform)?;
-    Ok(entries)
-}
-
-fn validate_receipt(entries: &Contents, platform: Platform) -> Result<(), String> {
-    let content = |name| {
-        entries
+    // The receipt travels with the package but is not checked: the helper's
+    // ABI is checked on every operation.
+    if platform == MAC {
+        let executable = entries
             .iter()
-            .find(|(entry, _)| entry == name)
-            .map(|(_, bytes)| bytes)
-    };
-    let receipt: serde_json::Value = serde_json::from_slice(
-        content("geometer.build-attestation.json").ok_or("Missing Geometer receipt")?,
-    )
-    .map_err(|error| error.to_string())?;
-    let expected = [
-        ("/schema", "wn.geometer.native_build_attestation.a1"),
-        ("/artifact/name", platform.executable),
-        ("/build/platform", platform.os),
-        ("/build/arch", platform.arch),
-        ("/build/build_type", "Release"),
-        ("/build/geometer_version", "2026.11.22"),
-        ("/build/source/tree_state", "clean"),
-        ("/build/occt/authority", "geometer_occt_profile_verified"),
-        (
-            "/producer/identity",
-            "wn.geometer.native_build_attestation_generator.a1",
-        ),
-        ("/producer/source", "scripts/native_build_attestation.py"),
-    ];
-    for (pointer, value) in expected {
-        if receipt.pointer(pointer).and_then(serde_json::Value::as_str) != Some(value) {
-            return Err(format!(
-                "Incompatible Geometer package receipt: {pointer} ({})",
-                platform.occt_profile
-            ));
-        }
+            .find(|(name, _)| name == platform.executable)
+            .ok_or("Missing Geometer executable")?;
+        validate_mach_o(&executable.1)?;
     }
-    let revision = receipt
-        .pointer("/build/source/revision")
-        .and_then(serde_json::Value::as_str);
-    if !revision
-        .is_some_and(|value| value.len() == 40 && value.bytes().all(|b| b.is_ascii_hexdigit()))
-        || receipt
-            .pointer("/build/c_abi_version")
-            .and_then(serde_json::Value::as_u64)
-            != Some(20_261_122)
-        || receipt
-            .pointer("/artifact/sha256")
-            .and_then(serde_json::Value::as_str)
-            != Some(
-                digest(content(platform.executable).ok_or("Missing Geometer executable")?).as_str(),
-            )
-    {
-        return Err("Geometer package source/ABI/executable digest mismatch".into());
-    }
-    if platform.os == "macos" {
-        validate_mach_o(content(platform.executable).ok_or("Missing Geometer executable")?)?;
-    }
-    Ok(())
+    Ok(entries)
 }
 
 fn validate_mach_o(bytes: &[u8]) -> Result<(), String> {

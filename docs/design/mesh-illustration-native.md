@@ -9,22 +9,22 @@ describes the lower-level boundary for consumers that already own meshes or
 need to compose independently produced linework.
 
 The Python facade validates the complete input once and serializes its validated
-mesh subtree as the governed collection attachment. Both illustration facades
+mesh subtree as the `mesh_collection` attachment. Both illustration facades
 share this adaptation; root validation, error order and attachment bytes are
 unchanged. Shared Python codecs specialize direct numeric arrays while retaining
 their scalar type/range rules.
 
-## Availability and authority
+## Availability and contracts
 
 Geometer 2026.9.6 introduced `geometer::illustrate_mesh` in
 `geometer/mesh_illustration.h`, linked through `geometer_lib`. It performs CPU
 vector illustration without a JavaScript engine, browser, GPU or WASM runtime.
-The renderer is exposed canonically by `geometry.mesh_illustration.b0` through
-the generic operation ABI and native `serve --stdio` dispatcher, with typed
-Rust/Python methods. B0 adds post-transform half-space clipping, explicit empty
-results, and fragment identity. `geometry.mesh_illustration.a0` remains an
-explicit compatibility operation. Use matching clients and executable because
-catalog and C ABI generations are negotiated exactly.
+The renderer is exposed through the generic operation ABI and native `serve --stdio`
+dispatcher as `geometry.mesh_illustration.c0` (adding circular-arc and cubic Bézier
+curve fitting) and `geometry.mesh_illustration.b0` (adding post-transform half-space
+clipping, explicit empty results, and fragment digests). Typed Rust/Python methods
+currently target B0, with explicit compatibility methods for A0. Use matching clients
+and executable because catalog and C ABI generations are negotiated strictly.
 
 The reusable mesh, view, preparation, and style values come from the existing TypeSpec
 [`mesh-illustration-a0.tsp`](../../src/tsp/geometer/operations/mesh-illustration-a0.tsp).
@@ -55,9 +55,9 @@ not silently approximated. All layers combined are limited to 1,000,000
 segments, including disabled layers and bbox. The renderer uses the mesh
 bounds/viewport and applies `mirror_x` to both fills and supplied linework.
 
-Supply **visible-only** B0 HLR from the same transformed and clipped fragment as
-the meshes. Canonical B0 composition verifies the projection's
-`linework_geometry_sha256` against the fragment identity before rendering; a
+Supply **visible-only** B0/C0 HLR from the same transformed and clipped fragment as
+the meshes. B0/C0 composition verifies the projection's
+`linework_geometry_sha256` against the fragment digest before rendering; a
 mismatch is an operation error. The explicit A0 compatibility operation still
 accepts `geometry.hlr_projection.result.a0`, whose contract cannot verify the
 source/transform relationship. Neither generation can recover visibility from
@@ -67,7 +67,7 @@ arbitrary 2D segments. Hidden HLR edges must remain disabled.
 
 Both clients use generated `MeshIllustrationInputB0` values and adapt them to
 generated settings plus the mesh attachment. Explicitly named A0 methods remain
-for compatibility; maintained consumers select B0.
+for compatibility; use B0 (or C0 via generic execute when arc/cubic SVG output is desired).
 
 Python also exposes public one-shot `geometer.model_tessellation(step_bytes)`
 and `geometer.mesh_illustration(input, hlr_projection=hlr)` helpers. Each owns

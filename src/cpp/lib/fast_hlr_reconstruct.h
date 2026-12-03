@@ -40,4 +40,8 @@ std::vector<ProjectedSegment>
 reconstruct_collinear_fragments(const std::vector<ProjectedFragment>& fragments,
                                 ReconstructionStatistics* statistics = nullptr);
 
+std::vector<std::vector<ProjectedSegment>>
+reconstruct_collinear_fragments_grouped(const std::vector<ProjectedFragment>& fragments,
+                                        ReconstructionStatistics* statistics = nullptr);
+
 } // namespace geometer::fast_hlr_internal

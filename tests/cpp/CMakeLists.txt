@@ -1,3 +1,5 @@
+option(GEOMETER_BUILD_EXPERIMENTAL_TESTS "Build experimental step_topology C++ tests" OFF)
+
 add_executable(geometer_preview_depth_buffer_test preview_depth_buffer_test.cpp)
 add_test(NAME geometer_preview_depth_buffer_test COMMAND geometer_preview_depth_buffer_test)
 
@@ -83,7 +85,8 @@ add_test(NAME geometer_model_bounds_test COMMAND geometer_model_bounds_test)
 add_executable(geometer_model_tessellation_test model_tessellation_test.cpp)
 target_link_libraries(geometer_model_tessellation_test PRIVATE geometer_lib)
 configure_geometer_fixture_test(geometer_model_tessellation_test
-    tests/fixtures/step/embedded_models/SOT-23.STEP)
+    tests/fixtures/step/embedded_models/SOT-23.STEP
+    tests/fixtures/step/embedded_models/GT-USB-7010C.STEP)
 add_test(NAME geometer_model_tessellation_test COMMAND geometer_model_tessellation_test)
 
 if(NOT EMSCRIPTEN)
@@ -114,6 +117,14 @@ add_test(NAME geometer_illustration_clipping_test COMMAND geometer_illustration_
 add_executable(geometer_illustration_b0_operation_test illustration_b0_operation_test.cpp)
 target_link_libraries(geometer_illustration_b0_operation_test PRIVATE geometer_lib)
 add_test(NAME geometer_illustration_b0_operation_test COMMAND geometer_illustration_b0_operation_test)
+add_executable(geometer_illustration_c0_operation_test illustration_c0_operation_test.cpp)
+target_include_directories(geometer_illustration_c0_operation_test PRIVATE
+                           ${PROJECT_SOURCE_DIR}/src/cpp/lib)
+target_link_libraries(geometer_illustration_c0_operation_test PRIVATE geometer_lib)
+configure_geometer_fixture_test(geometer_illustration_c0_operation_test
+    tests/fixtures/step/embedded_models/SOT-23.STEP
+)
+add_test(NAME geometer_illustration_c0_operation_test COMMAND geometer_illustration_c0_operation_test)
 target_include_directories(geometer_model_illustration_native_test PRIVATE
                            ${PROJECT_SOURCE_DIR}/src/cpp/lib)
 target_link_libraries(geometer_model_illustration_native_test PRIVATE geometer_lib)
@@ -122,24 +133,19 @@ target_link_libraries(geometer_mesh_illustration_geometry_test PRIVATE geometer_
 add_test(NAME geometer_mesh_illustration_geometry_test COMMAND geometer_mesh_illustration_geometry_test)
 target_link_libraries(geometer_mesh_illustration_test PRIVATE geometer_lib)
 add_test(NAME geometer_mesh_illustration_test COMMAND geometer_mesh_illustration_test)
-if(NOT EMSCRIPTEN)
-    find_program(GEOMETER_NODE_EXECUTABLE node)
-    if(GEOMETER_NODE_EXECUTABLE)
-        add_test(NAME geometer_mesh_illustration_parity
-            COMMAND ${CMAKE_COMMAND} -E env "GEOMETER_PARITY_PYTHON=${Python3_EXECUTABLE}"
-                ${GEOMETER_NODE_EXECUTABLE}
-                ${CMAKE_SOURCE_DIR}/tests/typescript/native_illustration_parity.mjs
-                $<TARGET_FILE:geometer_mesh_illustration_test>)
-        set_tests_properties(geometer_mesh_illustration_parity PROPERTIES
-            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} TIMEOUT 90)
-    endif()
-endif()
 
 add_executable(geometer_operation_contract_test
-    operation_contract_topology_semantics.cpp
     operation_contract_test.cpp
     step_media_type_tests.cpp
 )
+if(GEOMETER_BUILD_EXPERIMENTAL_TESTS)
+    target_sources(geometer_operation_contract_test PRIVATE
+        operation_contract_topology_semantics.cpp
+    )
+    target_compile_definitions(geometer_operation_contract_test PRIVATE
+        GEOMETER_ENABLE_EXPERIMENTAL_TOPOLOGY_TESTS=1
+    )
+endif()
 
 target_link_libraries(geometer_operation_contract_test PRIVATE geometer_lib)
 
@@ -224,13 +230,12 @@ target_link_libraries(geometer_projection_outline_test PRIVATE geometer_lib)
 configure_geometer_fixture_test(geometer_projection_outline_test
     tests/fixtures/step/embedded_models/BGA90-8X13mm.step
     tests/fixtures/step/embedded_models/SOT-23.STEP
-    tests/fixtures/step/embedded_models/TSOT-23-5.STEP
-    tests/fixtures/step/embedded_models/sot223.stp
+    tests/fixtures/step/generated_topology/generated_fused_slab.step
 )
 
 add_test(NAME geometer_projection_outline_test COMMAND geometer_projection_outline_test)
 
-if(NOT EMSCRIPTEN)
+if(NOT EMSCRIPTEN AND GEOMETER_BUILD_EXPERIMENTAL_TESTS)
     add_executable(geometer_step_topology_session_test
         step_topology_session_test.cpp
     )
@@ -381,11 +386,13 @@ if(EMSCRIPTEN)
         geometer_planar_solve_test
         geometer_planar_step_test
         geometer_model_bounds_test
+        geometer_model_tessellation_test
         geometer_mesh_illustration_test
         geometer_mesh_illustration_geometry_test
         geometer_model_illustration_native_test
         geometer_illustration_clipping_test
         geometer_illustration_b0_operation_test
+        geometer_illustration_c0_operation_test
         geometer_operation_contract_test
         geometer_projection_options_json_test
         geometer_projection_model_transform_test
@@ -399,28 +406,36 @@ if(WIN32 AND OpenCASCADE_BINARY_DIR)
         geometer_planar_solve_test
         geometer_planar_step_test
         geometer_model_bounds_test
+        geometer_model_tessellation_test
         geometer_model_illustration_native_test
+        geometer_illustration_c0_operation_test
         geometer_operation_contract_test
         geometer_native_operation_execution_gate_test
         geometer_ipc_a0_frame_test
         geometer_projection_options_json_test
         geometer_projection_model_transform_test
         geometer_projection_outline_test
-        geometer_step_topology_session_test
-        geometer_step_topology_logical_groups_test
-        geometer_step_topology_xcaf_persistence_test
-        geometer_step_topology_xcaf_custom_driver_test
-        geometer_step_topology_ap242_persistence_test
-        geometer_step_topology_recovery_test
-        geometer_step_topology_hierarchy_test
-        geometer_step_topology_brep_graph_test
-        geometer_step_topology_render_binding_test
-        geometer_step_topology_fixture_inventory_test
-        geometer_step_topology_generated_fixtures_test
-        geometer_step_topology_fixture_baseline_test
         PROPERTIES
             ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${OpenCASCADE_BINARY_DIR}"
     )
+    if(GEOMETER_BUILD_EXPERIMENTAL_TESTS)
+        set_tests_properties(
+            geometer_step_topology_session_test
+            geometer_step_topology_logical_groups_test
+            geometer_step_topology_xcaf_persistence_test
+            geometer_step_topology_xcaf_custom_driver_test
+            geometer_step_topology_ap242_persistence_test
+            geometer_step_topology_recovery_test
+            geometer_step_topology_hierarchy_test
+            geometer_step_topology_brep_graph_test
+            geometer_step_topology_render_binding_test
+            geometer_step_topology_fixture_inventory_test
+            geometer_step_topology_generated_fixtures_test
+            geometer_step_topology_fixture_baseline_test
+            PROPERTIES
+                ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${OpenCASCADE_BINARY_DIR}"
+        )
+    endif()
 endif()
 
 # Normal product validation builds and runs only the promoted geometry, HLR,

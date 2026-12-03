@@ -15,6 +15,8 @@ from package_static_sdk import SUPPORTED_PLATFORMS, package
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# The SDK links the library objects; the static-CRT helper also links the CLI objects.
+STATIC_RUNTIME_SOURCES = ("src/cpp/lib", "src/cpp/cli")
 
 
 def native_platform() -> str:
@@ -37,18 +39,20 @@ def run(command: list[str]) -> None:
 
 
 def validate_windows_static_runtime(build_dir: Path) -> None:
+    """Require /MT for every Geometer library and CLI object in a Windows graph."""
     commands = json.loads((build_dir / "compile_commands.json").read_text(encoding="utf-8"))
-    geometer_commands = [
-        str(entry["command"])
-        for entry in commands
-        if "src\\cpp\\lib" in str(entry["file"]) or "src/cpp/lib" in str(entry["file"])
-    ]
-    if not geometer_commands:
-        raise RuntimeError("No Geometer compile commands were available for CRT validation")
-    if any(re.search(r"(?:^|\s)[/-]MDd?(?:\s|$)", command) for command in geometer_commands):
-        raise RuntimeError("Windows SDK objects contain dynamic-CRT /MD compilation")
-    if any(not re.search(r"(?:^|\s)[/-]MTd?(?:\s|$)", command) for command in geometer_commands):
-        raise RuntimeError("Windows SDK objects are not uniformly compiled with /MT")
+    for source in STATIC_RUNTIME_SOURCES:
+        geometer_commands = [
+            str(entry["command"])
+            for entry in commands
+            if source in str(entry["file"]).replace("\\", "/")
+        ]
+        if not geometer_commands:
+            raise RuntimeError(f"No Geometer {source} compile commands were available for CRT validation")
+        if any(re.search(r"(?:^|\s)[/-]MDd?(?:\s|$)", command) for command in geometer_commands):
+            raise RuntimeError(f"Windows static-CRT objects in {source} contain dynamic-CRT /MD compilation")
+        if any(not re.search(r"(?:^|\s)[/-]MTd?(?:\s|$)", command) for command in geometer_commands):
+            raise RuntimeError(f"Windows static-CRT objects in {source} are not uniformly compiled with /MT")
 
 
 def default_output(platform_name: str) -> Path:

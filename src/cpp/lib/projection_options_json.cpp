@@ -559,6 +559,7 @@ bool parse_fast_options(const JsonValue& value, FastHlrOptions* options, std::st
         {"include_hidden", "includeHidden", &FastHlrOptions::include_hidden},
         {"suppress_coplanar_seams", "suppressCoplanarSeams",
          &FastHlrOptions::suppress_coplanar_seams},
+        {"fit_arcs", "fitArcs", &FastHlrOptions::fit_arcs},
     };
     for (const BoolOption& option : booleans)
     {
@@ -588,6 +589,7 @@ bool parse_fast_options(const JsonValue& value, FastHlrOptions* options, std::st
          &FastHlrOptions::coplanar_seam_depth_tolerance},
         {"coplanar_seam_lateral_tolerance", "coplanarSeamLateralTolerance",
          &FastHlrOptions::coplanar_seam_lateral_tolerance},
+        {"arc_tolerance_mm", "arcToleranceMm", &FastHlrOptions::arc_tolerance_mm},
     };
     for (const DoubleOption& option : doubles)
     {
@@ -860,6 +862,51 @@ int parse_hlr_projection_options_json(const char* json, HlrProjectionOptions* op
     if (const JsonValue* fast = find_member(root, "fast"))
     {
         if (!parse_fast_options(*fast, &parsed.fast, &error))
+        {
+            set_status(status, 91, error);
+            return 91;
+        }
+    }
+    if (const JsonValue* curves = find_member(root, "curves"))
+    {
+        if (curves->type != JsonValue::Type::Object)
+        {
+            set_status(status, 91, "curves must be an object.");
+            return 91;
+        }
+        if (const JsonValue* line_mode = find_any_member(*curves, {"line_mode", "lineMode"}))
+        {
+            if (line_mode->type != JsonValue::Type::String ||
+                (line_mode->string_value != "arcs" && line_mode->string_value != "lines"))
+            {
+                set_status(status, 91, "curves.line_mode must be \"arcs\" or \"lines\".");
+                return 91;
+            }
+            parsed.fast.fit_arcs = (line_mode->string_value == "arcs");
+        }
+        if (const JsonValue* tol = find_any_member(*curves, {"arc_tolerance_mm", "arcToleranceMm"}))
+        {
+            if (!double_field(*tol, &parsed.fast.arc_tolerance_mm, &error,
+                              "curves.arc_tolerance_mm"))
+            {
+                set_status(status, 91, error);
+                return 91;
+            }
+        }
+    }
+    if (const JsonValue* line_mode = find_any_member(root, {"line_mode", "lineMode"}))
+    {
+        if (line_mode->type != JsonValue::Type::String ||
+            (line_mode->string_value != "arcs" && line_mode->string_value != "lines"))
+        {
+            set_status(status, 91, "line_mode must be \"arcs\" or \"lines\".");
+            return 91;
+        }
+        parsed.fast.fit_arcs = (line_mode->string_value == "arcs");
+    }
+    if (const JsonValue* tol = find_any_member(root, {"arc_tolerance_mm", "arcToleranceMm"}))
+    {
+        if (!double_field(*tol, &parsed.fast.arc_tolerance_mm, &error, "arc_tolerance_mm"))
         {
             set_status(status, 91, error);
             return 91;

@@ -62,6 +62,48 @@ def test_native_candidate_keeps_cross_language_tests_on_linux_x64(tmp_path: Path
     assert names[-2:] == ["wheel metadata", "native distribution"]
 
 
+def test_windows_candidate_builds_static_crt_helper_in_the_sdk_graph(tmp_path: Path) -> None:
+    tasks: list[candidate.CandidateTask] = []
+    output = tmp_path / "windows-x64"
+    output.mkdir()
+
+    candidate.run_native_candidate("windows-x64", output, _recording_executor(tasks))
+
+    assert [(task.kind, task.name) for task in tasks[:5]] == [
+        ("build", "static C ABI SDK"),
+        ("test", "relocated static SDK consumer"),
+        ("build-test", "static-CRT helper executable"),
+        ("package", "static-CRT helper distribution"),
+        ("build-test", "production native validation"),
+    ]
+    dist_root = output / "static-crt"
+    helper_build, helper_package = tasks[2], tasks[3]
+    assert Path(helper_build.command[1]).name == "build_static_crt_helper.py"
+    assert helper_build.command[2:] == ("--dist-root", str(dist_root))
+    assert Path(helper_package.command[1]).name == "package_release_artifacts.py"
+    assert helper_package.command[2:] == (
+        "helper",
+        "--platform",
+        "windows-x64",
+        "--dist-root",
+        str(dist_root),
+        "--output",
+        str(output / f"geometer-helper-{candidate.package_version()}-windows-x64.zip"),
+    )
+    assert str(candidate.ROOT / "dist") not in " ".join(helper_build.command + helper_package.command)
+
+
+@pytest.mark.parametrize("platform", ["linux-x64", "linux-arm64", "macos-arm64"])
+def test_only_windows_candidate_builds_a_separate_helper(tmp_path: Path, platform: str) -> None:
+    tasks: list[candidate.CandidateTask] = []
+    output = tmp_path / platform
+    output.mkdir()
+
+    candidate.run_native_candidate(platform, output, _recording_executor(tasks))
+
+    assert not any("static-CRT" in task.name for task in tasks)
+
+
 def test_wasm_candidate_owns_package_and_worker_scope(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(candidate.shutil, "which", lambda name: f"/tools/{name}")
     tasks: list[candidate.CandidateTask] = []

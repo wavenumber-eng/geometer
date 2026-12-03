@@ -15,11 +15,12 @@
   <h2>Required Tools</h2>
   <ul>
     <li>Python 3.10 or newer for the package runtime.</li>
-    <li>Python 3.11 or newer for Rack-based development tooling.</li>
-    <li>uv for locking and development tool execution.</li>
+    <li>Python 3.11 or newer for <code>wn-rack</code> (stratified verification runner) development tooling.</li>
+    <li><code>uv</code> 0.13.4 or newer for locking and development tool execution.</li>
     <li>CMake 3.24 or newer.</li>
     <li>Ninja as the default native generator.</li>
-    <li>A C++17 compiler for native builds.</li>
+    <li>A C++17 compiler for native builds (MSVC v143 Developer Shell on Windows).</li>
+    <li>Pinned Node <code>24.22.1</code> + <code>npm@11.16.0</code> (for TypeSpec contracts/docs) and the managed Emscripten SDK under <code>.deps/emsdk/</code> (for WASM builds).</li>
   </ul>
 
   <h2>Development Commands</h2>
@@ -27,8 +28,8 @@
 cmake --preset default
 cmake --build build --config Release
 uv run pytest tests/L99_release -q
-python scripts/validate_native.py
-python scripts/validate_python_package.py</code></pre>
+uv run python scripts/validate_native.py
+uv run python scripts/validate_python_package.py</code></pre>
 
   <h2>Artifact Policy</h2>
   <p>
@@ -41,10 +42,14 @@ python scripts/validate_python_package.py</code></pre>
 
   <h2>Dependency Cache</h2>
   <p>
-    OCCT may be restored from the Wavenumber public binary dependency cache at
-    <code>https://artifacts.wavenumber.net</code>. Restored archives are
-    verified and extracted into <code>.deps/</code>; source builds remain the
-    fallback.
+    OCCT is restored from the Wavenumber public binary dependency cache at
+    <code>https://artifacts.wavenumber.net</code> using the exact profile pinned
+    in <code>dependencies/occt-lock.json</code>. Restored archives are verified
+    and extracted into <code>.deps/</code>; missing or mismatched locked objects
+    fail closed unless an explicit source build is requested with
+    <code>python scripts/build_occt.py --binary-cache off</code>
+    (<code>GEOMETER_OCCT_BINARY=off</code>, or
+    <code>python scripts/build_wasm.py --occt-binary-cache off</code> for WASM).
   </p>
 </body>
 </html>

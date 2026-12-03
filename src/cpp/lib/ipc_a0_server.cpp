@@ -406,7 +406,15 @@ bool parse_request(Frame* frame, QueuedRequest* request, std::string* diagnostic
     contracts::ContractError contract_error;
     bool decoded = false;
     bool payload_matches = false;
-    if (operation_uses_b0(operation))
+    if (operation_uses_c0(operation))
+    {
+        contracts::IpcRequestC0 envelope;
+        decoded = contracts::decode_json(reinterpret_cast<const unsigned char*>(frame->json.data()),
+                                         frame->json.size(), &envelope, &contract_error);
+        payload_matches =
+            decoded && operation_request_value_matches(envelope.operation, envelope.request);
+    }
+    else if (operation_uses_b0(operation))
     {
         contracts::IpcRequestB0 envelope;
         decoded = contracts::decode_json(reinterpret_cast<const unsigned char*>(frame->json.data()),

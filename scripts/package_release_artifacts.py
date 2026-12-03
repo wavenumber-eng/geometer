@@ -6,7 +6,10 @@ import argparse
 import hashlib
 import zipfile
 from pathlib import Path
+from typing import Any
 
+import occt_lock
+from native_build_attestation import load_and_validate_attestation, sidecar_path
 from release_licenses import release_license_sources
 
 
@@ -29,11 +32,60 @@ def require_license_sources(platform: str | None) -> dict[str, Path]:
     return sources
 
 
-def runtime_files(kind: str, platform: str | None) -> list[tuple[Path, str]]:
+def helper_executable_name(platform: str) -> str:
+    return "geometer.exe" if platform.startswith("windows-") else "geometer"
+
+
+def helper_occt_profile_sha256(platform: str) -> str:
+    """Return the locked static OCCT profile a helper must record.
+
+    Windows helpers use the static-CRT (`/MT`) profile; other platforms have one
+    static profile.
+    """
+
+    profile = occt_lock.profile_for_selector(
+        occt_lock.load_lock(),
+        kind="native",
+        platform=platform,
+        msvc_runtime="static" if platform.startswith("windows-") else "none",
+    )
+    return profile["archive"]["profile_sha256"]
+
+
+def qualify_helper(executable: Path, platform: str) -> dict[str, Any]:
+    """Admit a current, clean Release helper built on the platform's static OCCT profile."""
+
+    receipt = load_and_validate_attestation(executable)
+    if receipt is None or not receipt["build_provenance_attested"]:
+        raise ValueError("Helper receipt is absent/stale or source is dirty; commit and rebuild Geometer first")
+    build = receipt["build"]
+    if f"{build['platform']}-{build['arch']}" != platform or build["build_type"] != "Release":
+        raise ValueError("Helper must be a Release build for the selected native host")
+    if build["occt"]["profile_sha256"] != helper_occt_profile_sha256(platform):
+        raise ValueError("Helper does not use the selected static OCCT profile")
+    return receipt
+
+
+def helper_files(executable: Path, platform: str) -> list[tuple[Path, str]]:
+    """Return the exact helper closure: executable, its attestation and the six licenses."""
+
+    attestation = sidecar_path(executable)
+    files = [(executable, executable.name), (attestation, attestation.name)]
+    files.extend((path, f"licenses/{name}") for name, path in require_license_sources(platform).items())
+    return sorted(files, key=lambda item: item[1])
+
+
+def runtime_files(kind: str, platform: str | None, dist_root: Path = DIST) -> list[tuple[Path, str]]:
+    if kind == "helper":
+        if not platform:
+            raise ValueError("--platform is required for a helper archive")
+        executable = dist_root / "native" / platform / helper_executable_name(platform)
+        qualify_helper(executable, platform)
+        return helper_files(executable, platform)
     if kind == "native":
         if not platform:
             raise ValueError("--platform is required for a native archive")
-        source = DIST / "native" / platform
+        source = dist_root / "native" / platform
         if not source.is_dir():
             raise FileNotFoundError(f"Missing native distribution directory: {source}")
         files = [
@@ -44,11 +96,11 @@ def runtime_files(kind: str, platform: str | None) -> list[tuple[Path, str]]:
     else:
         files = []
         for relative in ("browser", "node-test", "planar-browser", "npm/geometer"):
-            source = DIST / "wasm" / relative
+            source = dist_root / "wasm" / relative
             if not source.is_dir():
                 raise FileNotFoundError(f"Missing WASM distribution directory: {source}")
             files.extend(
-                (path, path.relative_to(DIST / "wasm").as_posix()) for path in source.rglob("*") if path.is_file()
+                (path, path.relative_to(dist_root / "wasm").as_posix()) for path in source.rglob("*") if path.is_file()
             )
     for name, source in require_license_sources(platform).items():
         files.append((source, f"licenses/{name}"))
@@ -71,11 +123,12 @@ def write_archive(output: Path, files: list[tuple[Path, str]]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("native", "wasm"))
+    parser.add_argument("kind", choices=("native", "wasm", "helper"))
     parser.add_argument("--platform")
+    parser.add_argument("--dist-root", type=Path, default=DIST)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    write_archive(args.output.resolve(), runtime_files(args.kind, args.platform))
+    write_archive(args.output.resolve(), runtime_files(args.kind, args.platform, args.dist_root.resolve()))
 
 
 if __name__ == "__main__":

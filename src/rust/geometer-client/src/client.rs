@@ -14,11 +14,13 @@ use crate::client_lifecycle::{
 };
 use crate::generated::contracts::{
     self, DiagnosticCategory, IpcCancelRejectedA0, IpcCancelledA0, IpcHelloA0, IpcRequestA0,
-    IpcRequestB0, IpcWelcomeA0, OperationOutcomeA0, OperationOutcomeB0,
+    IpcRequestB0, IpcRequestC0, IpcWelcomeA0, OperationOutcomeA0, OperationOutcomeB0,
+    OperationOutcomeC0,
 };
 use crate::ipc::{self, Attachment, Frame, FrameKind};
 use crate::operation_validation::{
-    decode_and_validate_request, operation_declaration, result_uses_b0, validate_operation_response,
+    decode_and_validate_request, operation_declaration, result_uses_b0, result_uses_c0,
+    validate_operation_response,
 };
 use crate::process::{
     BoxAsyncRead, BoxAsyncWrite, GeometerClientOptions, GeometerProcess, GeometerProcessController,
@@ -81,14 +83,15 @@ pub struct OperationResponse {
 pub enum OperationOutcome {
     A0(OperationOutcomeA0),
     B0(OperationOutcomeB0),
+    C0(OperationOutcomeC0),
 }
 
 impl OperationOutcome {
     pub(crate) fn into_a0(self) -> Result<OperationOutcomeA0, GeometerClientError> {
         match self {
             Self::A0(value) => Ok(value),
-            Self::B0(_) => Err(GeometerClientError::Protocol(
-                "received a B0 outcome for an A0 operation".to_owned(),
+            Self::B0(_) | Self::C0(_) => Err(GeometerClientError::Protocol(
+                "received a non-A0 outcome for an A0 operation".to_owned(),
             )),
         }
     }
@@ -96,8 +99,17 @@ impl OperationOutcome {
     pub(crate) fn into_b0(self) -> Result<OperationOutcomeB0, GeometerClientError> {
         match self {
             Self::B0(value) => Ok(value),
-            Self::A0(_) => Err(GeometerClientError::Protocol(
-                "received an A0 outcome for a B0 operation".to_owned(),
+            Self::A0(_) | Self::C0(_) => Err(GeometerClientError::Protocol(
+                "received a non-B0 outcome for a B0 operation".to_owned(),
+            )),
+        }
+    }
+
+    pub(crate) fn into_c0(self) -> Result<OperationOutcomeC0, GeometerClientError> {
+        match self {
+            Self::C0(value) => Ok(value),
+            Self::A0(_) | Self::B0(_) => Err(GeometerClientError::Protocol(
+                "received a non-C0 outcome for a C0 operation".to_owned(),
             )),
         }
     }
@@ -468,6 +480,12 @@ impl GeometerClient {
                     request,
                 })?
             }
+            crate::operation_validation::OperationRequest::C0(request) => {
+                contracts::encode_ipc_request_c0_json(&IpcRequestC0 {
+                    operation: operation.to_owned(),
+                    request,
+                })?
+            }
         };
         let request_id = self.next_request_id()?;
         let (sender, receiver) = oneshot::channel();
@@ -768,7 +786,11 @@ fn decode_outcome(
                 message: error.to_string(),
             }
         })?;
-    if result_uses_b0(declaration) {
+    if result_uses_c0(declaration) {
+        Ok(OperationOutcome::C0(
+            contracts::decode_operation_outcome_c0_json(json)?,
+        ))
+    } else if result_uses_b0(declaration) {
         Ok(OperationOutcome::B0(
             contracts::decode_operation_outcome_b0_json(json)?,
         ))
@@ -785,5 +807,7 @@ fn outcome_operation(outcome: &OperationOutcome) -> String {
         OperationOutcome::A0(OperationOutcomeA0::Failure(value)) => value.operation.clone(),
         OperationOutcome::B0(OperationOutcomeB0::Success(value)) => value.operation.clone(),
         OperationOutcome::B0(OperationOutcomeB0::Failure(value)) => value.operation.clone(),
+        OperationOutcome::C0(OperationOutcomeC0::Success(value)) => value.operation.clone(),
+        OperationOutcome::C0(OperationOutcomeC0::Failure(value)) => value.operation.clone(),
     }
 }

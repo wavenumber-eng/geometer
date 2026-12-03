@@ -12,10 +12,10 @@ readiness. Build and demo procedures live in [developer documentation](../develo
 - [STEP geometry](step-geometry.md) and [planar geometry](planar-geometry.md)
 - [Colored model tessellation A0](model-tessellation-a0.md)
 - [Native mesh illustration and STEP-to-SVG examples](mesh-illustration-native.md)
-- [One-pass model and analytic illustration A0 compatibility](model-illustration-a0.md)
+- [One-pass model and analytic illustration](model-illustration-a0.md)
 - [Illustration half-space clipping B0](illustration-clipping-b0.md)
-- [Fast technical illustration algorithms](technical-illustration-algorithms.md)
-- [Illustration drawing geometry for custom renderers](mesh-illustration-geometry.md)
+- [Fast technical illustration and C0 curve-fitting algorithms](technical-illustration-algorithms.md)
+- [Illustration drawing geometry (B0/C0) for custom renderers](mesh-illustration-geometry.md)
 - [Python package](python-package.md)
 - [CLI commands](cli.md)
 - [Executable IPC consumer guide](executable-ipc.md) and [A0 wire protocol](executable-ipc-a0.md)
@@ -40,8 +40,8 @@ catalog rather than inferring availability from a specification.
 - [Logical groups](step-topology-logical-groups.md), [metadata probes](step-topology-metadata-probes.md), and [edit journal](step-topology-edit-journal.md)
 - [Hierarchy value model](step-topology-hierarchy.md) and [recovery value model](step-topology-recovery.md)
 
-## Contract Ownership And Background
+## Contracts And Documentation
 
-- [TypeSpec and contract authority](../contracts/README.md)
+- [TypeSpec contracts and promotion rules](../contracts/README.md)
 - [Generated contract and operation reference](../generated/contracts/index.html)
 - [Documentation maintenance](../developer/documentation.md)

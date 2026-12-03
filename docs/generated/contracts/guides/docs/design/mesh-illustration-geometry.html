@@ -4,22 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>Illustration drawing geometry — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/design/mesh-illustration-geometry.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="illustration-drawing-geometry">Illustration drawing geometry</h1></header>
-<p><code>geometry.mesh_illustration_geometry.b0</code> returns colored, ordered 2D drawing
-geometry for applications that supply their own renderer. It shares native
-preparation, shading, visibility ordering, fusion and optional HLR composition
+<p><code>geometry.mesh_illustration_geometry.c0</code> (and its B0 predecessor) returns colored,
+ordered 2D drawing geometry for applications that supply their own renderer. It shares
+native preparation, shading, visibility ordering, fusion and optional HLR composition
 with <a href="mesh-illustration-native.html">SVG illustration</a>, stopping before the SVG
 writer. It returns neither original 3D tessellation nor XML/path strings.
-The A0 geometry and SVG operations remain explicit compatibility surfaces.</p>
+C0 adds resolved CCW/CW regions and chained arc/cubic paths; A0 and B0 remain
+supported compatibility generations.</p>
 <h2 id="contracts-and-calls">Contracts and calls</h2>
-<p>TypeSpec owns the reusable <a href="../../../../../../src/tsp/geometer/operations/mesh-illustration-geometry-a0.tsp">A0 values</a>
-and the canonical <a href="../../../../../../src/tsp/geometer/operations/mesh-illustration-geometry-b0.tsp">B0 operation</a>.
+<p>TypeSpec defines the shared <a href="../../../../../../src/tsp/geometer/operations/mesh-illustration-geometry-a0.tsp">A0 values</a>,
+the <a href="../../../../../../src/tsp/geometer/operations/mesh-illustration-geometry-b0.tsp">B0 operation</a>, and
+the <a href="../../../../../../src/tsp/geometer/operations/mesh-illustration-geometry-c0.tsp">C0 operation</a>.
 The generated DTOs, codecs, schemas and catalogs define their structure.</p>
 <table>
 <thead>
@@ -35,7 +37,7 @@ The generated DTOs, codecs, schemas and catalogs define their structure.</p>
 </tr>
 <tr>
 <td>Native IPC / generic C ABI / full WASM</td>
-<td><code>geometry.mesh_illustration_geometry.b0</code></td>
+<td><code>geometry.mesh_illustration_geometry.c0</code> (B0/A0 compatibility)</td>
 </tr>
 <tr>
 <td>Python persistent / one-shot</td>
@@ -86,8 +88,8 @@ lines: raw diagnostic strokes, HLR detail, HLR outline. Do not re-sort by an
 inferred average Z or source material. Widths are millimeters, with round caps
 and joins. Colors are sanitized CSS strings; color alpha multiplies layer
 opacity. No new CSS-to-RGBA parser is involved.</p>
-<p>Fusion does not retain comprehensive source-body provenance; this result does
-not promise per-component picking IDs. <code>surface_draws</code> counts layers and
+<p>Fusion does not track per-source-body IDs across merged polygons, so this result
+cannot be used for per-component picking. <code>surface_draws</code> counts layers and
 <code>commands</code> counts layers plus line segments, not SVG elements after chaining.
 Warnings retain source order and the existing 256-entry cap.</p>
 <h2 id="presentation-and-limits">Presentation and limits</h2>
@@ -120,6 +122,37 @@ Its Canvas consumer uses the same painting conventions as the Illustration Lab.<
 <p>The integer-formatting fast path accelerates shared native preparation/fusion
 for both outputs. It does not accelerate unrelated STEP/HLR/GLB operations or
 the separate TypeScript SVG/Canvas renderer.</p>
+<h2 id="c0-regions-chained-paths-and-curve-fitting">C0 Regions, Chained Paths, and Curve Fitting</h2>
+<p><code>geometry.mesh_illustration_geometry.c0</code> and
+<code>geometry.model_illustration_geometry.c0</code> return
+<code>geometry.mesh_illustration.geometry.c0</code>, defined in
+<a href="../../../../../../src/tsp/geometer/operations/mesh-illustration-geometry-c0.tsp">mesh-illustration-geometry-c0.tsp</a>.
+C0 preserves the exact millimeter <code>+Y</code>-up coordinate frame and painter ordering
+of B0 while upgrading both filled surfaces and linework for compact,
+renderer-neutral lowering:</p>
+<ul>
+<li><strong>Resolved outer/hole regions:</strong> Each surface layer emits <code>regions</code> (<code>outer</code>
+normalized CCW and optional <code>holes</code> normalized CW) instead of flat even-odd
+rings.</li>
+<li><strong>Chained <code>GeomPath2D</code>-aligned <code>paths</code>:</strong> Linework is welded, chained,
+collinear-simplified, and emitted as <code>paths</code> (<code>points.length == segs.length + 1</code>,
+with closed loops repeating the start point at the end) rather than flat
+disconnected <code>lines</code>.</li>
+<li><strong>Explicit consumer curve modes (<code>curves.line_mode</code> / <code>linework.line_mode</code>):</strong>
+<ul>
+<li><code>&quot;lines&quot;</code> — chained straight <code>line</code> segments only.</li>
+<li><code>&quot;arcs&quot;</code> <em>(default)</em> — <code>line</code> and <code>circular_arc_by_radius</code> minor arcs
+(native to SVG <code>A</code>, DXF, Gerber, and SVERC).</li>
+<li><code>&quot;curves&quot;</code> — <code>line</code>, <code>circular_arc_by_radius</code>, and cubic <code>bezier</code> segments
+(<code>control_points</code> of length 2) for smooth non-circular spans such as
+projected oblique ellipses.</li>
+</ul>
+</li>
+</ul>
+<p>The companion standalone HLR C0 operations (<code>geometry.model_hlr_projection.c0</code>
+and <code>geometry.mesh_hlr_projection.c0</code>) expose the same <code>curves</code> options and
+return flat <code>segments</code>, <code>arcs</code>, and <code>beziers</code> alongside continuous chained
+<code>paths</code> on every projected view layer.</p>
 
 </main>
 </body>

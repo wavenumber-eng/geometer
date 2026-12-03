@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>Technical illustration algorithms — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/design/technical-illustration-algorithms.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="technical-illustration-algorithms">Technical illustration algorithms</h1></header>
 <p>Geometer technical illustration combines three maintained stages: Fast vector
@@ -20,8 +20,9 @@ already own geometry or need separate intermediate products.</p>
 <p>Fast detail starts from indexed triangles. It welds vertices within the
 configured tolerance, builds edge incidence, and classifies boundaries,
 creases, silhouettes, and optional coplanar seams. View projection maps the 3D
-segments into one orthographic 2D basis. A bounded spatial candidate pass tests
-projected triangle coverage and depth, splitting or rejecting hidden fragments.
+segments into one orthographic 2D basis. A spatial-grid candidate pass (capped
+by the candidate-pair limit) tests projected triangle coverage and depth,
+splitting or rejecting hidden fragments.
 The algorithm emits polylines and source-face identities; it does not invoke
 OCCT HLR.</p>
 <p>The name <code>fast</code> distinguishes this triangle-based route from the older OCCT
@@ -49,7 +50,7 @@ there, and a triangle is removed only when every cell its paint (grown by half
 the seam stroke) touches is occluded nearer than its nearest vertex by more
 than the depth tolerance. A partly covered cell, a near tie or a translucent
 occluder keeps a triangle, so the drawing is unchanged.</p>
-<p>Projected bounding boxes drive a bounded broad phase. Significant overlaps
+<p>Projected bounding boxes drive a spatial broad phase. Significant overlaps
 produce depth-order constraints; stable strongly connected components resolve
 cycles without depending on hash iteration order. This painter order governs
 all emitted fills. Supplied Fast linework is already visibility-filtered and is
@@ -72,6 +73,48 @@ size or create a portable mesh cache.</p>
 Numeric SVG formatting uses locale-independent integer-grid and compact decimal
 paths. Raw geometry retains millimeter coordinates and painter order so a
 custom renderer can reproduce the same drawing.</p>
+<h2 id="polyline-chaining-circular-arcs-and-cubic-béziers-c0">Polyline chaining, circular arcs, and cubic Béziers (C0)</h2>
+<p>In the C0 illustration and HLR operations (<code>model_illustration.c0</code>,
+<code>model_illustration_geometry.c0</code>, <code>mesh_illustration.c0</code>,
+<code>mesh_illustration_geometry.c0</code>, <code>model_hlr_projection.c0</code>, and
+<code>mesh_hlr_projection.c0</code>), raw projected linework passes through a fourth stage
+implemented in <code>illustration_curves.cpp</code> before final output emission:</p>
+<ol>
+<li><strong>Pre-quantization grouping and chaining:</strong> Fast HLR groups reconstructed
+double-precision segments by <code>(category_mask, first_source_face, second_source_face)</code> before <code>round_digits</code> snapping so planar walls and
+tangent fillets stay topologically separated. Fast Mesh Shadow hands its
+pre-quantized <code>1 nm</code> Clipper2 rings directly to the fitter after a <code>0.05 µm</code>
+Steiner cleanup. Each group chains into open runs and closed loops, rotating
+closed seams to the sharpest corner (<code>&gt; 20°</code>).</li>
+<li><strong>Exact-span collinear simplification:</strong> Consecutive vertices merge only when
+every skipped interior vertex lies within <code>min(0.1 µm, 0.25 * tol)</code> of the
+replacement chord and projects monotonically forward along it, avoiding the
+quadratic drift of local three-point decimation.</li>
+<li><strong>Explicit consumer line modes (<code>line_mode</code>):</strong>
+<ul>
+<li><code>&quot;lines&quot;</code>: emits chained straight polylines only (zero curve fitting).</li>
+<li><code>&quot;arcs&quot;</code> <em>(default)</em>: fits minor circular arcs (<code>&lt;= 150°</code> sweep) using a
+chord-weighted 1-DOF endpoint-constrained algebraic initializer refined by
+three iterations of 1D Gauss-Newton. Every vertex must lie within
+<code>arc_tolerance_mm</code> (default <code>5 µm</code>), and exact closed-form chord bulge
+<code>|R - r_min|</code> is bounded by <code>max(tol, min(0.05 mm, 0.01 * R))</code> with
+chord half-angle <code>&lt; 14.75°</code> and scale-invariant chord-length balance. Full
+closed circles split into three balanced <code>120°</code> arcs without straight stubs.</li>
+<li><code>&quot;curves&quot;</code>: tests each smooth convex span for an exact circle first, then
+fits non-circular smooth spans (projected oblique ellipses, gull-wing
+leads, molded profiles) with Philip Schneider's $G^1$ cubic Bézier fitter
+(2×2 least-squares handle solve, Newton-Raphson chord-length
+reparameterization, and recursive worst-error splitting).</li>
+</ul>
+</li>
+<li><strong>Post-snap re-projection, stitching, and region nesting:</strong> Endpoints snap to
+<code>round_digits</code>, fitted arcs re-project their minor-arc center and radius so
+<code>2R &gt; chord</code> always holds, and primitives stitch across face-pair boundaries
+into continuous open/closed <code>paths</code> (aligned with <code>GeomPath2D</code>). Filled C0
+surface layers also resolve even-odd rings into explicit CCW outer and CW
+hole <code>regions</code> via ray-casting parity and shoelace signed area, while C0 SVG
+emits native <code>A</code> circular arcs and <code>C</code> cubic Béziers.</li>
+</ol>
 <h2 id="limits-and-diagnostics">Limits and diagnostics</h2>
 <p>Every public input has structural count bounds. Runtime budgets additionally
 cap triangles, Fast visibility candidate pairs, output attachment bytes,

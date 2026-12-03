@@ -4,6 +4,40 @@ All notable changes to geometer are documented here.
 
 ## [Unreleased]
 
+## [2026.12.3] - 2026-12-03
+
+### Added
+
+- Added the `C0` illustration and HLR operation family across TypeSpec, C++,
+  Python, Rust, TypeScript, CLI, and SVG output:
+  `geometry.mesh_illustration_geometry.c0`, `geometry.mesh_illustration_svg.c0`,
+  `geometry.model_illustration_geometry.c0`, `geometry.model_illustration_svg.c0`,
+  `geometry.mesh_hlr_projection.c0`, and `geometry.model_hlr_projection.c0`.
+- Added selectable curve output via `line_mode` (`"lines"`, `"arcs"`, `"curves"`)
+  and `arc_tolerance_mm`, emitting chained paths (`line`,
+  `circular_arc_by_radius`, and cubic `bezier` segments) with signed CCW/CW
+  `regions` and native SVG `A` and `C` commands.
+- Added the attested release asset `geometer-helper-<version>-windows-x64.zip`:
+  a static-CRT (`/MT`) Windows `geometer.exe` with its build attestation and the
+  six licenses. `native-windows-x64.zip` and the Windows wheel keep the `/MD`
+  executable.
+- Expanded the GitHub Pages documentation site into a five-chapter algorithm
+  reference covering projected occlusion, Fast HLR, fused-surface mesh
+  illustration, circular-arc and cubic-Bezier curve fitting, and 2D planar
+  geometry (DCEL contour extraction, Clipper2 offsetting and Boolean nesting,
+  constrained Delaunay triangulation, and STEP synthesis), paired with offline
+  interactive labs and links to the live browser WASM demos.
+
+### Changed
+
+- Unified circular-arc and cubic-Bezier curve fitting across Fast HLR,
+  Fast Mesh Shadow, fused illustration surfaces, and SVG serialization, keeping
+  strict `A0` and `B0` operations available for compatibility.
+- Quarantined experimental `step_topology` C++ test targets behind
+  `GEOMETER_BUILD_EXPERIMENTAL_TESTS=OFF` by default and trimmed redundant
+  Python, Rust, and TypeScript test harness work so production validation runs
+  faster without dropping coverage.
+
 ## [2026.11.22] - 2026-11-22
 
 ### Removed

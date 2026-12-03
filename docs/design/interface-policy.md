@@ -45,8 +45,8 @@ That includes the current public headers:
 Defined in `src/cpp/lib/geometer/version.h`.
 
 Geometer uses date-based release versions per ADR 006. The current package and
-runtime version is `2026.11.22`, corresponding to release tag `v2026-11-22`.
-The current C ABI generation is `20261122`. Consumers should check both the
+runtime version is `2026.12.3`, corresponding to release tag `v2026-12-03`.
+The current C ABI generation is `20261203`. Consumers should check both the
 project version and ABI generation at runtime.
 
 ```cpp

@@ -4,6 +4,7 @@
 #include "fast_hlr_reconstruct.h"
 #include "fast_hlr_seams.h"
 #include "fast_hlr_view_types.h"
+#include "illustration_curves.h"
 
 #include <algorithm>
 #include <cmath>
@@ -816,10 +817,12 @@ int prepare_indexed_mesh_preserving_vertices(const FastHlrIndexedMesh& mesh,
 
 } // namespace fast_hlr_internal
 
-int project_fast_hlr_detail(const FastHlrPreparedMesh& prepared, const ProjectionViewSpec& view,
-                            const FastHlrOptions& options, ProjectedModeGeometry* visible,
-                            ProjectedModeGeometry* hidden, FastHlrStatistics* statistics,
-                            Status* status)
+int project_fast_hlr_detail_with_scale(const FastHlrPreparedMesh& prepared,
+                                       const ProjectionViewSpec& view,
+                                       const FastHlrOptions& options, std::int64_t scale,
+                                       ProjectedModeGeometry* visible,
+                                       ProjectedModeGeometry* hidden, FastHlrStatistics* statistics,
+                                       Status* status)
 {
     if (visible == nullptr)
     {
@@ -1054,16 +1057,58 @@ int project_fast_hlr_detail(const FastHlrPreparedMesh& prepared, const Projectio
     output_statistics.raw_hidden_segments = hidden_fragments.size();
     fast_hlr_internal::ReconstructionStatistics visible_reconstruction;
     fast_hlr_internal::ReconstructionStatistics hidden_reconstruction;
-    visible_output.segments = fast_hlr_internal::reconstruct_collinear_fragments(
-        visible_fragments, &visible_reconstruction);
-    hidden_output.segments = fast_hlr_internal::reconstruct_collinear_fragments(
-        hidden_fragments, &hidden_reconstruction);
-    if (visible_output.segments.size() > options.limits.max_output_segments ||
-        hidden_output.segments.size() >
-            options.limits.max_output_segments - visible_output.segments.size())
+    if (options.chain_paths || options.fit_arcs || options.fit_beziers)
     {
-        set_status(status, 7, "Fast HLR output-segment limit exceeded.");
-        return 7;
+        const auto visible_groups = fast_hlr_internal::reconstruct_collinear_fragments_grouped(
+            visible_fragments, &visible_reconstruction);
+        const auto hidden_groups = fast_hlr_internal::reconstruct_collinear_fragments_grouped(
+            hidden_fragments, &hidden_reconstruction);
+        bool limit_exceeded = false;
+        const double snap_scale = scale > 0 ? static_cast<double>(scale) : 0.0;
+        const illustration_detail::CurveFitOptions curve_opts{options.fit_arcs, options.fit_beziers,
+                                                              options.arc_tolerance_mm};
+        if (!illustration_detail::fit_grouped_projected_segments(
+                visible_groups, snap_scale, curve_opts, options.limits.max_output_segments,
+                &visible_output, &limit_exceeded))
+        {
+            set_status(status, limit_exceeded ? 7 : 5,
+                       limit_exceeded ? "Fast HLR output-segment limit exceeded."
+                                      : "Projected detail exceeds the coordinate range.");
+            return limit_exceeded ? 7 : 5;
+        }
+        const std::size_t visible_primitives = visible_output.segments.size() +
+                                               visible_output.arcs.size() +
+                                               visible_output.beziers.size();
+        const std::size_t remaining_limit =
+            options.limits.max_output_segments > visible_primitives
+                ? (options.limits.max_output_segments - visible_primitives)
+                : 0;
+        if (options.include_hidden && hidden != nullptr && !hidden_groups.empty())
+        {
+            if (!illustration_detail::fit_grouped_projected_segments(
+                    hidden_groups, snap_scale, curve_opts, remaining_limit, &hidden_output,
+                    &limit_exceeded))
+            {
+                set_status(status, limit_exceeded ? 7 : 5,
+                           limit_exceeded ? "Fast HLR output-segment limit exceeded."
+                                          : "Projected detail exceeds the coordinate range.");
+                return limit_exceeded ? 7 : 5;
+            }
+        }
+    }
+    else
+    {
+        visible_output.segments = fast_hlr_internal::reconstruct_collinear_fragments(
+            visible_fragments, &visible_reconstruction);
+        hidden_output.segments = fast_hlr_internal::reconstruct_collinear_fragments(
+            hidden_fragments, &hidden_reconstruction);
+        if (visible_output.segments.size() > options.limits.max_output_segments ||
+            hidden_output.segments.size() >
+                options.limits.max_output_segments - visible_output.segments.size())
+        {
+            set_status(status, 7, "Fast HLR output-segment limit exceeded.");
+            return 7;
+        }
     }
     output_statistics.collinear_joins = visible_reconstruction.joins + hidden_reconstruction.joins;
     output_statistics.collinear_component_rejections =
@@ -1081,6 +1126,15 @@ int project_fast_hlr_detail(const FastHlrPreparedMesh& prepared, const Projectio
     }
     set_status(status, 0, "");
     return 0;
+}
+
+int project_fast_hlr_detail(const FastHlrPreparedMesh& prepared, const ProjectionViewSpec& view,
+                            const FastHlrOptions& options, ProjectedModeGeometry* visible,
+                            ProjectedModeGeometry* hidden, FastHlrStatistics* statistics,
+                            Status* status)
+{
+    return project_fast_hlr_detail_with_scale(prepared, view, options, 0, visible, hidden,
+                                              statistics, status);
 }
 
 int project_fast_hlr_detail(const FastHlrIndexedMesh& mesh, const ProjectionViewSpec& view,

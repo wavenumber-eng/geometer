@@ -101,6 +101,8 @@
         throw new Error("Projection JSON had no outline geometry.");
       }
 
+      const version = module.ccall("geometer_version_string", "string", [], []);
+      const abi = module.ccall("geometer_abi_version", "number", [], []);
       write(`PASS version=${version} abi=${abi} schema=${projection.schema} detail=${detailCount} outline=${outlineCount} ua=${navigator.userAgent}`);
     }
 

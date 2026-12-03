@@ -3,9 +3,12 @@
 ## Boundary
 
 `geometry.hlr_projection.options.a0` and
-`geometry.hlr_projection.result.a0` are the canonical additive contracts shared
-by the model and indexed-mesh projection operations. Both operations default to
-Fast detail and Fast Mesh Shadow when their algorithm selectors are omitted.
+`geometry.hlr_projection.result.a0` define the shared additive baseline for the
+model and indexed-mesh projection operations. B0 adds half-space clipping and
+fragment digests for composed meshes; C0 (`model_hlr_projection.c0`,
+`mesh_hlr_projection.c0`) adds circular-arc and cubic Bézier curve fitting plus
+chained `paths`. All projection operations default to Fast detail and Fast Mesh
+Shadow when their algorithm selectors are omitted.
 The retired OCCT selectors `poly`, `exact`, and `hlr-close` are rejected.
 
 The existing `geometry.projection.options.b0` and `geometry.projection.b0`
@@ -164,15 +167,15 @@ The one-shot overload is exactly preparation followed by prepared projection.
 contract. The operation transports use the indexed-mesh A0 packet for input
 and prepare within the receiving process.
 
-## Governed operation transports
+## Operation transports
 
 Both HLR operations are advertised through the generic C ABI catalog and are
 available in native IPC and browser/Node WASM. Generated TypeScript clients
 provide `modelHlrProjection` and `meshHlrProjection`; Python provides
 `GeometerClient.model_hlr_projection` and `mesh_hlr_projection`; Rust provides
-the matching methods on `GeometerClient`. The mesh methods accept the governed
-indexed-mesh packet, and the Python and TypeScript facades also accept their
-language-native `IndexedTriangleMeshA0` value.
+the matching methods on `GeometerClient` (plus `*_c0` for curves and chained paths).
+The mesh methods accept the indexed-mesh A0 packet, and the Python and TypeScript
+facades also accept their language-native `IndexedTriangleMeshA0` value.
 
 Both operations default to Fast detail and Fast Mesh Shadow.
 Typed IPC clients materialize the existing
@@ -205,7 +208,8 @@ const fromMesh = await client.meshHlrProjectionA0({
 
 The dedicated Worker and persistent TypeScript IPC clients use the same
 `modelHlrProjection` and explicit `meshHlrProjectionA0` compatibility method
-names. Unqualified `meshHlrProjection` is the canonical B0 operation.
+names. Unqualified `meshHlrProjection` targets B0; use `geometry.mesh_hlr_projection.c0`
+(or Rust's `mesh_hlr_projection_c0`) for chained paths and curve fitting.
 
 ### Python executable IPC
 
@@ -278,7 +282,7 @@ and source/model units for direct indexed-mesh preparation.
 | `include_boundaries` | `true` | — | Includes mesh boundary candidates. |
 | `include_creases` | `true` | — | Includes adjacent-face crease candidates. |
 | `include_silhouettes` | `true` | — | Includes view-dependent front/back silhouette candidates. |
-| `include_hidden` | `false` | — | Direct C++ projection can return hidden fragments separately. The governed A0 model and mesh operations append requested hidden fragments to `modes.detail.segments` because A0 has no separate hidden layer. |
+| `include_hidden` | `false` | — | Direct C++ projection can return hidden fragments separately. The A0 model and mesh operations append requested hidden fragments to `modes.detail.segments` because A0 has no separate hidden layer. |
 | `suppress_coplanar_seams` | `false` | — | Removes only intervals proven to continue across a separate coplanar source face. |
 | `crease_angle_rad` | `0.5235987755982988` | radians (30°) | Minimum adjacent-face angle classified as a crease. UI degree controls convert at the boundary. |
 | `weld_tolerance` | `1e-7` | model units | Radial vertex welding used while preparing incidence topology. Direct indexed meshes weld duplicate positions globally; OCCT-derived meshes weld only within connected topological components. |
@@ -308,7 +312,7 @@ the existing JSON, CLI, Python, and C ABI lanes continue to accept:
 - `fast_mesh_shadow` for `outline_algorithm=fast-mesh-shadow`.
 
 Unknown fields are rejected by strict generated A0 codecs;
-compatibility-reader behavior remains governed by its existing lane.
+compatibility-reader behavior follows its existing lane.
 
 ## Migration guide
 
@@ -317,8 +321,8 @@ No existing caller must migrate to keep its current behavior. The focused
 `project_model_hlr`, and focused C ABI entry points retain their defaults and
 legacy result identity.
 
-Use the governed A0 operations when a caller needs a cross-language typed
-contract, indexed-mesh input, or canonical Fast options. Select Fast explicitly
+Use the typed A0/B0/C0 operations when a caller needs a cross-language
+contract, indexed-mesh input, or Fast options. Select Fast explicitly
 for STEP with `projection_algorithm="fast"`; do not depend on it becoming a
 default. For indexed mesh, omit the selectors to accept the mesh operation's
 Fast-only defaults, or send `fast` plus explicit Fast selectors. Use the direct
@@ -391,17 +395,19 @@ load-dependent; the harness and fixture manifest are the reproducible record.
 
 ## Known A0 limitations
 
-Fast vector HLR is orthographic and segment-based. It performs only
-visibility-safe exact-collinear joins; general curve fitting, perspective
-guarantees, multithreaded WASM visibility, and a serialized reusable prepared
-model are post-A0 work. The evaluated browser raster-HLR prototype is not part
-of the production A0 package.
+A0 Fast vector HLR is orthographic and segment-based, performing only
+visibility-safe exact-collinear joins. Circular-arc and cubic Bézier curve
+fitting are available in the C0 HLR operations (`model_hlr_projection.c0`,
+`mesh_hlr_projection.c0`); perspective guarantees, multithreaded WASM
+visibility, and a serialized reusable prepared model remain future work.
+The evaluated browser raster-HLR prototype is not part of the production A0
+package.
 
 ## TypeScript convenience composition
 
 `@wavenumber/geometer/illustrated-hlr` composes the indexed-mesh operation with
 the production A0 illustration renderer. `illustrateMeshWithFastHlrA0` is the
-one-shot SVG path; `createFastHlrIllustratorA0` returns both the governed HLR
+one-shot SVG path; `createFastHlrIllustratorA0` returns both the HLR
 result and a reusable, disposable illustrator. Its explicit A0 suffix prevents
 new callers from confusing this compatibility composition with correlated B0
 mesh HLR and clipping. Input positions and transforms are millimeters in this

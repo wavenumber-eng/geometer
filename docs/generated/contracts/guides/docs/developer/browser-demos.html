@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>Browser Demo Packaging And UI — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/developer/browser-demos.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="browser-demo-packaging-and-ui">Browser Demo Packaging And UI</h1></header>
 <p>This document defines the maintained source, build, review, and static-hosting
-shape for Geometer browser demos. ADR 014 governs the distribution decision;
+shape for Geometer browser demos. ADR 014 covers the distribution decision;
 REQ-009 defines the supported release surface.</p>
 <h2 id="directory-model">Directory Model</h2>
 <table>
@@ -63,7 +63,7 @@ REQ-009 defines the supported release surface.</p>
 </table>
 <p>Demo code is a consumer of Geometer. Product-specific UI behavior must not move
 into <code>src/cpp/lib/</code>, the C ABI, or generated contracts merely to support a page.</p>
-<p>Promoted operations use their governed operation identities and production
+<p>Promoted operations use their typed operation IDs and production
 package APIs. The HLR and Illustration Lab Workers invoke
 <code>geometry.model_hlr_projection.a0</code> through the generic C ABI adapter; the
 illustration application imports the production illustration modules. The
@@ -89,7 +89,7 @@ framework. It provides:</p>
 <li><code>worker-src blob:</code> and the minimum data/blob policies used by standalone
 browser/WASM pages;</li>
 <li>Cloudflare-compatible <code>_headers</code>;</li>
-<li>deterministic <code>wn.geometer.single_html_site.a0</code> closure metadata; and</li>
+<li>reproducible <code>wn.geometer.single_html_site.a0</code> manifest metadata; and</li>
 <li>atomic replacement of the destination directory.</li>
 </ul>
 <p><code>asset-manifest.json</code> is verification metadata and is not fetched by the page.
@@ -132,7 +132,7 @@ bytes to the 3D preview and projection data; no upload endpoint exists.</p>
 <li>left, right, and bottom activity rails;</li>
 <li>hidden, collapsed, and open panel states;</li>
 <li>resizable side and bottom docks;</li>
-<li>deterministic content inset CSS variables;</li>
+<li>predictable content-inset CSS variables;</li>
 <li>a small <code>mount</code>/<code>onStateChange</code>/<code>destroy</code> panel lifecycle; and</li>
 <li>no application state-manager or third-party runtime dependency.</li>
 </ul>
@@ -156,8 +156,8 @@ retains only STEP/glTF adaptation, controls, and review presentation.</p>
 <li>the core projector consumes generic mesh buffers, transforms, materials, and
 normals rather than STEP objects;</li>
 <li>the current STEP adapter converts browser-local bytes through the existing
-compatibility STEP-to-GLB symbol and calls the governed
-<code>geometry.model_hlr_projection.a0</code> operation for its hierarchical
+compatibility STEP-to-GLB symbol and calls
+<code>geometry.model_hlr_projection.a0</code> for its hierarchical
 <code>fast-mesh-shadow</code> Outline and Fast Detail layers;</li>
 <li>SVG and Canvas2D consume one prepared projected scene and a separate style,
 so lighting or palette changes do not redo mesh preparation;</li>
@@ -182,7 +182,7 @@ their original triangles;</li>
 same-plane partitions connected by complete mesh edges, underpaints their
 union with the largest-area style, and overpaints the remaining fused styles;
 the group is accepted only when all members share a safe paint-order interval,
-otherwise the normal surface commands remain authoritative;</li>
+otherwise the normal surface commands are kept;</li>
 <li>SVG output uses shared palette/line classes, a configurable normalized integer
 coordinate grid, compact polygon paths, and chained compound HLR paths; Canvas
 consumes the same cached render-command preparation;</li>

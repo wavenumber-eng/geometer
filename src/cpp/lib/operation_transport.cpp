@@ -210,6 +210,22 @@ validate_operation_response(const std::string& operation_id, const std::string& 
         }
     }
     contracts::ContractError contract_error;
+    if (operation_uses_c0(operation_id))
+    {
+        contracts::OperationOutcomeC0 outcome;
+        if (!contracts::decode_json(reinterpret_cast<const unsigned char*>(json.data()),
+                                    json.size(), &outcome, &contract_error))
+        {
+            if (message != nullptr)
+                *message = "Operation response JSON violates the generated C0 outcome contract: " +
+                           contract_error.message;
+            return OperationResponseValidationStatus::invalid;
+        }
+        return validate_decoded_outcome<contracts::OperationOutcomeC0,
+                                        contracts::OperationFailureC0,
+                                        contracts::OperationSuccessC0>(operation_id, outcome,
+                                                                       attachments, names, message);
+    }
     if (operation_uses_b0(operation_id))
     {
         contracts::OperationOutcomeB0 outcome;

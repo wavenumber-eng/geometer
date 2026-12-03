@@ -42,6 +42,7 @@ dist/wasm/demos/**/_headers text eol=lf
 *.so binary
 *.ttf binary
 *.wasm binary
+*.zip binary
 
 # Governed performance evidence must retain the exact reviewed artifact bytes.
 docs/research/evidence/**/*.json binary

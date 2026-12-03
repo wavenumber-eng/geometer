@@ -5,9 +5,11 @@ use crate::GeometerDirectClient;
 use crate::backend::OperationBackend;
 use crate::client::{GeometerClient, GeometerClientError};
 use crate::generated::contracts::{
-    self, HlrProjectionOptionsA0, HlrProjectionResultA0, HlrProjectionResultB0, MeshCollectionA0,
-    MeshHlrProjectionRequestB0, OperationOutcomeA0, OperationOutcomeB0, OperationResultValueA0,
-    OperationResultValueB0,
+    self, HlrProjectionOptionsA0, HlrProjectionResultA0, HlrProjectionResultB0,
+    HlrProjectionResultC0, MeshCollectionA0, MeshHlrProjectionRequestB0,
+    MeshHlrProjectionRequestC0, ModelHlrProjectionRequestC0, ModelHlrProjectionResultC0,
+    OperationOutcomeA0, OperationOutcomeB0, OperationOutcomeC0, OperationResultValueA0,
+    OperationResultValueB0, OperationResultValueC0,
 };
 use crate::indexed_mesh_packet_a0::{
     INDEXED_TRIANGLE_MESH_MEDIA_TYPE, IndexedMeshPacketError, IndexedTriangleMeshA0,
@@ -121,6 +123,84 @@ macro_rules! impl_hlr_client {
                 request: MeshHlrProjectionRequestB0,
             ) -> Result<HlrProjectionResultB0, GeometerClientError> {
                 self.mesh_hlr_projection(meshes, request).await
+            }
+
+            pub async fn mesh_hlr_projection_c0(
+                &self,
+                meshes: MeshCollectionA0,
+                mut request: MeshHlrProjectionRequestC0,
+            ) -> Result<HlrProjectionResultC0, GeometerClientError> {
+                request.schema = "geometry.mesh_hlr_projection.request.c0".to_owned();
+                let mesh_bytes = contracts::encode_json(&meshes)?;
+                let request_bytes = contracts::encode_json(&request)?;
+                let response = OperationBackend::execute_operation(
+                    self,
+                    "geometry.mesh_hlr_projection.c0",
+                    &request_bytes,
+                    vec![Attachment {
+                        name: "mesh_collection".to_owned(),
+                        media_type: "application/vnd.wavenumber.geometer.mesh-collection+json"
+                            .to_owned(),
+                        data: mesh_bytes,
+                    }],
+                )
+                .await?;
+                if !response.attachments.is_empty() {
+                    return Err(GeometerClientError::Protocol(
+                        "C0 HLR projection returned unexpected attachments".to_owned(),
+                    ));
+                }
+                match response.outcome.into_c0()? {
+                    OperationOutcomeC0::Success(success) => match success.result {
+                        OperationResultValueC0::MeshHlrProjection(result) => Ok(result),
+                        _ => Err(GeometerClientError::Protocol(
+                            "C0 HLR projection returned an incompatible result variant".to_owned(),
+                        )),
+                    },
+                    OperationOutcomeC0::Failure(failure) => Err(GeometerClientError::Operation {
+                        operation: failure.operation,
+                        diagnostics: failure.diagnostics,
+                    }),
+                }
+            }
+
+            pub async fn model_hlr_projection_c0(
+                &self,
+                model: Vec<u8>,
+                media_type: String,
+                mut request: ModelHlrProjectionRequestC0,
+            ) -> Result<ModelHlrProjectionResultC0, GeometerClientError> {
+                request.schema = "geometry.model_hlr_projection.request.c0".to_owned();
+                let request_bytes = contracts::encode_json(&request)?;
+                let response = OperationBackend::execute_operation(
+                    self,
+                    "geometry.model_hlr_projection.c0",
+                    &request_bytes,
+                    vec![Attachment {
+                        name: "model".to_owned(),
+                        media_type,
+                        data: model,
+                    }],
+                )
+                .await?;
+                if !response.attachments.is_empty() {
+                    return Err(GeometerClientError::Protocol(
+                        "C0 model HLR projection returned unexpected attachments".to_owned(),
+                    ));
+                }
+                match response.outcome.into_c0()? {
+                    OperationOutcomeC0::Success(success) => match success.result {
+                        OperationResultValueC0::ModelHlrProjection(result) => Ok(result),
+                        _ => Err(GeometerClientError::Protocol(
+                            "C0 model HLR projection returned an incompatible result variant"
+                                .to_owned(),
+                        )),
+                    },
+                    OperationOutcomeC0::Failure(failure) => Err(GeometerClientError::Operation {
+                        operation: failure.operation,
+                        diagnostics: failure.diagnostics,
+                    }),
+                }
             }
         }
     };

@@ -1,0 +1,592 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wavenumber:schema:geometer:geometry.mesh_illustration.geometry:c0",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "geometry.mesh_illustration.geometry.c0"
+    },
+    "length_unit": {
+      "type": "string",
+      "const": "millimeter"
+    },
+    "empty": {
+      "type": "boolean"
+    },
+    "view": {
+      "$ref": "#/$defs/MeshIllustrationView"
+    },
+    "bounds": {
+      "$ref": "#/$defs/IllustrationGeometryBounds"
+    },
+    "surfaces": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/IllustrationGeometrySurfaceC0"
+      },
+      "maxItems": 2000000
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/IllustrationGeometryPathC0"
+      },
+      "maxItems": 1000000
+    },
+    "presentation": {
+      "$ref": "#/$defs/IllustrationGeometryPresentation"
+    },
+    "stats": {
+      "$ref": "#/$defs/MeshIllustrationRenderStats"
+    },
+    "fragment": {
+      "$ref": "#/$defs/FragmentMetadata"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 256
+    }
+  },
+  "required": [
+    "schema",
+    "length_unit",
+    "empty",
+    "view",
+    "surfaces",
+    "paths",
+    "presentation",
+    "stats",
+    "fragment",
+    "warnings"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Renderer-neutral C0 geometry with chained arc-fitted paths and outer/hole regions.",
+  "$defs": {
+    "MeshIllustrationView": {
+      "type": "object",
+      "properties": {
+        "direction": {
+          "$ref": "#/$defs/IllustrationVector3"
+        },
+        "up": {
+          "$ref": "#/$defs/IllustrationVector3"
+        },
+        "mirror_x": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "direction",
+        "up"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      }
+    },
+    "IllustrationGeometryBounds": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "$ref": "#/$defs/IllustrationPoint2"
+        },
+        "max": {
+          "$ref": "#/$defs/IllustrationPoint2"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      }
+    },
+    "IllustrationGeometrySurfaceC0": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/IllustrationSurfaceKind"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationGeometryLayerC0"
+          },
+          "minItems": 1,
+          "maxItems": 2000000
+        }
+      },
+      "required": [
+        "kind",
+        "layers"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Array order is paint order, including ordered underpaint/inlay layers."
+    },
+    "IllustrationGeometryPathC0": {
+      "type": "object",
+      "properties": {
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationPoint2"
+          },
+          "minItems": 2,
+          "maxItems": 6000000
+        },
+        "segs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationPathSegmentC0"
+          },
+          "minItems": 1,
+          "maxItems": 6000000
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "points",
+        "segs",
+        "color",
+        "width"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Chained open or closed path drawn after all surfaces, in array order.\nAligned with GeomPath2D: points.length == segs.length + 1 (closed loops repeat start at end)."
+    },
+    "IllustrationGeometryPresentation": {
+      "type": "object",
+      "properties": {
+        "fill_rule": {
+          "type": "string",
+          "const": "evenodd"
+        },
+        "line_cap": {
+          "type": "string",
+          "const": "round"
+        },
+        "line_join": {
+          "type": "string",
+          "const": "round"
+        },
+        "background": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "transparent_background": {
+          "type": "boolean"
+        },
+        "seam_width": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Same-fill seam stroke before target rounding/minimum-pixel rules."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Existing SVG viewport padding in projected millimeters."
+        }
+      },
+      "required": [
+        "fill_rule",
+        "line_cap",
+        "line_join",
+        "background",
+        "transparent_background",
+        "seam_width",
+        "padding"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Target-independent paint semantics; SVG fitting/quantization stays in its adapter."
+    },
+    "MeshIllustrationRenderStats": {
+      "type": "object",
+      "properties": {
+        "triangles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "surface_draws": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "layered_surfaces": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "outlines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "details": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "creases": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "commands": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "triangles",
+        "surface_draws",
+        "layered_surfaces",
+        "outlines",
+        "details",
+        "creases",
+        "commands"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      }
+    },
+    "FragmentMetadata": {
+      "type": "object",
+      "properties": {
+        "clipping": {
+          "$ref": "#/$defs/NormalizedClipping"
+        },
+        "input_triangles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000000
+        },
+        "output_triangles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000000
+        },
+        "fragment_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "linework_geometry_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "raw_attachment_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "input_triangles",
+        "output_triangles",
+        "fragment_sha256",
+        "linework_geometry_sha256"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Deterministic identity and size summary for the prepared world-space fragment."
+    },
+    "IllustrationVector3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "IllustrationPoint2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "IllustrationSurfaceKind": {
+      "type": "string",
+      "enum": [
+        "triangle",
+        "fused",
+        "layered"
+      ]
+    },
+    "IllustrationGeometryLayerC0": {
+      "type": "object",
+      "properties": {
+        "regions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationRegionC0"
+          },
+          "minItems": 1,
+          "maxItems": 2000000
+        },
+        "fill": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Sanitized CSS color. Color alpha and numeric layer opacity multiply."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "regions",
+        "fill",
+        "opacity"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "One painted layer within a surface, carrying resolved outer/hole regions."
+    },
+    "IllustrationPathSegmentC0": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/IllustrationPathSegmentLineC0"
+        },
+        {
+          "$ref": "#/$defs/IllustrationPathSegmentCircularArcByRadiusC0"
+        },
+        {
+          "$ref": "#/$defs/IllustrationPathSegmentBezierC0"
+        }
+      ],
+      "description": "Segment union aligned with canonical GeomPathSegment2D in projected millimeters."
+    },
+    "NormalizedClipping": {
+      "type": "object",
+      "properties": {
+        "planes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NormalizedHalfSpacePlane"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "cap_policy": {
+          "type": "string",
+          "const": "none"
+        },
+        "max_output_triangles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "max_generated_vertices": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "max_intersections": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "max_edge_plane_tests": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "planes",
+        "cap_policy",
+        "max_output_triangles",
+        "max_generated_vertices",
+        "max_intersections",
+        "max_edge_plane_tests"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Fully resolved clipping values that participate in semantic identity."
+    },
+    "IllustrationRegionC0": {
+      "type": "object",
+      "properties": {
+        "outer": {
+          "$ref": "#/$defs/IllustrationRingC0"
+        },
+        "holes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationRingC0"
+          },
+          "minItems": 1,
+          "maxItems": 2000000
+        }
+      },
+      "required": [
+        "outer"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Filled planar region with CCW outer ring and optional CW hole rings."
+    },
+    "IllustrationPathSegmentLineC0": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "line"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Straight segment connecting consecutive points of a path or ring."
+    },
+    "IllustrationPathSegmentCircularArcByRadiusC0": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "circular_arc_by_radius"
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "direction": {
+          "$ref": "#/$defs/IllustrationArcDirectionC0"
+        },
+        "major_arc": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "radius",
+        "direction",
+        "major_arc"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Endpoint/radius-authored circular arc connecting consecutive points of a path or ring."
+    },
+    "IllustrationPathSegmentBezierC0": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "bezier"
+        },
+        "control_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationPoint2"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "kind",
+        "control_points"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Quadratic (1 control point) or cubic (2 control points) Bezier segment aligned with GeomPathSegmentBezier."
+    },
+    "NormalizedHalfSpacePlane": {
+      "type": "object",
+      "properties": {
+        "normal": {
+          "$ref": "#/$defs/IllustrationVector3"
+        },
+        "distance_mm": {
+          "type": "number"
+        },
+        "tolerance_mm": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "normal",
+        "distance_mm",
+        "tolerance_mm"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Canonical unit-normal plane returned in fragment metadata."
+    },
+    "IllustrationRingC0": {
+      "type": "object",
+      "properties": {
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationPoint2"
+          },
+          "minItems": 3,
+          "maxItems": 6000000
+        },
+        "segs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationPathSegmentC0"
+          },
+          "minItems": 3,
+          "maxItems": 6000000
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Closed ring in projected millimeters. When segs is omitted, every edge i -> (i+1)%n is a straight line."
+    },
+    "IllustrationArcDirectionC0": {
+      "type": "string",
+      "enum": [
+        "cw",
+        "ccw"
+      ],
+      "description": "Directed traversal in the +Y-up projected view plane."
+    }
+  }
+}

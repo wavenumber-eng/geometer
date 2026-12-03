@@ -57,7 +57,7 @@
     },
     "stableIdentity": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+\\.[ab][0-9]+$"
+      "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+\\.[a-z][0-9]+$"
     },
     "repositoryPath": {
       "type": "string",
@@ -157,7 +157,7 @@
         "contract_identity": { "$ref": "#/definitions/stableIdentity" },
         "schema_id": {
           "type": "string",
-          "pattern": "^urn:wavenumber:schema:geometer:[a-z0-9_.]+:[ab][0-9]+$"
+          "pattern": "^urn:wavenumber:schema:geometer:[a-z0-9_.]+:[a-z][0-9]+$"
         },
         "declaration_kind": { "enum": ["model", "scalar", "enum", "union"] },
         "option_patch": { "type": "boolean" }

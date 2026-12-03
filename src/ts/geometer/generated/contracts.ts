@@ -1199,6 +1199,122 @@ export interface IpcRequestB0 {
   readonly request: IpcRequestValueB0;
 }
 
+/** Linework approximation mode for C0 illustration and HLR operations. */
+export type IllustrationLineModeC0 = "lines" | "arcs" | "curves";
+
+/** Linework options for C0 model illustration, defaulting to arc-fitted chained paths. */
+export interface ModelIllustrationLineworkOptionsC0 {
+  readonly fast?: FastHlrOptionsA0;
+  /** Physical outline width applied after prepared source bounds are known. */
+  readonly outline_width_mm?: number;
+  /** Physical detail width applied after prepared source bounds are known. */
+  readonly detail_width_mm?: number;
+  /** Default "arcs" emits lines + circular arcs; "lines" emits chained straight polylines only; "curves" adds cubic Beziers for smooth non-circular spans. */
+  readonly line_mode?: IllustrationLineModeC0;
+  /** Maximum vertex deviation in millimeters when fitting circular arcs or cubic Beziers (default 0.005 mm = 5 um). */
+  readonly arc_tolerance_mm?: number;
+}
+
+export interface ModelIllustrationGeometryRequestC0 {
+  readonly schema: "geometry.model_illustration_geometry.request.c0";
+  readonly source: ModelIllustrationSourceA0;
+  readonly view: MeshIllustrationView;
+  readonly prepare?: MeshIllustrationPrepareOptions;
+  readonly linework?: ModelIllustrationLineworkOptionsC0;
+  readonly style?: MeshIllustrationStyleA0;
+  readonly work_limits?: ModelIllustrationWorkLimitsA0;
+  readonly clipping?: IllustrationClipping;
+}
+
+export interface ModelIllustrationRequestC0 {
+  readonly schema: "geometry.model_illustration.request.c0";
+  readonly source: ModelIllustrationSourceA0;
+  readonly view: MeshIllustrationView;
+  readonly prepare?: MeshIllustrationPrepareOptions;
+  readonly linework?: ModelIllustrationLineworkOptionsC0;
+  readonly style?: MeshIllustrationStyleA0;
+  readonly svg?: MeshIllustrationSvgOptions;
+  readonly work_limits?: ModelIllustrationWorkLimitsA0;
+  readonly clipping?: IllustrationClipping;
+}
+
+/** Optional polyline-chaining and curve-fitting controls. */
+export interface IllustrationCurveOptionsC0 {
+  /** Default "arcs" emits lines + circular arcs; "lines" emits chained straight polylines only; "curves" adds cubic Beziers for smooth non-circular spans. */
+  readonly line_mode?: IllustrationLineModeC0;
+  /** Maximum vertex deviation in millimeters when fitting circular arcs or cubic Beziers (default 0.005 mm = 5 um). */
+  readonly arc_tolerance_mm?: number;
+}
+
+/** Attachment-backed C0 geometry request. */
+export interface MeshIllustrationGeometryRequestC0 {
+  readonly schema: "geometry.mesh_illustration_geometry.request.c0";
+  readonly view: MeshIllustrationView;
+  readonly prepare?: MeshIllustrationPrepareOptions;
+  readonly style?: MeshIllustrationStyleA0;
+  readonly clipping?: IllustrationClipping;
+  readonly curves?: IllustrationCurveOptionsC0;
+}
+
+/** Attachment-backed C0 mesh illustration request. */
+export interface MeshIllustrationRequestC0 {
+  readonly schema: "geometry.mesh_illustration.request.c0";
+  readonly view: MeshIllustrationView;
+  readonly prepare?: MeshIllustrationPrepareOptions;
+  readonly style?: MeshIllustrationStyleA0;
+  readonly svg?: MeshIllustrationSvgOptions;
+  readonly clipping?: IllustrationClipping;
+  readonly curves?: IllustrationCurveOptionsC0;
+}
+
+/** Fast HLR request over a colored mesh collection with clipping and default circular-arc fitting. */
+export interface MeshHlrProjectionRequestC0 {
+  readonly schema: "geometry.mesh_hlr_projection.request.c0";
+  readonly views?: readonly HlrViewSpec[];
+  readonly output_outline?: boolean;
+  readonly output_detail?: boolean;
+  readonly output_bbox?: boolean;
+  readonly model_transform?: HlrMatrix4x4;
+  readonly round_digits?: number;
+  readonly fast?: FastHlrOptionsA0;
+  readonly clipping?: IllustrationClipping;
+  readonly curves?: IllustrationCurveOptionsC0;
+}
+
+/** STEP HLR projection request emitting arc-fitted outline and detail geometry by default. */
+export interface ModelHlrProjectionRequestC0 {
+  readonly schema: "geometry.model_hlr_projection.request.c0";
+  readonly views?: readonly HlrViewSpec[];
+  readonly output_outline?: boolean;
+  readonly output_detail?: boolean;
+  readonly output_bbox?: boolean;
+  readonly model_transform?: HlrMatrix4x4;
+  readonly strip_root_placement?: boolean;
+  readonly round_digits?: number;
+  readonly projection_algorithm?: HlrProjectionAlgorithm;
+  readonly mesh_linear_deflection?: number;
+  readonly mesh_angular_deflection?: number;
+  readonly mesh_relative?: boolean;
+  readonly mesh_deflection_mode?: HlrMeshDeflectionMode;
+  readonly mesh_deflection_coefficient?: number;
+  readonly outline_algorithm?: HlrOutlineAlgorithm;
+  readonly fast?: FastHlrOptionsA0;
+  readonly curves?: IllustrationCurveOptionsC0;
+}
+
+export type IpcRequestValueC0 =
+  | ModelIllustrationGeometryRequestC0
+  | ModelIllustrationRequestC0
+  | MeshIllustrationGeometryRequestC0
+  | MeshIllustrationRequestC0
+  | MeshHlrProjectionRequestC0
+  | ModelHlrProjectionRequestC0;
+
+export interface IpcRequestC0 {
+  readonly operation: string;
+  readonly request: IpcRequestValueC0;
+}
+
 export interface MeshCollectionHlrSource {
   readonly kind: "mesh_collection";
   readonly hash: string;
@@ -1210,6 +1326,87 @@ export interface HlrProjectionResultB0 {
   readonly empty: boolean;
   readonly source: MeshCollectionHlrSource;
   readonly views: readonly HlrProjectedView[];
+  readonly timings: HlrProjectionTimings;
+  readonly fragment: FragmentMetadata;
+}
+
+export type IllustrationPoint2 = readonly [number, number];
+
+/** Straight segment connecting consecutive points of a path or ring. */
+export interface IllustrationPathSegmentLineC0 {
+  readonly kind: "line";
+}
+
+/** Directed traversal in the +Y-up projected view plane. */
+export type IllustrationArcDirectionC0 = "cw" | "ccw";
+
+/** Endpoint/radius-authored circular arc connecting consecutive points of a path or ring. */
+export interface IllustrationPathSegmentCircularArcByRadiusC0 {
+  readonly kind: "circular_arc_by_radius";
+  readonly radius: number;
+  readonly direction: IllustrationArcDirectionC0;
+  readonly major_arc: boolean;
+}
+
+/** Quadratic (1 control point) or cubic (2 control points) Bezier segment aligned with GeomPathSegmentBezier. */
+export interface IllustrationPathSegmentBezierC0 {
+  readonly kind: "bezier";
+  readonly control_points: readonly IllustrationPoint2[];
+}
+
+/** Segment union aligned with canonical GeomPathSegment2D in projected millimeters. */
+export type IllustrationPathSegmentC0 =
+  | IllustrationPathSegmentLineC0
+  | IllustrationPathSegmentCircularArcByRadiusC0
+  | IllustrationPathSegmentBezierC0;
+
+/** Chained open or closed projected path aligned with GeomPath2D in projected millimeters. */
+export interface HlrProjectedPathC0 {
+  readonly points: readonly IllustrationPoint2[];
+  readonly segs: readonly IllustrationPathSegmentC0[];
+}
+
+/** Flat quadratic or cubic Bezier curve expressed in the view-plane XY frame. */
+export interface ProjectedBezierC0 {
+  readonly start: IllustrationPoint2;
+  readonly control_points: readonly IllustrationPoint2[];
+  readonly end: IllustrationPoint2;
+}
+
+/** Projected geometry carrying flat segments/arcs/beziers, chained open/closed paths, and bounds. */
+export interface ProjectedGeometryC0 {
+  readonly segments: readonly ProjectedSegment[];
+  readonly arcs: readonly ProjectedArc[];
+  readonly beziers: readonly ProjectedBezierC0[];
+  readonly paths: readonly HlrProjectedPathC0[];
+  /** Omitted when this output layer is empty. */
+  readonly bounds?: ProjectionBounds;
+}
+
+export interface HlrProjectionModesC0 {
+  readonly outline: ProjectedGeometryC0;
+  readonly detail: ProjectedGeometryC0;
+  readonly bbox: ProjectedGeometryC0;
+}
+
+export interface HlrProjectedViewC0 {
+  readonly id: string;
+  readonly direction: HlrVector3;
+  readonly up: HlrVector3;
+  readonly modes: HlrProjectionModesC0;
+}
+
+export interface MeshCollectionHlrSourceC0 {
+  readonly kind: "mesh_collection";
+  readonly hash: string;
+}
+
+export interface HlrProjectionResultC0 {
+  readonly schema: "geometry.hlr_projection.result.c0";
+  readonly units: "mm";
+  readonly empty: boolean;
+  readonly source: MeshCollectionHlrSourceC0;
+  readonly views: readonly HlrProjectedViewC0[];
   readonly timings: HlrProjectionTimings;
   readonly fragment: FragmentMetadata;
 }
@@ -1274,14 +1471,34 @@ export interface MeshIllustrationResultB0 {
   readonly warnings: readonly string[];
 }
 
+/** Serializable direct-value C0 illustration input. */
+export interface MeshIllustrationInputC0 {
+  readonly schema: "geometry.mesh_illustration.input.c0";
+  readonly meshes: readonly MeshIllustrationMesh[];
+  readonly view: MeshIllustrationView;
+  readonly prepare?: MeshIllustrationPrepareOptions;
+  readonly style?: MeshIllustrationStyleA0;
+  readonly svg?: MeshIllustrationSvgOptions;
+  readonly clipping?: IllustrationClipping;
+  readonly curves?: IllustrationCurveOptionsC0;
+}
+
+/** C0 SVG illustration result with arc-fitted paths by default and explicit fragment identity. */
+export interface MeshIllustrationResultC0 {
+  readonly schema: "geometry.mesh_illustration.result.c0";
+  readonly empty: boolean;
+  readonly svg: string;
+  readonly stats: MeshIllustrationRenderStats;
+  readonly fragment: FragmentMetadata;
+  readonly warnings: readonly string[];
+}
+
 export interface IllustrationGeometryAttachment {
   readonly attachment: "illustration_geometry";
   readonly schema: "geometry.mesh_illustration.geometry.a0";
   readonly byte_length: number;
   readonly sha256: string;
 }
-
-export type IllustrationPoint2 = readonly [number, number];
 
 export interface IllustrationGeometryBounds {
   readonly min: IllustrationPoint2;
@@ -1410,6 +1627,85 @@ export interface MeshIllustrationGeometryResultB0 {
   readonly warnings: readonly string[];
 }
 
+export interface IllustrationGeometryAttachmentC0 {
+  readonly attachment: "illustration_geometry";
+  readonly schema: "geometry.mesh_illustration.geometry.c0";
+  readonly byte_length: number;
+  readonly sha256: string;
+}
+
+/** Closed ring in projected millimeters. When segs is omitted, every edge i -> (i+1)%n is a straight line. */
+export interface IllustrationRingC0 {
+  readonly points: readonly IllustrationPoint2[];
+  readonly segs?: readonly IllustrationPathSegmentC0[];
+}
+
+/** Filled planar region with CCW outer ring and optional CW hole rings. */
+export interface IllustrationRegionC0 {
+  readonly outer: IllustrationRingC0;
+  readonly holes?: readonly IllustrationRingC0[];
+}
+
+/** One painted layer within a surface, carrying resolved outer/hole regions. */
+export interface IllustrationGeometryLayerC0 {
+  readonly regions: readonly IllustrationRegionC0[];
+  /** Sanitized CSS color. Color alpha and numeric layer opacity multiply. */
+  readonly fill: string;
+  readonly opacity: number;
+}
+
+/** Chained open or closed path drawn after all surfaces, in array order.
+Aligned with GeomPath2D: points.length == segs.length + 1 (closed loops repeat start at end). */
+export interface IllustrationGeometryPathC0 {
+  readonly points: readonly IllustrationPoint2[];
+  readonly segs: readonly IllustrationPathSegmentC0[];
+  readonly color: string;
+  readonly width: number;
+}
+
+/** Array order is paint order, including ordered underpaint/inlay layers. */
+export interface IllustrationGeometrySurfaceC0 {
+  readonly kind: IllustrationSurfaceKind;
+  readonly layers: readonly IllustrationGeometryLayerC0[];
+}
+
+/** Renderer-neutral C0 geometry with chained arc-fitted paths and outer/hole regions. */
+export interface MeshIllustrationGeometryC0 {
+  readonly schema: "geometry.mesh_illustration.geometry.c0";
+  readonly length_unit: "millimeter";
+  readonly empty: boolean;
+  readonly view: MeshIllustrationView;
+  readonly bounds?: IllustrationGeometryBounds;
+  readonly surfaces: readonly IllustrationGeometrySurfaceC0[];
+  readonly paths: readonly IllustrationGeometryPathC0[];
+  readonly presentation: IllustrationGeometryPresentation;
+  readonly stats: MeshIllustrationRenderStats;
+  readonly fragment: FragmentMetadata;
+  readonly warnings: readonly string[];
+}
+
+/** Direct-value C0 geometry input. */
+export interface MeshIllustrationGeometryInputC0 {
+  readonly schema: "geometry.mesh_illustration_geometry.input.c0";
+  readonly length_unit: "millimeter";
+  readonly meshes: readonly MeshIllustrationMesh[];
+  readonly view: MeshIllustrationView;
+  readonly prepare?: MeshIllustrationPrepareOptions;
+  readonly style?: MeshIllustrationStyleA0;
+  readonly clipping?: IllustrationClipping;
+  readonly curves?: IllustrationCurveOptionsC0;
+}
+
+/** C0 metadata for the renderer-neutral geometry attachment. */
+export interface MeshIllustrationGeometryResultC0 {
+  readonly schema: "geometry.mesh_illustration_geometry.result.c0";
+  readonly empty: boolean;
+  readonly geometry: IllustrationGeometryAttachmentC0;
+  readonly stats: MeshIllustrationRenderStats;
+  readonly fragment: FragmentMetadata;
+  readonly warnings: readonly string[];
+}
+
 /** Source identity included in a successful model-bounds result. */
 export interface ModelBoundsSource {
   readonly format: ModelFormat;
@@ -1440,6 +1736,14 @@ export interface ModelBoundsResultA0 {
   readonly source: ModelBoundsSource;
   readonly bounds: ModelBoundsValues;
   readonly timings: ModelBoundsTimings;
+}
+
+export interface ModelHlrProjectionResultC0 {
+  readonly schema: "geometry.model_hlr_projection.result.c0";
+  readonly units: "mm";
+  readonly source: HlrProjectionSource;
+  readonly views: readonly HlrProjectedViewC0[];
+  readonly timings: HlrProjectionTimings;
 }
 
 export interface AnalyticSourceSummaryA0 {
@@ -1520,6 +1824,30 @@ export interface ModelIllustrationGeometryResultB0 {
 
 export interface ModelIllustrationResultB0 {
   readonly schema: "geometry.model_illustration.result.b0";
+  readonly empty: boolean;
+  readonly svg: string;
+  readonly bounds_mm?: ModelIllustrationBounds3MmA0;
+  readonly source: ModelIllustrationSourceSummaryA0;
+  readonly stats: MeshIllustrationRenderStats;
+  readonly timings: ModelIllustrationTimingsA0;
+  readonly fragment: FragmentMetadata;
+  readonly warnings: readonly string[];
+}
+
+export interface ModelIllustrationGeometryResultC0 {
+  readonly schema: "geometry.model_illustration_geometry.result.c0";
+  readonly empty: boolean;
+  readonly geometry: IllustrationGeometryAttachmentC0;
+  readonly bounds_mm?: ModelIllustrationBounds3MmA0;
+  readonly source: ModelIllustrationSourceSummaryA0;
+  readonly stats: MeshIllustrationRenderStats;
+  readonly timings: ModelIllustrationTimingsA0;
+  readonly fragment: FragmentMetadata;
+  readonly warnings: readonly string[];
+}
+
+export interface ModelIllustrationResultC0 {
+  readonly schema: "geometry.model_illustration.result.c0";
   readonly empty: boolean;
   readonly svg: string;
   readonly bounds_mm?: ModelIllustrationBounds3MmA0;
@@ -2022,3 +2350,25 @@ export interface OperationSuccessB0 {
 }
 
 export type OperationOutcomeB0 = OperationSuccessB0 | OperationFailureB0;
+
+export interface OperationFailureC0 {
+  readonly operation: string;
+  readonly ok: false;
+  readonly diagnostics: readonly DiagnosticA0[];
+}
+
+export type OperationResultValueC0 =
+  | ModelIllustrationGeometryResultC0
+  | ModelIllustrationResultC0
+  | MeshIllustrationGeometryResultC0
+  | MeshIllustrationResultC0
+  | HlrProjectionResultC0
+  | ModelHlrProjectionResultC0;
+
+export interface OperationSuccessC0 {
+  readonly operation: string;
+  readonly ok: true;
+  readonly result: OperationResultValueC0;
+}
+
+export type OperationOutcomeC0 = OperationSuccessC0 | OperationFailureC0;

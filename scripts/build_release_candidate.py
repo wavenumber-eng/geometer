@@ -16,6 +16,7 @@ import sys
 from build_static_sdk import SUPPORTED_PLATFORMS, native_platform
 from ci_execution_ledger import run_and_record
 from ci_release_metadata import package_version
+from release_asset_names import HELPER_PLATFORMS, helper_asset_name
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,6 +119,35 @@ def _single_wheel(wheelhouse: Path) -> Path:
     return wheels[0]
 
 
+def _static_crt_helper_tasks(platform: str, version: str, output: Path) -> list[CandidateTask]:
+    """Build the `/MT` helper in the SDK graph, outside the `/MD` dist/native tree."""
+
+    if platform not in HELPER_PLATFORMS:
+        return []
+    dist_root = output / "static-crt"
+    return [
+        CandidateTask(
+            "build-test",
+            "static-CRT helper executable",
+            _python_script("build_static_crt_helper.py", "--dist-root", str(dist_root)),
+        ),
+        CandidateTask(
+            "package",
+            "static-CRT helper distribution",
+            _python_script(
+                "package_release_artifacts.py",
+                "helper",
+                "--platform",
+                platform,
+                "--dist-root",
+                str(dist_root),
+                "--output",
+                str(output / helper_asset_name(version, platform)),
+            ),
+        ),
+    ]
+
+
 def run_native_candidate(platform: str, output: Path, execute: TaskExecutor) -> None:
     """Build one native lane in the only supported order."""
 
@@ -136,6 +166,7 @@ def run_native_candidate(platform: str, output: Path, execute: TaskExecutor) -> 
             "relocated static SDK consumer",
             _python_script("validate_static_sdk.py", str(sdk)),
         ),
+        *_static_crt_helper_tasks(platform, version, output),
         CandidateTask(
             "build-test",
             "production native validation",

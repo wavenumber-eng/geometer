@@ -6,7 +6,7 @@ decisions and requirements remain in `docs/geometer/`. Remove completed plans
 after transferring durable details to the relevant interface or decision doc.
 Release checks use the [operation transport benchmark baseline](../research/operation-transport-performance.md).
 
-## Source Authority
+## Source Ownership
 
 Edit authored Markdown for intent; edit TypeSpec for generated structure;
 edit the promotion manifest for lifecycle evidence and maturity. Do not edit
@@ -27,7 +27,7 @@ uv run pytest tests/python/test_contract_promotion_manifest.py -q
 git diff --check
 ```
 
-Run contract freshness when its governed inputs change. No geometry rebuild is
+Run contract freshness when TypeSpec sources or schemas change. No geometry rebuild is
 needed for a documentation-only edit. Browser visual checks must cover desktop
 and narrow layouts; static link checks alone cannot prove readable rendering.
 

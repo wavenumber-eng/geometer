@@ -1,19 +1,19 @@
 {
   "artifact": {
     "name": "geometer.exe",
-    "sha256": "d1ee3eb527ba72def51673f1601081df5119c7d89d69560aa4e175fa3b3a6d4f"
+    "sha256": "8f7608fdcdde9b477d43a1faaa4913699a770686e10647f87e3f0c84d021a846"
   },
   "build": {
     "arch": "x64",
     "build_type": "Release",
-    "c_abi_version": 20260919,
+    "c_abi_version": 20261203,
     "compiler": {
       "authority": "cmake_compiler_id_and_version",
       "id": "MSVC",
       "version": "19.44.35221.0"
     },
     "generator": "Ninja",
-    "geometer_version": "2026.9.19",
+    "geometer_version": "2026.12.3",
     "occt": {
       "authority": "geometer_occt_profile_verified",
       "profile_sha256": "ea7f8ee34be29ac8d46f00e6a2d8a989a6c47fd8df6fcfa44c93a2488518f525",
@@ -24,8 +24,8 @@
     "platform": "windows",
     "source": {
       "authority": "git_head_and_source_worktree_excluding_dist_build_deps_out",
-      "revision": "0c45f5a094476878bd0a516ae6aa1796e9bf974d",
-      "tree_state": "clean"
+      "revision": "6b0941851024d1621e0ca056e9ffd54219531941",
+      "tree_state": "dirty"
     }
   },
   "producer": {

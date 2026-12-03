@@ -4,23 +4,23 @@ Model illustration completes import or analytic lowering, Fast vector linework,
 technical shading, surface fusion, and output construction in one Geometer
 operation. Consumers do not transfer an intermediate triangle-mesh JSON value.
 
-The reusable source, view, and style authority is
+Shared source, view, and style types live in
 [`model-illustration-a0.tsp`](../../src/tsp/geometer/operations/model-illustration-a0.tsp).
-Canonical operation roots and attachment projections are declared by the B0
-TypeSpec sources described in [illustration clipping B0](illustration-clipping-b0.md);
-the A0 operation declaration remains the compatibility authority.
+B0 adds ordered half-space clipping (see [illustration clipping B0](illustration-clipping-b0.md));
+C0 adds polyline chaining, circular-arc and cubic Bézier fitting, and resolved CCW/CW outer-hole
+regions (see [drawing geometry](mesh-illustration-geometry.md#c0-regions-chained-paths-and-curve-fitting)).
+A0 operations remain for compatibility without clipping.
 Generated schemas and styled contract pages are the field-level reference.
 
 ## Operations
 
-`geometry.model_illustration.b0` returns an inline deterministic SVG result.
-`geometry.model_illustration_geometry.b0` runs the same source preparation and
-rendering policy, then returns renderer-neutral
-`geometry.mesh_illustration.geometry.b0` in one governed JSON attachment. Both
-accept optional ordered half-spaces and report explicit empty/fragment metadata.
-The corresponding A0 identities remain strict compatibility operations without
-clipping fields.
-Use the latter when a Canvas, PDF, editor, or application renderer owns final
+`geometry.model_illustration.c0` (and B0) returns inline SVG; C0 emits native `A` arcs
+and `C` cubics when curve fitting is enabled. `geometry.model_illustration_geometry.c0`
+(and B0) runs the same source preparation and rendering pipeline, then returns
+renderer-neutral drawing geometry in one JSON attachment. Both accept optional ordered
+half-spaces and report explicit empty/fragment metadata. A0 operations omit clipping
+and curve-fitting fields.
+Use the geometry operation when a Canvas, PDF, editor, or application renderer owns final
 drawing serialization.
 
 Both operations accept one of two source variants:
@@ -77,10 +77,10 @@ tessellation operation. Direct `model_tessellation_from_bytes` and WASM model
 illustration remain stateless. It does not cache analytic lowering or completed
 view-dependent illustrations.
 
-Local Windows qualification compared three one-worker, result-cache-disabled
-Loz runs per executable: median elapsed time was 85.325 s before and 37.368 s
-with this memo, with byte-identical SVG output. Six additional paired controls
-also preserved SVG bytes.
+In local Windows benchmarks with one worker and result caching disabled across a
+multi-component assembly workload, median elapsed time dropped from 85.325 s before
+to 37.368 s with this memo enabled, with byte-identical SVG output. Six additional
+paired controls also preserved SVG bytes.
 
 ## Analytic 2.5D source
 
@@ -95,20 +95,20 @@ Extrusions use one or more planar regions. A region has an outer ring and
 optional holes. Ring points and segments have equal counts; segment `i` joins
 point `i` to the next point, including the closing segment. Lines remain exact.
 Circular arcs use an explicit center and clockwise/counterclockwise sweep, then
-sample against bounded linear and angular deflection. Caps use the maintained
+sample against the configured linear and angular deflection. Caps use the maintained
 planar triangulator and walls are emitted directly between `z_min_mm` and
 `z_max_mm`.
 
 Cylinders are vertical with a 2D center, radius, and Z interval. Spheres use a
-3D center and radius. Both are sampled in native code from the same bounded
-deflection settings. Their source contract remains analytic; sampled meshes are
+3D center and radius. Both are sampled in native code from the same deflection
+settings. Their source contract remains analytic; sampled meshes are
 private working data and never cross IPC.
 
 Authored, generated, definition-local, occurrence-expanded, and drawing work
 all have explicit limits. Limit failures return
 `geometer.operation.resource_limit_exceeded` before an unbounded result is
-allocated or serialized. The analytic broad phase also has a bounded topology
-candidate-pair budget (`max_topology_candidate_pairs`) so complex region
+allocated or serialized. The analytic broad phase also has an explicit topology
+candidate-pair cap (`max_topology_candidate_pairs`) so complex region
 validation cannot grow without a caller-visible limit.
 
 ## Illustration policy

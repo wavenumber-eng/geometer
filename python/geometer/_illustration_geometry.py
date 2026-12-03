@@ -15,8 +15,9 @@ from ._generated.contracts.models import (
     MeshIllustrationGeometryInputB0,
     MeshIllustrationGeometryRequestB0,
     MeshIllustrationGeometryResultB0,
-    OperationFailureB0,
     OperationFailureA0,
+    OperationFailureB0,
+    OperationFailureC0,
 )
 from ._ipc_a0 import Attachment
 from ._illustration_input import _mesh_attachment
@@ -59,7 +60,7 @@ def mesh_illustration_geometry(
             )
         )
     response = client.execute("geometry.mesh_illustration_geometry.b0", request, tuple(attachments), timeout=timeout)
-    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0)):
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
         raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
     try:
         return _decode_response(response)
@@ -69,7 +70,7 @@ def mesh_illustration_geometry(
 
 
 def _decode_response(response: OperationResponse) -> MeshIllustrationGeometryB0:
-    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0)):
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
         raise ValueError("unexpected failed response")
     metadata = response.outcome.result
     if not isinstance(metadata, MeshIllustrationGeometryResultB0) or len(response.attachments) != 1:

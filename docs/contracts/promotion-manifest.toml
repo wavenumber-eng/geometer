@@ -241,7 +241,7 @@ sha256 = "87e16b5b2453ad1f9263d92953d5741a30780db02eeea0d59d61f10967c4537b"
 status = "vendored"
 
 [c_abi]
-generation = 20261122
+generation = 20261203
 source = "src/cpp/lib/geometer/c_api.h"
 symbols = [
   "geometer_operation_catalog_json",
@@ -982,6 +982,159 @@ pilot_required = true
 compatibility = "B0 model geometry metadata with optional bounds, explicit empty state, and fragment identity."
 
 [[contracts]]
+id = "geometer.ipc.request.c0"
+kind = "transport_envelope"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/ipc-c0.tsp"
+pilot_required = true
+compatibility = "C0 closed executable request envelope selected by exact operation identity inside unchanged A0 binary framing."
+
+[[contracts]]
+id = "geometer.operation.outcome.c0"
+kind = "transport_envelope"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operation-outcome-c0.tsp"
+pilot_required = true
+compatibility = "C0 operation outcome for chained arc-fitted illustration roots; A0 and B0 outcomes remain byte-for-byte frozen."
+
+[[contracts]]
+id = "geometry.mesh_illustration.input.c0"
+kind = "request"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/mesh-illustration-c0.tsp"
+pilot_required = true
+compatibility = "C0 direct-value mesh illustration input with clipping and arc-fitting curve options."
+
+[[contracts]]
+id = "geometry.mesh_illustration.request.c0"
+kind = "request"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/mesh-illustration-c0.tsp"
+pilot_required = true
+compatibility = "C0 attachment-backed mesh illustration request with clipping and arc-fitting curve options."
+
+[[contracts]]
+id = "geometry.mesh_illustration.result.c0"
+kind = "result"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/mesh-illustration-c0.tsp"
+pilot_required = true
+compatibility = "C0 SVG result emitting arc-fitted linework by default with explicit empty state and fragment identity."
+
+[[contracts]]
+id = "geometry.mesh_illustration.geometry.c0"
+kind = "result"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/mesh-illustration-geometry-c0.tsp"
+pilot_required = true
+compatibility = "C0 renderer-neutral geometry with chained arc-fitted paths and outer/hole regions aligned with canonical geom topology."
+
+[[contracts]]
+id = "geometry.mesh_illustration_geometry.input.c0"
+kind = "request"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/mesh-illustration-geometry-c0.tsp"
+pilot_required = true
+compatibility = "C0 direct-value geometry illustration input with clipping and arc-fitting curve options."
+
+[[contracts]]
+id = "geometry.mesh_illustration_geometry.request.c0"
+kind = "request"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/mesh-illustration-geometry-c0.tsp"
+pilot_required = true
+compatibility = "C0 attachment-backed geometry illustration request with clipping and arc-fitting curve options."
+
+[[contracts]]
+id = "geometry.mesh_illustration_geometry.result.c0"
+kind = "result"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/mesh-illustration-geometry-c0.tsp"
+pilot_required = true
+compatibility = "C0 renderer-neutral attachment metadata with explicit empty and fragment identity."
+
+[[contracts]]
+id = "geometry.model_illustration.request.c0"
+kind = "request"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/model-illustration-c0.tsp"
+pilot_required = true
+compatibility = "C0 STEP or analytic illustration request with clipping and arc-fitting linework options."
+
+[[contracts]]
+id = "geometry.model_illustration.result.c0"
+kind = "result"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/model-illustration-c0.tsp"
+pilot_required = true
+compatibility = "C0 model SVG result emitting arc-fitted linework by default with optional bounds and fragment identity."
+
+[[contracts]]
+id = "geometry.model_illustration_geometry.request.c0"
+kind = "request"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/model-illustration-c0.tsp"
+pilot_required = true
+compatibility = "C0 STEP or analytic renderer-neutral request with clipping and arc-fitting linework options."
+
+[[contracts]]
+id = "geometry.model_illustration_geometry.result.c0"
+kind = "result"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/model-illustration-c0.tsp"
+pilot_required = true
+compatibility = "C0 model geometry metadata pointing to a geometry.mesh_illustration.geometry.c0 attachment."
+
+[[contracts]]
+id = "geometry.mesh_hlr_projection.request.c0"
+kind = "request"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/mesh-hlr-projection-c0.tsp"
+pilot_required = true
+compatibility = "C0 Fast mesh HLR request with clipping and default circular-arc fitting on both outline and detail."
+
+[[contracts]]
+id = "geometry.hlr_projection.result.c0"
+kind = "result"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/mesh-hlr-projection-c0.tsp"
+pilot_required = true
+compatibility = "C0 mesh HLR linework with fitted circular arcs on outline and detail plus clipped-fragment identity."
+
+[[contracts]]
+id = "geometry.model_hlr_projection.request.c0"
+kind = "request"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/model-hlr-projection-c0.tsp"
+pilot_required = true
+compatibility = "C0 STEP HLR projection request emitting arc-fitted outline and detail geometry by default."
+
+[[contracts]]
+id = "geometry.model_hlr_projection.result.c0"
+kind = "result"
+status = "pilot_candidate"
+current_authority = "typespec_candidate"
+source = "src/tsp/geometer/operations/model-hlr-projection-c0.tsp"
+pilot_required = true
+compatibility = "C0 STEP HLR projection result with fitted circular arcs on both outline and detail."
+
+[[contracts]]
 id = "geometry.projection.options.b0"
 kind = "option_patch"
 status = "inventory_only"
@@ -1336,6 +1489,66 @@ request_contract = "geometry.mesh_illustration_geometry.request.b0"
 result_contract = "geometry.mesh_illustration_geometry.result.b0"
 input_attachments = ["mesh_collection", "hlr_projection"]
 output_attachments = ["illustration_geometry"]
+cli_names = []
+compatibility_cli_names = []
+
+[[operations]]
+id = "geometry.model_illustration.c0"
+status = "pilot_candidate"
+request_contract = "geometry.model_illustration.request.c0"
+result_contract = "geometry.model_illustration.result.c0"
+input_attachments = ["model"]
+output_attachments = []
+cli_names = []
+compatibility_cli_names = []
+
+[[operations]]
+id = "geometry.model_illustration_geometry.c0"
+status = "pilot_candidate"
+request_contract = "geometry.model_illustration_geometry.request.c0"
+result_contract = "geometry.model_illustration_geometry.result.c0"
+input_attachments = ["model"]
+output_attachments = ["illustration_geometry"]
+cli_names = []
+compatibility_cli_names = []
+
+[[operations]]
+id = "geometry.mesh_illustration.c0"
+status = "pilot_candidate"
+request_contract = "geometry.mesh_illustration.request.c0"
+result_contract = "geometry.mesh_illustration.result.c0"
+input_attachments = ["mesh_collection", "hlr_projection"]
+output_attachments = []
+cli_names = []
+compatibility_cli_names = []
+
+[[operations]]
+id = "geometry.mesh_illustration_geometry.c0"
+status = "pilot_candidate"
+request_contract = "geometry.mesh_illustration_geometry.request.c0"
+result_contract = "geometry.mesh_illustration_geometry.result.c0"
+input_attachments = ["mesh_collection", "hlr_projection"]
+output_attachments = ["illustration_geometry"]
+cli_names = []
+compatibility_cli_names = []
+
+[[operations]]
+id = "geometry.mesh_hlr_projection.c0"
+status = "pilot_candidate"
+request_contract = "geometry.mesh_hlr_projection.request.c0"
+result_contract = "geometry.hlr_projection.result.c0"
+input_attachments = ["mesh_collection"]
+output_attachments = []
+cli_names = []
+compatibility_cli_names = []
+
+[[operations]]
+id = "geometry.model_hlr_projection.c0"
+status = "pilot_candidate"
+request_contract = "geometry.model_hlr_projection.request.c0"
+result_contract = "geometry.model_hlr_projection.result.c0"
+input_attachments = ["model"]
+output_attachments = []
 cli_names = []
 compatibility_cli_names = []
 

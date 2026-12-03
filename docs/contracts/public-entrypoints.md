@@ -1,6 +1,6 @@
 # Public Entry-Point Reconciliation
 
-Release target `v2026-11-22`. This maps semantic operations separately from
+Release target `v2026-12-03`. This maps semantic operations separately from
 aliases, byte projections and implementation helpers. The
 [generated inventory](../generated/contracts/coverage.html) supplies individual
 operation and contract identities.

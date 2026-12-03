@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>Calling The Geometer Executable — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/design/executable-ipc.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="calling-the-geometer-executable">Calling The Geometer Executable</h1></header>
 <p>Use persistent IPC when an application wants to reuse one geometry process and
@@ -57,10 +57,10 @@ the process. Substitute your platform executable path on Linux/macOS.
 The source-checkout import points to the distributable package; installed
 package consumers use its exported package specifier above.</p>
 <h2 id="mesh-attachment-example-python">Mesh Attachment Example (Python)</h2>
-<p>Since 2026.9.6, clients also offer <a href="mesh-illustration-native.html">native mesh illustration</a>:
-Rust/Python accept the shared generated illustration input, send a governed
-colored-mesh attachment and receive the existing A0 SVG result. STEP consumers
-first use <code>model_tessellation</code>; no JavaScript/WASM runtime is needed.</p>
+<p>Native <a href="mesh-illustration-native.html">mesh illustration</a> is also available over IPC:
+Rust and Python clients send a colored <code>mesh_collection</code> attachment and receive SVG
+(or raw drawing geometry) directly from the C++ engine — no JS/WASM runtime needed.
+STEP callers can use one-pass model illustration directly or tessellate first with <code>model_tessellation</code>.</p>
 <p>The public client packs the mesh and sends a named binary attachment; JSON
 contains HLR options, not base64 geometry:</p>
 <pre><code class="language-python">import geometer
@@ -75,9 +75,10 @@ with geometer.GeometerClient() as client:
     print(result.schema)
 </code></pre>
 <p>This snippet intentionally demonstrates the explicit A0 indexed-mesh
-compatibility operation. Canonical composed-mesh callers use
+compatibility operation. Composed-mesh callers with half-space clipping use
 <code>mesh_hlr_projection(collection, MeshHlrProjectionRequestB0(...))</code>. For STEP
-HLR, call <code>client.model_hlr_projection(step_bytes, options)</code>.
+HLR, call <code>client.model_hlr_projection(step_bytes, options)</code> (or the C0
+operations when circular-arc and cubic Bézier curve fitting are needed).
 Feature builds additionally expose typed <code>model_tessellation</code> in Rust and Python
 for <a href="model-tessellation-a0.html">colored model meshes</a>; use its matching catalog
 and executable, not the older released binary.
@@ -122,7 +123,7 @@ after a lost response; the outcome may be unknown.</p>
 welcome catalog distinguish portable operations, additional native-only
 experimental operations and structural-only declarations. Clipper2 packed
 entry points and legacy conversion commands are not automatically IPC
-operations. See <a href="../contracts/README.html">contract authority</a>.</p>
+operations. See <a href="../contracts/README.html">contracts overview</a>.</p>
 <p>Byte offsets, frame-kind values, limits, control messages and connection-fatal
 conditions belong to the <a href="executable-ipc-a0.html">normative A0 reference</a>.</p>
 

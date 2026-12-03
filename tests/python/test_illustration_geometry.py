@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
 from hashlib import sha256
@@ -18,10 +19,15 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="module")
-def illustration_input():
+def client() -> Iterator[geometer.GeometerClient]:
+    with geometer.GeometerClient() as persistent_client:
+        yield persistent_client
+
+
+@pytest.fixture(scope="module")
+def illustration_input(client: geometer.GeometerClient) -> geometer.MeshIllustrationGeometryInputB0:
     model = (ROOT / "tests/fixtures/step/embedded_models/SOT-23.STEP").read_bytes()
-    with geometer.GeometerClient() as client:
-        meshes = client.model_tessellation(model).mesh_collection.meshes
+    meshes = client.model_tessellation(model).mesh_collection.meshes
     return geometer.MeshIllustrationGeometryInputB0(
         schema="geometry.mesh_illustration_geometry.input.b0",
         length_unit="millimeter",
@@ -33,54 +39,75 @@ def illustration_input():
     )
 
 
+@pytest.fixture(scope="module")
+def illustration_hlr(
+    client: geometer.GeometerClient,
+    illustration_input: geometer.MeshIllustrationGeometryInputB0,
+) -> geometer.HlrProjectionResultB0:
+    collection = geometer.MeshCollectionA0(
+        schema="geometry.mesh_collection.a0", length_unit="millimeter", meshes=illustration_input.meshes
+    )
+    return client.mesh_hlr_projection(
+        collection,
+        geometer.MeshHlrProjectionRequestB0(
+            schema="geometry.mesh_hlr_projection.request.b0",
+            views=(
+                geometer.HlrViewSpec(
+                    id="test",
+                    direction=illustration_input.view.direction,
+                    up=illustration_input.view.up,
+                ),
+            ),
+            output_detail=True,
+            output_outline=True,
+            output_bbox=False,
+            fast=geometer.FastHlrOptionsA0(include_hidden=False),
+        ),
+    )
+
+
 @pytest.mark.parametrize("mirror", [False, True])
-def test_geometry_matches_svg_with_hlr_and_survives_operation_errors(illustration_input, mirror):
+def test_geometry_matches_svg_with_hlr_and_survives_operation_errors(
+    client: geometer.GeometerClient,
+    illustration_input: geometer.MeshIllustrationGeometryInputB0,
+    illustration_hlr: geometer.HlrProjectionResultB0,
+    mirror: bool,
+) -> None:
     input = replace(illustration_input, view=replace(illustration_input.view, mirror_x=mirror))
-    with geometer.GeometerClient() as client:
-        collection = geometer.MeshCollectionA0(
-            schema="geometry.mesh_collection.a0", length_unit="millimeter", meshes=input.meshes
+    hlr = illustration_hlr
+    geometry = client.mesh_illustration_geometry(input, hlr_projection=hlr)
+    svg = client.mesh_illustration(
+        geometer.MeshIllustrationInputB0(
+            schema="geometry.mesh_illustration.input.b0",
+            meshes=input.meshes,
+            view=input.view,
+            style=input.style,
+        ),
+        hlr_projection=hlr,
+    )
+    assert not hasattr(geometry, "svg")
+    assert geometry.stats == svg.stats and geometry.warnings == svg.warnings
+    assert geometry == client.mesh_illustration_geometry(input, hlr_projection=hlr)
+    segments = (*hlr.views[0].modes.detail.segments, *hlr.views[0].modes.outline.segments)
+    assert len(geometry.lines) == len(segments)
+    for line, segment in zip(geometry.lines, segments):
+        assert line.start == pytest.approx(((-1 if mirror else 1) * segment[0], segment[1]))
+        assert line.end == pytest.approx(((-1 if mirror else 1) * segment[2], segment[3]))
+    with pytest.raises(geometer.GeometerOperationError):
+        client.mesh_illustration_geometry(
+            replace(input, prepare=geometer.MeshIllustrationPrepareOptions(max_triangles=1))
         )
-        hlr = client.mesh_hlr_projection(
-            collection,
-            geometer.MeshHlrProjectionRequestB0(
-                schema="geometry.mesh_hlr_projection.request.b0",
-                views=(geometer.HlrViewSpec(id="test", direction=input.view.direction, up=input.view.up),),
-                output_detail=True,
-                output_outline=True,
-                output_bbox=False,
-                fast=geometer.FastHlrOptionsA0(include_hidden=False),
-            ),
+    with pytest.raises(geometer.GeometerOperationError):
+        client.mesh_illustration_geometry(
+            input, hlr_projection=replace(hlr, views=(replace(hlr.views[0], up=(1, 0, 0)),))
         )
-        geometry = client.mesh_illustration_geometry(input, hlr_projection=hlr)
-        svg = client.mesh_illustration(
-            geometer.MeshIllustrationInputB0(
-                schema="geometry.mesh_illustration.input.b0",
-                meshes=input.meshes,
-                view=input.view,
-                style=input.style,
-            ),
-            hlr_projection=hlr,
-        )
-        assert not hasattr(geometry, "svg")
-        assert geometry.stats == svg.stats and geometry.warnings == svg.warnings
-        assert geometry == client.mesh_illustration_geometry(input, hlr_projection=hlr)
-        segments = (*hlr.views[0].modes.detail.segments, *hlr.views[0].modes.outline.segments)
-        assert len(geometry.lines) == len(segments)
-        for line, segment in zip(geometry.lines, segments):
-            assert line.start == pytest.approx(((-1 if mirror else 1) * segment[0], segment[1]))
-            assert line.end == pytest.approx(((-1 if mirror else 1) * segment[2], segment[3]))
-        with pytest.raises(geometer.GeometerOperationError):
-            client.mesh_illustration_geometry(
-                replace(input, prepare=geometer.MeshIllustrationPrepareOptions(max_triangles=1))
-            )
-        with pytest.raises(geometer.GeometerOperationError):
-            client.mesh_illustration_geometry(
-                input, hlr_projection=replace(hlr, views=(replace(hlr.views[0], up=(1, 0, 0)),))
-            )
-        assert client.mesh_illustration_geometry(input, hlr_projection=hlr) == geometry
+    assert client.mesh_illustration_geometry(input, hlr_projection=hlr) == geometry
 
 
-def test_geometry_attachment_integrity_and_semantic_validation(illustration_input):
+def test_geometry_attachment_integrity_and_semantic_validation(
+    client: geometer.GeometerClient,
+    illustration_input: geometer.MeshIllustrationGeometryInputB0,
+) -> None:
     input = illustration_input
     attachment = Attachment(
         name="mesh_collection",
@@ -94,55 +121,57 @@ def test_geometry_attachment_integrity_and_semantic_validation(illustration_inpu
     request = geometer.MeshIllustrationGeometryRequestB0(
         schema="geometry.mesh_illustration_geometry.request.b0", view=input.view, style=input.style
     )
-    with geometer.GeometerClient() as client:
-        response = client.execute("geometry.mesh_illustration_geometry.b0", request, (attachment,))
-        geometry = _decode_response(response)
-        assert isinstance(response.outcome, OperationSuccessB0)
-        metadata = response.outcome.result
-        assert isinstance(metadata, geometer.MeshIllustrationGeometryResultB0)
-        assert geometry.bounds is not None
-        output = response.attachments[0]
-        for changed in (
-            replace(output, name="wrong"),
-            replace(output, media_type="application/json"),
-            replace(output, data=output.data + b" "),
-        ):
-            with pytest.raises(ValueError):
-                _decode_response(replace(response, attachments=(changed,)))
-        for altered in (
-            replace(
-                geometry,
-                bounds=replace(geometry.bounds, min=geometry.bounds.max, max=geometry.bounds.min),
-            ),
-            replace(geometry, stats=replace(geometry.stats, commands=geometry.stats.commands + 1)),
-        ):
-            encoded = encode_mesh_illustration_geometry_b0_json(altered)
-            new_metadata = replace(
-                metadata,
-                stats=altered.stats,
-                geometry=replace(metadata.geometry, byte_length=len(encoded), sha256=sha256(encoded).hexdigest()),
-            )
-            with pytest.raises(ValueError):
-                _decode_response(
-                    replace(
-                        response,
-                        outcome=replace(response.outcome, result=new_metadata),
-                        attachments=(replace(output, data=encoded),),
-                    )
+    response = client.execute("geometry.mesh_illustration_geometry.b0", request, (attachment,))
+    geometry = _decode_response(response)
+    assert isinstance(response.outcome, OperationSuccessB0)
+    metadata = response.outcome.result
+    assert isinstance(metadata, geometer.MeshIllustrationGeometryResultB0)
+    assert geometry.bounds is not None
+    output = response.attachments[0]
+    for changed in (
+        replace(output, name="wrong"),
+        replace(output, media_type="application/json"),
+        replace(output, data=output.data + b" "),
+    ):
+        with pytest.raises(ValueError):
+            _decode_response(replace(response, attachments=(changed,)))
+    for altered in (
+        replace(
+            geometry,
+            bounds=replace(geometry.bounds, min=geometry.bounds.max, max=geometry.bounds.min),
+        ),
+        replace(geometry, stats=replace(geometry.stats, commands=geometry.stats.commands + 1)),
+    ):
+        encoded = encode_mesh_illustration_geometry_b0_json(altered)
+        new_metadata = replace(
+            metadata,
+            stats=altered.stats,
+            geometry=replace(metadata.geometry, byte_length=len(encoded), sha256=sha256(encoded).hexdigest()),
+        )
+        with pytest.raises(ValueError):
+            _decode_response(
+                replace(
+                    response,
+                    outcome=replace(response.outcome, result=new_metadata),
+                    attachments=(replace(output, data=encoded),),
                 )
-        bad = client.execute("geometry.mesh_illustration_geometry.b0", request, (replace(attachment, data=b"{}"),))
-        assert not bad.outcome.ok
-        assert client.mesh_illustration_geometry(input) == geometry
+            )
+    bad = client.execute("geometry.mesh_illustration_geometry.b0", request, (replace(attachment, data=b"{}"),))
+    assert not bad.outcome.ok
+    assert client.mesh_illustration_geometry(input) == geometry
 
 
-def test_geometry_one_shot_and_malformed_result_terminate(illustration_input, monkeypatch):
-    with geometer.GeometerClient() as client:
-        expected = client.mesh_illustration_geometry(illustration_input)
+def test_geometry_one_shot_and_malformed_result_terminate(
+    client: geometer.GeometerClient,
+    illustration_input: geometer.MeshIllustrationGeometryInputB0,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    expected = client.mesh_illustration_geometry(illustration_input)
     assert geometer.mesh_illustration_geometry(illustration_input) == expected
-    with geometer.GeometerClient() as client:
-        original = client.execute
+    with geometer.GeometerClient() as disposable:
+        original = disposable.execute
         terminated = []
-        terminate = client._terminate
+        terminate = disposable._terminate
 
         def record_terminate():
             terminated.append(True)
@@ -152,8 +181,8 @@ def test_geometry_one_shot_and_malformed_result_terminate(illustration_input, mo
             response = original(*args, **kwargs)
             return replace(response, attachments=())
 
-        monkeypatch.setattr(client, "execute", corrupt)
-        monkeypatch.setattr(client, "_terminate", record_terminate)
+        monkeypatch.setattr(disposable, "execute", corrupt)
+        monkeypatch.setattr(disposable, "_terminate", record_terminate)
         with pytest.raises(geometer.GeometerIpcProtocolError):
-            client.mesh_illustration_geometry(illustration_input)
+            disposable.mesh_illustration_geometry(illustration_input)
         assert terminated

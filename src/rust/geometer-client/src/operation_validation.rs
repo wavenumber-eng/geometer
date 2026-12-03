@@ -3,12 +3,12 @@ use std::collections::HashSet;
 use crate::client::{GeometerClientError, OperationOutcome};
 use crate::generated::contracts::{
     self, IpcOperationCatalogA0, IpcOperationDeclarationA0, IpcRequestValueA0, IpcRequestValueB0,
-    IpcRuntimeDispatchA0, IpcWelcomeA0, OperationOutcomeA0, OperationOutcomeB0,
-    OperationResultValueA0, PackedAttachmentProjectionA0,
+    IpcRequestValueC0, IpcRuntimeDispatchA0, IpcWelcomeA0, OperationOutcomeA0, OperationOutcomeB0,
+    OperationOutcomeC0, OperationResultValueA0, PackedAttachmentProjectionA0,
 };
 use crate::generated::dispatch::{
-    logical_request_contract, logical_request_contract_b0, logical_result_contract,
-    logical_result_contract_b0,
+    logical_request_contract, logical_request_contract_b0, logical_request_contract_c0,
+    logical_result_contract, logical_result_contract_b0, logical_result_contract_c0,
 };
 use crate::ipc::Attachment;
 
@@ -52,6 +52,30 @@ pub(crate) fn result_uses_b0(declaration: &IpcOperationDeclarationA0) -> bool {
     )
 }
 
+pub(crate) fn request_uses_c0(declaration: &IpcOperationDeclarationA0) -> bool {
+    matches!(
+        declaration.request_contract.as_str(),
+        "geometry.model_illustration.request.c0"
+            | "geometry.model_illustration_geometry.request.c0"
+            | "geometry.mesh_illustration.request.c0"
+            | "geometry.mesh_illustration_geometry.request.c0"
+            | "geometry.mesh_hlr_projection.request.c0"
+            | "geometry.model_hlr_projection.request.c0"
+    )
+}
+
+pub(crate) fn result_uses_c0(declaration: &IpcOperationDeclarationA0) -> bool {
+    matches!(
+        declaration.result_contract.as_str(),
+        "geometry.model_illustration.result.c0"
+            | "geometry.model_illustration_geometry.result.c0"
+            | "geometry.mesh_illustration.result.c0"
+            | "geometry.mesh_illustration_geometry.result.c0"
+            | "geometry.hlr_projection.result.c0"
+            | "geometry.model_hlr_projection.result.c0"
+    )
+}
+
 pub(crate) fn validate_operation_request(
     declaration: &IpcOperationDeclarationA0,
     request: &IpcRequestValueA0,
@@ -84,6 +108,26 @@ pub(crate) fn decode_and_validate_request(
     attachments: &mut [Attachment],
 ) -> Result<OperationRequest, GeometerClientError> {
     normalize_step_request_attachments(declaration, attachments)?;
+    if request_uses_c0(declaration) {
+        let request = crate::generated::dispatch::decode_logical_request_c0(
+            &declaration.request_contract,
+            request_json,
+        )?;
+        validate_declared_attachments(
+            &declaration.identity,
+            &declaration.input_attachments,
+            attachments,
+            "request",
+        )?;
+        if declaration.runtime_dispatch != IpcRuntimeDispatchA0::LogicalDto
+            || logical_request_contract_c0(&request) != Some(declaration.request_contract.as_str())
+        {
+            return Err(GeometerClientError::Protocol(
+                "C0 request projection does not match the operation runtime dispatch".to_owned(),
+            ));
+        }
+        return Ok(OperationRequest::C0(request));
+    }
     if request_uses_b0(declaration) {
         let request = crate::generated::dispatch::decode_logical_request_b0(
             &declaration.request_contract,
@@ -154,6 +198,7 @@ fn normalize_step_request_attachments(
 pub(crate) enum OperationRequest {
     A0(IpcRequestValueA0),
     B0(IpcRequestValueB0),
+    C0(IpcRequestValueC0),
 }
 
 #[cfg(feature = "direct-static")]
@@ -163,6 +208,7 @@ pub(crate) fn encode_direct_request(
     let encoded = match request {
         OperationRequest::A0(value) => serde_json::to_vec(value),
         OperationRequest::B0(value) => serde_json::to_vec(value),
+        OperationRequest::C0(value) => serde_json::to_vec(value),
     };
     encoded.map_err(|error| {
         GeometerClientError::Protocol(format!(
@@ -189,7 +235,8 @@ pub(crate) fn validate_operation_response_declaration(
     let operation = declaration.identity.as_str();
     match outcome {
         OperationOutcome::A0(OperationOutcomeA0::Failure(_))
-        | OperationOutcome::B0(OperationOutcomeB0::Failure(_)) => {
+        | OperationOutcome::B0(OperationOutcomeB0::Failure(_))
+        | OperationOutcome::C0(OperationOutcomeC0::Failure(_)) => {
             validate_failure_attachments(attachments)
         }
         OperationOutcome::A0(OperationOutcomeA0::Success(success)) => {
@@ -230,6 +277,24 @@ pub(crate) fn validate_operation_response_declaration(
             } else {
                 Err(GeometerClientError::Protocol(
                     "B0 result projection does not match the operation runtime dispatch".to_owned(),
+                ))
+            }
+        }
+        OperationOutcome::C0(OperationOutcomeC0::Success(success)) => {
+            validate_declared_attachments(
+                operation,
+                &declaration.output_attachments,
+                attachments,
+                "response",
+            )?;
+            if declaration.runtime_dispatch == IpcRuntimeDispatchA0::LogicalDto
+                && logical_result_contract_c0(&success.result)
+                    == Some(declaration.result_contract.as_str())
+            {
+                Ok(())
+            } else {
+                Err(GeometerClientError::Protocol(
+                    "C0 result projection does not match the operation runtime dispatch".to_owned(),
                 ))
             }
         }

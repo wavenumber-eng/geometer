@@ -1,0 +1,455 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wavenumber:schema:geometer:geometry.model_hlr_projection.result:c0",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "geometry.model_hlr_projection.result.c0"
+    },
+    "units": {
+      "type": "string",
+      "const": "mm"
+    },
+    "source": {
+      "$ref": "#/$defs/HlrProjectionSource"
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/HlrProjectedViewC0"
+      },
+      "maxItems": 64
+    },
+    "timings": {
+      "$ref": "#/$defs/HlrProjectionTimings"
+    }
+  },
+  "required": [
+    "schema",
+    "units",
+    "source",
+    "views",
+    "timings"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "$defs": {
+    "HlrProjectionSource": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/HlrSourceKind"
+        },
+        "hash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "kind",
+        "hash"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      }
+    },
+    "HlrProjectedViewC0": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "direction": {
+          "$ref": "#/$defs/HlrVector3"
+        },
+        "up": {
+          "$ref": "#/$defs/HlrVector3"
+        },
+        "modes": {
+          "$ref": "#/$defs/HlrProjectionModesC0"
+        }
+      },
+      "required": [
+        "id",
+        "direction",
+        "up",
+        "modes"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      }
+    },
+    "HlrProjectionTimings": {
+      "type": "object",
+      "properties": {
+        "step_read_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mesh_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hlr_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "extract_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "step_read_ms",
+        "mesh_ms",
+        "hlr_ms",
+        "extract_ms"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Timings are nondeterministic and excluded only by explicit conformance projections."
+    },
+    "HlrSourceKind": {
+      "type": "string",
+      "enum": [
+        "step",
+        "indexed_mesh"
+      ]
+    },
+    "HlrVector3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "HlrProjectionModesC0": {
+      "type": "object",
+      "properties": {
+        "outline": {
+          "$ref": "#/$defs/ProjectedGeometryC0"
+        },
+        "detail": {
+          "$ref": "#/$defs/ProjectedGeometryC0"
+        },
+        "bbox": {
+          "$ref": "#/$defs/ProjectedGeometryC0"
+        }
+      },
+      "required": [
+        "outline",
+        "detail",
+        "bbox"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      }
+    },
+    "ProjectedGeometryC0": {
+      "type": "object",
+      "properties": {
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProjectedSegment"
+          },
+          "maxItems": 4000000
+        },
+        "arcs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProjectedArc"
+          },
+          "maxItems": 4000000
+        },
+        "beziers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProjectedBezierC0"
+          },
+          "maxItems": 4000000
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HlrProjectedPathC0"
+          },
+          "maxItems": 2000000
+        },
+        "bounds": {
+          "$ref": "#/$defs/ProjectionBounds",
+          "description": "Omitted when this output layer is empty."
+        }
+      },
+      "required": [
+        "segments",
+        "arcs",
+        "beziers",
+        "paths"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Projected geometry carrying flat segments/arcs/beziers, chained open/closed paths, and bounds."
+    },
+    "ProjectedSegment": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "ProjectedArc": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/HlrVector2"
+        },
+        "end": {
+          "$ref": "#/$defs/HlrVector2"
+        },
+        "center": {
+          "$ref": "#/$defs/HlrVector2"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "extent_rad": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 6.283185307179586
+        },
+        "ccw": {
+          "type": "boolean"
+        },
+        "full_circle": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "center",
+        "radius",
+        "extent_rad",
+        "ccw",
+        "full_circle"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "A circular arc expressed in the requested view-plane XY frame."
+    },
+    "ProjectedBezierC0": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/IllustrationPoint2"
+        },
+        "control_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationPoint2"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "end": {
+          "$ref": "#/$defs/IllustrationPoint2"
+        }
+      },
+      "required": [
+        "start",
+        "control_points",
+        "end"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Flat quadratic or cubic Bezier curve expressed in the view-plane XY frame."
+    },
+    "HlrProjectedPathC0": {
+      "type": "object",
+      "properties": {
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationPoint2"
+          },
+          "minItems": 2,
+          "maxItems": 6000000
+        },
+        "segs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationPathSegmentC0"
+          },
+          "minItems": 1,
+          "maxItems": 6000000
+        }
+      },
+      "required": [
+        "points",
+        "segs"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Chained open or closed projected path aligned with GeomPath2D in projected millimeters."
+    },
+    "ProjectionBounds": {
+      "type": "object",
+      "properties": {
+        "min_x": {
+          "type": "number"
+        },
+        "min_y": {
+          "type": "number"
+        },
+        "max_x": {
+          "type": "number"
+        },
+        "max_y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "min_x",
+        "min_y",
+        "max_x",
+        "max_y",
+        "width",
+        "height"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Axis-aligned bounds in the requested view-plane XY frame."
+    },
+    "HlrVector2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "IllustrationPoint2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "IllustrationPathSegmentC0": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/IllustrationPathSegmentLineC0"
+        },
+        {
+          "$ref": "#/$defs/IllustrationPathSegmentCircularArcByRadiusC0"
+        },
+        {
+          "$ref": "#/$defs/IllustrationPathSegmentBezierC0"
+        }
+      ],
+      "description": "Segment union aligned with canonical GeomPathSegment2D in projected millimeters."
+    },
+    "IllustrationPathSegmentLineC0": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "line"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Straight segment connecting consecutive points of a path or ring."
+    },
+    "IllustrationPathSegmentCircularArcByRadiusC0": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "circular_arc_by_radius"
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "direction": {
+          "$ref": "#/$defs/IllustrationArcDirectionC0"
+        },
+        "major_arc": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "radius",
+        "direction",
+        "major_arc"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Endpoint/radius-authored circular arc connecting consecutive points of a path or ring."
+    },
+    "IllustrationPathSegmentBezierC0": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "bezier"
+        },
+        "control_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IllustrationPoint2"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "kind",
+        "control_points"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "description": "Quadratic (1 control point) or cubic (2 control points) Bezier segment aligned with GeomPathSegmentBezier."
+    },
+    "IllustrationArcDirectionC0": {
+      "type": "string",
+      "enum": [
+        "cw",
+        "ccw"
+      ],
+      "description": "Directed traversal in the +Y-up projected view plane."
+    }
+  }
+}

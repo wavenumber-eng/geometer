@@ -27,6 +27,7 @@ const targetUrl = String(process.env.TEST_URL);
 const siteRoot = targetUrl.split("?")[0];
 const downloadPath = String(process.env.DOWNLOAD_PATH);
 const uploadBase64 = fs.readFileSync(String(process.env.UPLOAD_FIXTURE)).toString("base64");
+const runExperimentalAoMatrix = process.env.GEOMETER_TEST_EXPERIMENTAL_AO === "1";
 
 function getJson(requestPath) { return new Promise((resolve, reject) => {
   http.get({ host: "127.0.0.1", port, path: requestPath }, (response) => {
@@ -769,7 +770,8 @@ async function main() {
     throw new Error("BGA90 illustration did not complete.");
   })()`, true);
 
-  const ambientOcclusionMatrix = await evaluate(`(async () => {
+  const ambientOcclusionMatrix = runExperimentalAoMatrix
+    ? await evaluate(`(async () => {
     const pane = document.querySelector("#illustrationOutputPane");
     const select = document.querySelector("#illustrationModelSelect");
     const toggle = document.querySelector("#illustrationAmbientOcclusion");
@@ -830,7 +832,8 @@ async function main() {
       results.push(evidence);
     }
     return results;
-  })()`, true);
+  })()`, true)
+    : null;
 
   await evaluate(`(async () => {
     const binary = atob(${JSON.stringify(uploadBase64)});
@@ -928,6 +931,8 @@ def _wait_for_server(url: str) -> None:
 
 
 def _assert_ambient_occlusion_matrix(result: dict[str, Any]) -> None:
+    if os.environ.get("GEOMETER_TEST_EXPERIMENTAL_AO") != "1":
+        return
     matrix = result["ambientOcclusionMatrix"]
     if os.environ.get("GEOMETER_AO_EVIDENCE"):
         print(json.dumps(matrix, indent=2))

@@ -22,6 +22,8 @@ set(GEOMETER_LIB_SOURCES
     mesh_illustration_occlusion.cpp
     mesh_illustration_operation.cpp
     illustration_clipping.cpp
+    illustration_curves.cpp
+    illustration_curves_output.cpp
     mesh_illustration_prepare.cpp
     mesh_illustration_style.cpp
     mesh_illustration_svg.cpp

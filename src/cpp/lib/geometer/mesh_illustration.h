@@ -47,6 +47,20 @@ int illustrate_mesh_geometry(const contracts::MeshIllustrationGeometryInputB0& i
                              contracts::MeshIllustrationGeometryB0* result,
                              Status* status = nullptr);
 
+/// C0 direct-value geometry API with chained arc-fitted paths and outer/hole regions.
+int illustrate_mesh_geometry(const contracts::MeshIllustrationGeometryInputC0& input,
+                             contracts::MeshIllustrationGeometryC0* result,
+                             Status* status = nullptr);
+int illustrate_mesh_geometry(const contracts::MeshIllustrationGeometryInputC0& input,
+                             const contracts::HlrProjectionResultB0& hlr,
+                             contracts::MeshIllustrationGeometryC0* result,
+                             Status* status = nullptr);
+int illustrate_mesh_geometry(const contracts::MeshIllustrationGeometryInputC0& input,
+                             const contracts::HlrProjectionResultB0* hlr,
+                             const MeshIllustrationExecutionLimits& limits,
+                             contracts::MeshIllustrationGeometryC0* result,
+                             Status* status = nullptr);
+
 /// Render the governed A0 illustration input without a JavaScript/WASM runtime.
 /// This direct value API shares the browser renderer's production styling policy.
 /// Returns 102 on native resource limits; errors clear the result (no partial SVG).
@@ -78,4 +92,15 @@ int illustrate_mesh(const contracts::MeshIllustrationInputB0& input,
                     const contracts::HlrProjectionResultB0* hlr,
                     const MeshIllustrationExecutionLimits& limits,
                     contracts::MeshIllustrationResultB0* result, Status* status = nullptr);
+
+/// Render the governed C0 input directly, emitting native SVG arc commands by default.
+int illustrate_mesh(const contracts::MeshIllustrationInputC0& input,
+                    contracts::MeshIllustrationResultC0* result, Status* status = nullptr);
+int illustrate_mesh(const contracts::MeshIllustrationInputC0& input,
+                    const contracts::HlrProjectionResultB0& hlr,
+                    contracts::MeshIllustrationResultC0* result, Status* status = nullptr);
+int illustrate_mesh(const contracts::MeshIllustrationInputC0& input,
+                    const contracts::HlrProjectionResultB0* hlr,
+                    const MeshIllustrationExecutionLimits& limits,
+                    contracts::MeshIllustrationResultC0* result, Status* status = nullptr);
 } // namespace geometer

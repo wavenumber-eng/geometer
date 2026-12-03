@@ -42,6 +42,10 @@ struct FastHlrOptions
     double coplanar_seam_angle_rad = 0.017453292519943295;
     double coplanar_seam_depth_tolerance = 1.0e-6;
     double coplanar_seam_lateral_tolerance = 1.0e-6;
+    bool chain_paths = false;
+    bool fit_arcs = false;
+    bool fit_beziers = false;
+    double arc_tolerance_mm = 0.005;
     FastHlrLimits limits;
 };
 
@@ -124,10 +128,43 @@ struct ProjectedArc
     bool full_circle = false;
 };
 
+struct ProjectedBezier
+{
+    std::array<double, 2> start = {0.0, 0.0};
+    std::array<double, 2> c1 = {0.0, 0.0};
+    std::array<double, 2> c2 = {0.0, 0.0};
+    std::array<double, 2> end = {0.0, 0.0};
+};
+
+enum class ProjectedPathSegmentKind
+{
+    Line = 0,
+    Arc = 1,
+    Bezier = 2
+};
+
+struct ProjectedPathSegment
+{
+    ProjectedPathSegmentKind kind = ProjectedPathSegmentKind::Line;
+    double radius = 0.0;
+    bool clockwise = false;
+    bool major_arc = false;
+    std::array<double, 2> c1 = {0.0, 0.0};
+    std::array<double, 2> c2 = {0.0, 0.0};
+};
+
+struct ProjectedPath
+{
+    std::vector<std::array<double, 2>> points;
+    std::vector<ProjectedPathSegment> segments;
+};
+
 struct ProjectedModeGeometry
 {
     std::vector<ProjectedSegment> segments;
     std::vector<ProjectedArc> arcs;
+    std::vector<ProjectedBezier> beziers;
+    std::vector<ProjectedPath> paths;
 };
 
 struct ProjectedViewGeometry

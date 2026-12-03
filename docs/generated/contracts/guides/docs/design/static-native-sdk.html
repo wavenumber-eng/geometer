@@ -4,18 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>Static Native SDK — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/design/static-native-sdk.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="static-native-sdk">Static Native SDK</h1></header>
 <h2 id="status">Status</h2>
-<p>Proposed for the release governed by Geometer issue 38. Build-tree static
-archives are not a supported SDK until the package, external-consumer,
-attestation, release-candidate, and downstream qualification gates in this
-document pass.</p>
+<p>Tracked in Geometer issue 38. Build-tree static archives are not a supported SDK
+until the package, external-consumer, attestation, release-candidate, and
+downstream qualification checks in this document pass.</p>
 <h2 id="supported-boundary">Supported boundary</h2>
 <p>The SDK exposes the Geometer C ABI only. Its operation-growth surface consists
 of:</p>
@@ -34,21 +33,21 @@ operation ABI. Installing that header does not promote the C++ or OCCT ABI.</p>
 implementation details. Static archives necessarily contain implementation
 symbols, but their presence does not make them supported consumer APIs.</p>
 <h2 id="one-operation-model">One operation model</h2>
-<p>TypeSpec and the normalized operation catalog remain the structural authority.
-Native C ABI, native executable IPC, direct browser WASM, and browser Worker
-adapters share operation identities, request/result DTOs, attachment
-declarations, and governed operation outcomes wherever an operation is
-advertised.</p>
+<p>TypeSpec and the normalized operation catalog define the wire types and
+operations. Native C ABI, native executable IPC, direct browser WASM, and
+browser Worker adapters share operation identities, request/result DTOs,
+attachment declarations, and structured operation outcomes wherever an operation
+is advertised.</p>
 <p>The catalog has generated artifact projections:</p>
 <ul>
 <li>native static C ABI and native IPC advertise the identical native operation
-projection and canonical digest; and</li>
+projection and catalog digest; and</li>
 <li>direct WASM and browser Worker advertise the portable projection.</li>
 </ul>
 <p>Transport limits and local failures are not operation contracts. Invalid
 pointers, malformed frames, queue saturation, process exit, Worker termination,
 and cancellation may differ by adapter. Cross-transport equality applies to
-well-formed accepted operation requests and their governed outcomes.</p>
+well-formed accepted operation requests and their structured outcomes.</p>
 <h2 id="concurrency-and-lifecycle">Concurrency and lifecycle</h2>
 <p>One native process owns one supported-operation execution lane. The common
 native dispatcher serializes geometry and topology execution below every

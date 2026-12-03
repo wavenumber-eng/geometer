@@ -207,6 +207,7 @@ async fn persistent_client_dispatches_generated_topology_contracts() {
 
 #[tokio::test]
 async fn governed_operation_vectors_match_executable_ipc() {
+    use geometer_client::OperationOutcome;
     let root = repository_root();
     let vector_root = root.join("tests/contracts/vectors");
     let manifest: OperationManifest = serde_json::from_slice(
@@ -219,14 +220,11 @@ async fn governed_operation_vectors_match_executable_ipc() {
     let client = GeometerClient::spawn(native_executable(&root), "operation-vector-test", "a0")
         .await
         .unwrap();
-    for vector in manifest.operation_vectors {
-        if !vector
-            .runtimes
-            .iter()
-            .any(|value| value == "executable_ipc")
-        {
-            continue;
-        }
+    for vector in manifest
+        .operation_vectors
+        .into_iter()
+        .filter(|vector| vector.runtimes.iter().any(|v| v == "executable_ipc"))
+    {
         let request = tokio::fs::read(vector_root.join(&vector.request_file))
             .await
             .unwrap();
@@ -251,9 +249,7 @@ async fn governed_operation_vectors_match_executable_ipc() {
             .unwrap();
         assert!(response.attachments.is_empty(), "{}", vector.id);
         match response.outcome {
-            geometer_client::OperationOutcome::A0(contracts::OperationOutcomeA0::Success(
-                success,
-            )) => {
+            OperationOutcome::A0(contracts::OperationOutcomeA0::Success(success)) => {
                 assert_eq!(vector.expected, "success", "{}", vector.id);
                 assert_eq!(
                     vector.excluded_fields,
@@ -287,9 +283,7 @@ async fn governed_operation_vectors_match_executable_ipc() {
                 expected.as_object_mut().unwrap().remove("timings");
                 assert_json_close(&actual, &expected, vector.tolerance.as_ref().unwrap(), "");
             }
-            geometer_client::OperationOutcome::A0(contracts::OperationOutcomeA0::Failure(
-                failure,
-            )) => {
+            OperationOutcome::A0(contracts::OperationOutcomeA0::Failure(failure)) => {
                 assert_eq!(vector.expected, "failure", "{}", vector.id);
                 assert_eq!(failure.diagnostics.len(), 1, "{}", vector.id);
                 let actual = &failure.diagnostics[0];
@@ -303,7 +297,9 @@ async fn governed_operation_vectors_match_executable_ipc() {
                     vector.id
                 );
             }
-            geometer_client::OperationOutcome::B0(_) => panic!("unexpected B0 response"),
+            OperationOutcome::B0(_) | OperationOutcome::C0(_) => {
+                panic!("unexpected non-A0 response")
+            }
         }
     }
     client.close().await.unwrap();

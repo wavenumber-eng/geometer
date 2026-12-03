@@ -277,6 +277,12 @@ def _assert_contract_and_operation_inventory(manifest: dict[str, Any]) -> None:
         "geometry.mesh_illustration_geometry.b0",
         "geometry.model_illustration.b0",
         "geometry.model_illustration_geometry.b0",
+        "geometry.model_illustration.c0",
+        "geometry.model_illustration_geometry.c0",
+        "geometry.mesh_illustration.c0",
+        "geometry.mesh_illustration_geometry.c0",
+        "geometry.model_hlr_projection.c0",
+        "geometry.mesh_hlr_projection.c0",
     }
     assert {item["id"] for item in operations if item["status"] == "promoted"} == {"geometry.model_bounds.a0"}
     assert_step_topology_inventory(manifest, contracts, operations)

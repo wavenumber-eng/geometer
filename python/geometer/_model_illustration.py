@@ -15,8 +15,9 @@ from ._generated.contracts.models import (
     ModelIllustrationGeometryResultB0,
     ModelIllustrationRequestB0,
     ModelIllustrationResultB0,
-    OperationFailureB0,
     OperationFailureA0,
+    OperationFailureB0,
+    OperationFailureC0,
 )
 from ._ipc_a0 import Attachment
 
@@ -59,7 +60,7 @@ def model_illustration(
         _attachments(request.source, model),
         timeout=timeout,
     )
-    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0)):
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
         raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
     if not isinstance(response.outcome.result, ModelIllustrationResultB0) or response.attachments:
         client._terminate()
@@ -81,7 +82,7 @@ def model_illustration_geometry(
         _attachments(request.source, model),
         timeout=timeout,
     )
-    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0)):
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
         raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
     try:
         return _decode_geometry(response)
@@ -91,7 +92,7 @@ def model_illustration_geometry(
 
 
 def _decode_geometry(response: OperationResponse) -> ModelIllustrationGeometry:
-    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0)):
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
         raise ValueError("unexpected failed response")
     metadata = response.outcome.result
     if not isinstance(metadata, ModelIllustrationGeometryResultB0) or len(response.attachments) != 1:

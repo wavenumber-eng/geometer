@@ -5,6 +5,7 @@ import json
 import zipfile
 from pathlib import Path
 
+import build_static_crt_helper
 import package_static_sdk
 import pytest
 import validate_static_sdk
@@ -227,26 +228,85 @@ def test_sdk_build_layout_reuses_native_graph_except_for_windows_mt() -> None:
     assert build_layout("macos-arm64") == ("default", package_static_sdk.ROOT / "build-native-macos-arm64")
 
 
-def test_windows_sdk_rejects_dynamic_crt_compile_commands(tmp_path: Path) -> None:
-    build = tmp_path / "build"
-    build.mkdir()
-    compile_commands = build / "compile_commands.json"
-    compile_commands.write_text(
-        json.dumps([{"file": "C:\\work\\src\\cpp\\lib\\c_api.cpp", "command": "cl /MD /c c_api.cpp"}]),
-        encoding="utf-8",
-    )
-    try:
-        validate_windows_static_runtime(build)
-    except RuntimeError as error:
-        assert "/MD" in str(error)
-    else:
-        raise AssertionError("dynamic CRT compile command was accepted")
+def _write_compile_commands(build: Path, library_flag: str, cli_flag: str | None) -> None:
+    commands = [{"file": "C:\\work\\src\\cpp\\lib\\c_api.cpp", "command": f"cl {library_flag} /c c_api.cpp"}]
+    if cli_flag is not None:
+        commands.append({"file": "C:/work/src/cpp/cli/main.cpp", "command": f"cl {cli_flag} /c main.cpp"})
+    build.mkdir(exist_ok=True)
+    (build / "compile_commands.json").write_text(json.dumps(commands), encoding="utf-8")
 
-    compile_commands.write_text(
-        json.dumps([{"file": "C:\\work\\src\\cpp\\lib\\c_api.cpp", "command": "cl -MT /c c_api.cpp"}]),
-        encoding="utf-8",
-    )
+
+@pytest.mark.parametrize(
+    ("library_flag", "cli_flag", "message"),
+    [
+        ("/MD", "/MT", "src/cpp/lib contain dynamic-CRT /MD"),
+        ("/MT", "-MD", "src/cpp/cli contain dynamic-CRT /MD"),
+        ("/MT", "/O2", "src/cpp/cli are not uniformly compiled with /MT"),
+        ("/MT", None, "No Geometer src/cpp/cli compile commands"),
+    ],
+)
+def test_windows_static_crt_rejects_dynamic_library_or_cli_objects(
+    tmp_path: Path, library_flag: str, cli_flag: str | None, message: str
+) -> None:
+    build = tmp_path / "build"
+    _write_compile_commands(build, library_flag, cli_flag)
+    with pytest.raises(RuntimeError, match=message):
+        validate_windows_static_runtime(build)
+
+
+def test_windows_static_crt_accepts_mt_library_and_cli_objects(tmp_path: Path) -> None:
+    build = tmp_path / "build"
+    _write_compile_commands(build, "-MT", "/MT")
     validate_windows_static_runtime(build)
+
+
+def test_static_crt_helper_never_targets_the_md_runtime_dist(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    commands: list[list[str]] = []
+    monkeypatch.setattr(build_static_crt_helper, "run", commands.append)
+    with pytest.raises(RuntimeError, match="must not replace the /MD runtime"):
+        build_static_crt_helper.build_helper(package_static_sdk.ROOT / "dist")
+    assert commands == []
+
+    dist_root = (tmp_path / "static-crt").resolve()
+    configure = build_static_crt_helper.configure_command(tmp_path / "build", "static-sdk", dist_root)
+    assert configure[:3] == ["cmake", "--preset", "static-sdk"]
+    assert f"-DGEOMETER_DIST_ROOT={dist_root}" in configure
+    # The SDK configure already cached the native dist dir, so it is set explicitly too.
+    assert f"-DGEOMETER_NATIVE_DIST_DIR={dist_root / 'native' / 'windows-x64'}" in configure
+
+
+def test_static_crt_helper_builds_in_sdk_graph_then_qualifies(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    dist_root = (tmp_path / "static-crt").resolve()
+    native = dist_root / "native" / "windows-x64"
+    calls: list[str] = []
+    monkeypatch.setattr(build_static_crt_helper, "run", lambda command: calls.append(" ".join(command[:4])))
+    monkeypatch.setattr(build_static_crt_helper, "cmake_value", lambda build_dir, name: str(native))
+    monkeypatch.setattr(
+        build_static_crt_helper, "validate_windows_static_runtime", lambda build_dir: calls.append("crt")
+    )
+    monkeypatch.setattr(
+        build_static_crt_helper, "validate_build_attestation", lambda executable: calls.append(f"attest {executable}")
+    )
+    monkeypatch.setattr(
+        build_static_crt_helper,
+        "validate_cli_outputs",
+        lambda executable, step, output: calls.append(f"cli {output}"),
+    )
+
+    assert build_static_crt_helper.build_helper(dist_root) == native / "geometer.exe"
+    assert calls == [
+        "cmake --preset static-sdk -B",
+        "cmake --build " + str(package_static_sdk.ROOT / "build-static-sdk") + " --config",
+        "crt",
+        f"attest {native / 'geometer.exe'}",
+        f"cli {dist_root / 'validation'}",
+    ]
+
+    monkeypatch.setattr(build_static_crt_helper, "cmake_value", lambda build_dir, name: "C:/elsewhere")
+    with pytest.raises(RuntimeError, match="does not write to the requested"):
+        build_static_crt_helper.build_helper(dist_root)
 
 
 def test_static_sdk_expands_preserved_ninja_link_response_file(tmp_path: Path) -> None:

@@ -12,6 +12,9 @@ WHEEL_SUFFIXES = {
     "linux-arm64": "manylinux_2_35_aarch64.whl",
     "macos-arm64": "macosx_11_0_arm64.whl",
 }
+# Self-contained helper archives that differ from native-<platform>.zip. Windows
+# needs a static-CRT (/MT) executable; the macOS executable is already self-contained.
+HELPER_PLATFORMS = ("windows-x64",)
 
 
 def release_version(tag: str) -> str:
@@ -21,9 +24,17 @@ def release_version(tag: str) -> str:
     return ".".join(str(int(part)) for part in match.groups() if part is not None)
 
 
+def helper_asset_name(version: str, platform: str) -> str:
+    """Name the 8-file helper archive: executable, attestation and six licenses."""
+
+    if platform not in HELPER_PLATFORMS:
+        raise ValueError(f"no helper release asset for platform: {platform}")
+    return f"geometer-helper-{version}-{platform}.zip"
+
+
 def product_asset_names(tag: str) -> set[str]:
     version = release_version(tag)
-    names = {"wasm-dist.zip"}
+    names = {"wasm-dist.zip", *(helper_asset_name(version, target) for target in HELPER_PLATFORMS)}
     for target in PLATFORMS:
         sdk = f"geometer-sdk-{version}-{target}.zip"
         names.update(

@@ -1,7 +1,7 @@
 // Generated from wn_geometer_contract_catalog.a0.json. Do not edit.
 
 export const NORMALIZED_CONTRACT_CATALOG_SHA256 =
-  "c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" as const;
+  "916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" as const;
 
 export const operationCatalog = {
   "geometry.mesh_hlr_projection.a0": {
@@ -39,6 +39,25 @@ export const operationCatalog = {
     ],
     outputAttachments: [],
     documentation: "Project a colored mesh collection through deterministic clipping and Fast HLR.",
+  },
+  "geometry.mesh_hlr_projection.c0": {
+    identity: "geometry.mesh_hlr_projection.c0",
+    requestContract: "geometry.mesh_hlr_projection.request.c0",
+    resultContract: "geometry.hlr_projection.result.c0",
+    runtimeAvailable: true,
+    nativeRuntimeAvailable: false,
+    runtimeDispatch: "logical_dto",
+    inputAttachments: [
+      {
+        name: "mesh_collection",
+        required: true,
+        media_types: ["application/vnd.wavenumber.geometer.mesh-collection+json"],
+        max_bytes: 268435456,
+      },
+    ],
+    outputAttachments: [],
+    documentation:
+      "Project a colored mesh collection through clipping, Fast HLR, Fast Mesh Shadow, and default arc fitting.",
   },
   "geometry.mesh_illustration_geometry.a0": {
     identity: "geometry.mesh_illustration_geometry.a0",
@@ -103,6 +122,38 @@ export const operationCatalog = {
     ],
     documentation: "Return renderer-neutral B0 geometry for a colored mesh collection.",
   },
+  "geometry.mesh_illustration_geometry.c0": {
+    identity: "geometry.mesh_illustration_geometry.c0",
+    requestContract: "geometry.mesh_illustration_geometry.request.c0",
+    resultContract: "geometry.mesh_illustration_geometry.result.c0",
+    runtimeAvailable: true,
+    nativeRuntimeAvailable: false,
+    runtimeDispatch: "logical_dto",
+    inputAttachments: [
+      {
+        name: "hlr_projection",
+        required: false,
+        media_types: ["application/vnd.wavenumber.geometer.hlr-projection+json"],
+        max_bytes: 67108864,
+      },
+      {
+        name: "mesh_collection",
+        required: true,
+        media_types: ["application/vnd.wavenumber.geometer.mesh-collection+json"],
+        max_bytes: 268435456,
+      },
+    ],
+    outputAttachments: [
+      {
+        name: "illustration_geometry",
+        required: true,
+        media_types: ["application/vnd.wavenumber.geometer.illustration-geometry+json"],
+        max_bytes: 268435456,
+      },
+    ],
+    documentation:
+      "Return renderer-neutral C0 geometry with chained arc-fitted paths and outer/hole regions.",
+  },
   "geometry.mesh_illustration.a0": {
     identity: "geometry.mesh_illustration.a0",
     requestContract: "geometry.mesh_illustration.request.a0",
@@ -153,6 +204,31 @@ export const operationCatalog = {
     documentation:
       "Render a colored mesh collection with optional deterministic half-space clipping.",
   },
+  "geometry.mesh_illustration.c0": {
+    identity: "geometry.mesh_illustration.c0",
+    requestContract: "geometry.mesh_illustration.request.c0",
+    resultContract: "geometry.mesh_illustration.result.c0",
+    runtimeAvailable: true,
+    nativeRuntimeAvailable: false,
+    runtimeDispatch: "logical_dto",
+    inputAttachments: [
+      {
+        name: "hlr_projection",
+        required: false,
+        media_types: ["application/vnd.wavenumber.geometer.hlr-projection+json"],
+        max_bytes: 67108864,
+      },
+      {
+        name: "mesh_collection",
+        required: true,
+        media_types: ["application/vnd.wavenumber.geometer.mesh-collection+json"],
+        max_bytes: 268435456,
+      },
+    ],
+    outputAttachments: [],
+    documentation:
+      "Render a colored mesh collection with optional clipping and default arc-fitted linework.",
+  },
   "geometry.model_bounds.a0": {
     identity: "geometry.model_bounds.a0",
     requestContract: "geometry.model_bounds.options.a0",
@@ -190,6 +266,25 @@ export const operationCatalog = {
     outputAttachments: [],
     documentation:
       "Project STEP model bytes through Fast HLR. STEP input uses RFC 2045 MIME-value parsing, ignores valid unknown parameters, and retains application/step compatibility; new producers use model/step.",
+  },
+  "geometry.model_hlr_projection.c0": {
+    identity: "geometry.model_hlr_projection.c0",
+    requestContract: "geometry.model_hlr_projection.request.c0",
+    resultContract: "geometry.model_hlr_projection.result.c0",
+    runtimeAvailable: true,
+    nativeRuntimeAvailable: false,
+    runtimeDispatch: "logical_dto",
+    inputAttachments: [
+      {
+        name: "model",
+        required: true,
+        media_types: ["application/step", "model/step"],
+        max_bytes: 268435456,
+      },
+    ],
+    outputAttachments: [],
+    documentation:
+      "Project a STEP model through Fast HLR, Fast Mesh Shadow, and default arc fitting.",
   },
   "geometry.model_illustration_geometry.a0": {
     identity: "geometry.model_illustration_geometry.a0",
@@ -243,6 +338,32 @@ export const operationCatalog = {
     documentation:
       "STEP input uses RFC 2045 MIME-value parsing and ignores valid unknown parameters. New source summaries use model/step; application/step remains readable for compatibility.",
   },
+  "geometry.model_illustration_geometry.c0": {
+    identity: "geometry.model_illustration_geometry.c0",
+    requestContract: "geometry.model_illustration_geometry.request.c0",
+    resultContract: "geometry.model_illustration_geometry.result.c0",
+    runtimeAvailable: true,
+    nativeRuntimeAvailable: false,
+    runtimeDispatch: "logical_dto",
+    inputAttachments: [
+      {
+        name: "model",
+        required: false,
+        media_types: ["application/step", "model/step"],
+        max_bytes: 268435456,
+      },
+    ],
+    outputAttachments: [
+      {
+        name: "illustration_geometry",
+        required: true,
+        media_types: ["application/vnd.wavenumber.geometer.illustration-geometry+json"],
+        max_bytes: 268435456,
+      },
+    ],
+    documentation:
+      "STEP input uses RFC 2045 MIME-value parsing and ignores valid unknown parameters. Emits renderer-neutral C0 geometry with arc-fitted paths and outer/hole regions.",
+  },
   "geometry.model_illustration.a0": {
     identity: "geometry.model_illustration.a0",
     requestContract: "geometry.model_illustration.request.a0",
@@ -280,6 +401,25 @@ export const operationCatalog = {
     outputAttachments: [],
     documentation:
       "STEP input uses RFC 2045 MIME-value parsing and ignores valid unknown parameters. New source summaries use model/step; application/step remains readable for compatibility.",
+  },
+  "geometry.model_illustration.c0": {
+    identity: "geometry.model_illustration.c0",
+    requestContract: "geometry.model_illustration.request.c0",
+    resultContract: "geometry.model_illustration.result.c0",
+    runtimeAvailable: true,
+    nativeRuntimeAvailable: false,
+    runtimeDispatch: "logical_dto",
+    inputAttachments: [
+      {
+        name: "model",
+        required: false,
+        media_types: ["application/step", "model/step"],
+        max_bytes: 268435456,
+      },
+    ],
+    outputAttachments: [],
+    documentation:
+      "STEP input uses RFC 2045 MIME-value parsing and ignores valid unknown parameters. Emits SVG with arc-fitted paths by default.",
   },
   "geometry.model_tessellation.a0": {
     identity: "geometry.model_tessellation.a0",

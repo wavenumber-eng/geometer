@@ -8,6 +8,7 @@
 #include "geometer/projection_options_json.h"
 #include "geometer/sha256.h"
 #include "illustration_clipping.h"
+#include "illustration_curves.h"
 #include "mesh_illustration_operation.h"
 #include "model_illustration_operation.h"
 #include "model_tessellation_operation.h"
@@ -34,6 +35,19 @@ bool operation_uses_b0(const std::string& operation_id)
            std::strcmp(request_contract, "geometry.mesh_hlr_projection.request.b0") == 0;
 }
 
+bool operation_uses_c0(const std::string& operation_id)
+{
+    const char* request_contract = operation_request_contract(operation_id);
+    if (request_contract == nullptr)
+        return false;
+    return std::strcmp(request_contract, "geometry.model_illustration.request.c0") == 0 ||
+           std::strcmp(request_contract, "geometry.model_illustration_geometry.request.c0") == 0 ||
+           std::strcmp(request_contract, "geometry.mesh_illustration.request.c0") == 0 ||
+           std::strcmp(request_contract, "geometry.mesh_illustration_geometry.request.c0") == 0 ||
+           std::strcmp(request_contract, "geometry.mesh_hlr_projection.request.c0") == 0 ||
+           std::strcmp(request_contract, "geometry.model_hlr_projection.request.c0") == 0;
+}
+
 bool encode_operation_outcome(const OperationExecution::Outcome& outcome, std::string* json,
                               contracts::ContractError* error)
 {
@@ -41,8 +55,14 @@ bool encode_operation_outcome(const OperationExecution::Outcome& outcome, std::s
         [&](const auto& value)
         {
             using Value = std::decay_t<decltype(value)>;
-            if constexpr (std::is_same_v<Value, contracts::OperationSuccessB0> ||
-                          std::is_same_v<Value, contracts::OperationFailureB0>)
+            if constexpr (std::is_same_v<Value, contracts::OperationSuccessC0> ||
+                          std::is_same_v<Value, contracts::OperationFailureC0>)
+            {
+                contracts::OperationOutcomeC0 wire = value;
+                return contracts::encode_json(wire, json, error);
+            }
+            else if constexpr (std::is_same_v<Value, contracts::OperationSuccessB0> ||
+                               std::is_same_v<Value, contracts::OperationFailureB0>)
             {
                 contracts::OperationOutcomeB0 wire = value;
                 return contracts::encode_json(wire, json, error);
@@ -61,8 +81,10 @@ namespace
 
 constexpr const char* kModelBoundsOperation = "geometry.model_bounds.a0";
 constexpr const char* kModelHlrOperation = "geometry.model_hlr_projection.a0";
+constexpr const char* kModelHlrOperationC0 = "geometry.model_hlr_projection.c0";
 constexpr const char* kMeshHlrOperation = "geometry.mesh_hlr_projection.a0";
 constexpr const char* kMeshHlrOperationB0 = "geometry.mesh_hlr_projection.b0";
+constexpr const char* kMeshHlrOperationC0 = "geometry.mesh_hlr_projection.c0";
 constexpr const char* kIndexedMeshMediaType =
     "application/vnd.wavenumber.geometer.indexed-triangle-mesh";
 
@@ -162,6 +184,15 @@ contracts::DiagnosticA0 diagnostic(std::string code, contracts::DiagnosticCatego
 void fail(OperationExecution* execution, const std::string& operation,
           contracts::DiagnosticA0 value)
 {
+    if (operation_uses_c0(operation))
+    {
+        contracts::OperationFailureC0 failure;
+        failure.operation = operation;
+        failure.diagnostics.push_back(std::move(value));
+        execution->outcome = std::move(failure);
+        execution->attachments.clear();
+        return;
+    }
     if (operation_uses_b0(operation))
     {
         contracts::OperationFailureB0 failure;
@@ -366,6 +397,100 @@ contracts::ProjectedGeometry contract_geometry(const ProjectedModeGeometry& focu
         bounds.height = bounds.max_y - bounds.min_y;
         result.bounds = bounds;
     }
+    return result;
+}
+
+contracts::ProjectedGeometryC0 contract_geometry_c0(const ProjectedModeGeometry& focused)
+{
+    const auto base = contract_geometry(focused);
+    contracts::ProjectedGeometryC0 result;
+    result.segments = base.segments;
+    result.arcs = base.arcs;
+    result.bounds = base.bounds;
+    contracts::ProjectionBounds bounds;
+    bool bounds_valid = base.bounds.has_value();
+    if (bounds_valid)
+        bounds = *base.bounds;
+    result.beziers.reserve(focused.beziers.size());
+    for (const ProjectedBezier& bez : focused.beziers)
+    {
+        contracts::ProjectedBezierC0 converted;
+        converted.start = {bez.start[0], bez.start[1]};
+        converted.control_points = {{bez.c1[0], bez.c1[1]}, {bez.c2[0], bez.c2[1]}};
+        converted.end = {bez.end[0], bez.end[1]};
+        result.beziers.push_back(std::move(converted));
+        include_point(&bounds, &bounds_valid, bez.start[0], bez.start[1]);
+        include_point(&bounds, &bounds_valid, bez.c1[0], bez.c1[1]);
+        include_point(&bounds, &bounds_valid, bez.c2[0], bez.c2[1]);
+        include_point(&bounds, &bounds_valid, bez.end[0], bez.end[1]);
+    }
+    if (bounds_valid && !focused.beziers.empty())
+    {
+        bounds.width = bounds.max_x - bounds.min_x;
+        bounds.height = bounds.max_y - bounds.min_y;
+        result.bounds = bounds;
+    }
+    result.paths.reserve(focused.paths.size());
+    for (const ProjectedPath& path : focused.paths)
+    {
+        if (path.points.size() < 2 || path.segments.size() + 1 != path.points.size())
+            continue;
+        contracts::HlrProjectedPathC0 converted;
+        converted.points.reserve(path.points.size());
+        for (const auto& pt : path.points)
+            converted.points.push_back({pt[0], pt[1]});
+        converted.segs.reserve(path.segments.size());
+        for (const ProjectedPathSegment& seg : path.segments)
+        {
+            if (seg.kind == ProjectedPathSegmentKind::Arc)
+            {
+                contracts::IllustrationPathSegmentCircularArcByRadiusC0 arc_seg;
+                arc_seg.radius = seg.radius;
+                arc_seg.direction = seg.clockwise ? contracts::IllustrationArcDirectionC0::cw
+                                                  : contracts::IllustrationArcDirectionC0::ccw;
+                arc_seg.major_arc = seg.major_arc;
+                converted.segs.emplace_back(std::move(arc_seg));
+            }
+            else if (seg.kind == ProjectedPathSegmentKind::Bezier)
+            {
+                contracts::IllustrationPathSegmentBezierC0 bez_seg;
+                bez_seg.control_points = {{seg.c1[0], seg.c1[1]}, {seg.c2[0], seg.c2[1]}};
+                converted.segs.emplace_back(std::move(bez_seg));
+            }
+            else
+            {
+                converted.segs.emplace_back(contracts::IllustrationPathSegmentLineC0{});
+            }
+        }
+        result.paths.push_back(std::move(converted));
+    }
+    return result;
+}
+
+std::vector<contracts::HlrProjectedViewC0> contract_hlr_views_c0(const HlrProjectionResult& focused)
+{
+    std::vector<contracts::HlrProjectedViewC0> views;
+    views.reserve(focused.views.size());
+    for (const ProjectedViewGeometry& view : focused.views)
+    {
+        contracts::HlrProjectedViewC0 converted;
+        converted.id = view.view.id;
+        converted.direction.assign(view.view.direction.begin(), view.view.direction.end());
+        converted.up.assign(view.view.up.begin(), view.view.up.end());
+        converted.modes.outline = contract_geometry_c0(view.outline);
+        converted.modes.detail = contract_geometry_c0(view.detail);
+        converted.modes.bbox = contract_geometry_c0(view.bbox);
+        views.push_back(std::move(converted));
+    }
+    return views;
+}
+
+contracts::HlrProjectedViewC0 empty_hlr_view_c0(const ProjectionViewSpec& view)
+{
+    contracts::HlrProjectedViewC0 result;
+    result.id = view.id;
+    result.direction.assign(view.direction.begin(), view.direction.end());
+    result.up.assign(view.up.begin(), view.up.end());
     return result;
 }
 
@@ -605,6 +730,209 @@ void execute_mesh_hlr_b0(const unsigned char* request_json, std::size_t request_
     execution->attachments.clear();
 }
 
+void execute_mesh_hlr_c0(const unsigned char* request_json, std::size_t request_json_size,
+                         const std::vector<OperationAttachmentView>& attachments,
+                         OperationExecution* execution)
+{
+    const std::string operation = kMeshHlrOperationC0;
+    const auto report = [&](std::string code, contracts::DiagnosticCategory category,
+                            std::string message, std::string path = {})
+    {
+        fail(execution, operation,
+             diagnostic(std::move(code), category, std::move(message), operation, std::move(path)));
+    };
+    contracts::MeshHlrProjectionRequestC0 request;
+    contracts::ContractError error;
+    if (!contracts::decode_json(request_json, request_json_size, &request, &error))
+    {
+        report(error.code, contracts::DiagnosticCategory::contract, error.message, error.path);
+        return;
+    }
+    const std::size_t limit = operation_input_attachment_max_bytes(operation, "mesh_collection");
+    if (attachments.size() != 1 || attachments[0].name != "mesh_collection" ||
+        attachments[0].media_type != "application/vnd.wavenumber.geometer.mesh-collection+json" ||
+        attachments[0].size > limit)
+    {
+        report("geometer.contract.invalid_attachment", contracts::DiagnosticCategory::contract,
+               "Expected one bounded mesh_collection JSON attachment.",
+               "/attachments/mesh_collection");
+        return;
+    }
+    const auto& attachment = attachments[0];
+    contracts::MeshCollectionA0 collection;
+    if (!contracts::decode_json(attachment.data, attachment.size, &collection, &error, limit))
+    {
+        report(error.code, contracts::DiagnosticCategory::contract, error.message, error.path);
+        return;
+    }
+    const std::string raw_sha = sha256_hex(attachment.data, attachment.size);
+    PreparedIllustrationFragment fragment;
+    Status status;
+    const int clip_code = prepare_illustration_fragment(
+        std::move(collection.meshes), request.clipping,
+        column_major_transform(request.model_transform), raw_sha, &fragment, &status);
+    if (clip_code != 0)
+    {
+        report(clip_code == 102 ? "geometer.operation.resource_limit_exceeded"
+                                : "geometer.contract.invalid_clipping",
+               clip_code == 102 ? contracts::DiagnosticCategory::operation
+                                : contracts::DiagnosticCategory::contract,
+               status.message);
+        return;
+    }
+
+    HlrProjectionOptions options;
+    if (request.views)
+        for (const auto& view : *request.views)
+            options.views.push_back({view.id,
+                                     {view.direction[0], view.direction[1], view.direction[2]},
+                                     {view.up[0], view.up[1], view.up[2]}});
+    options.output_outline = request.output_outline.value_or(true);
+    options.output_detail = request.output_detail.value_or(true);
+    options.output_bbox = request.output_bbox.value_or(true);
+    options.round_digits = static_cast<int>(request.round_digits.value_or(3));
+    options.projection_algorithm = ProjectionAlgorithm::Fast;
+    options.outline_algorithm = ProjectionOutlineAlgorithm::FastMeshShadow;
+    options.fast = fast_hlr_options(request.fast);
+    const auto curves = illustration_detail::resolve_curve_options(request.curves);
+    options.fast.chain_paths = true;
+    options.fast.fit_arcs = curves.fit_arcs;
+    options.fast.fit_beziers = curves.fit_beziers;
+    options.fast.arc_tolerance_mm = curves.arc_tolerance_mm;
+
+    contracts::HlrProjectionResultC0 result;
+    result.empty = fragment.empty;
+    result.source.hash = raw_sha;
+    result.fragment = fragment.metadata;
+    if (fragment.empty)
+    {
+        const std::vector<ProjectionViewSpec> views =
+            options.views.empty()
+                ? std::vector<ProjectionViewSpec>{{"top", {0, 0, 1}, {0, 1, 0}},
+                                                  {"bottom", {0, 0, -1}, {0, 1, 0}}}
+                : options.views;
+        for (const auto& view : views)
+            result.views.push_back(empty_hlr_view_c0(view));
+    }
+    else
+    {
+        FastHlrIndexedMesh indexed;
+        std::uint32_t face = 0;
+        for (const auto& mesh : fragment.collection.meshes)
+            if (!append_fast_hlr_mesh(mesh, face++, &indexed))
+            {
+                report("geometer.contract.invalid_mesh_collection",
+                       contracts::DiagnosticCategory::contract,
+                       "The prepared mesh collection cannot be converted to Fast HLR geometry.");
+                return;
+            }
+        HlrProjectionResult focused;
+        const int code = mesh_hlr_projection(indexed, options, &focused, &status);
+        if (code != 0)
+        {
+            report(code == 102 ? "geometer.operation.resource_limit_exceeded"
+                               : "geometer.operation.hlr_projection.execution_failed",
+                   contracts::DiagnosticCategory::operation, status.message);
+            return;
+        }
+        result.views = contract_hlr_views_c0(focused);
+        result.timings.step_read_ms = focused.timings.step_read_ms;
+        result.timings.mesh_ms = focused.timings.mesh_ms;
+        result.timings.hlr_ms = focused.timings.hlr_ms;
+        result.timings.extract_ms = focused.timings.extract_ms;
+    }
+    contracts::OperationSuccessC0 success;
+    success.operation = operation;
+    success.result = std::move(result);
+    execution->outcome = std::move(success);
+    execution->attachments.clear();
+}
+
+void execute_model_hlr_c0(const unsigned char* request_json, std::size_t request_json_size,
+                          const std::vector<OperationAttachmentView>& attachments,
+                          OperationExecution* execution)
+{
+    const std::string operation = kModelHlrOperationC0;
+    contracts::ModelHlrProjectionRequestC0 request;
+    contracts::ContractError contract_error;
+    if (!contracts::decode_json(request_json, request_json_size, &request, &contract_error))
+    {
+        fail(execution, operation,
+             diagnostic(contract_error.code, contracts::DiagnosticCategory::contract,
+                        contract_error.message, operation, contract_error.path));
+        return;
+    }
+    const OperationAttachmentView* attachment =
+        find_hlr_attachment(operation, attachments, execution);
+    if (attachment == nullptr)
+        return;
+
+    HlrProjectionOptions options;
+    if (request.views)
+        for (const auto& view : *request.views)
+            options.views.push_back({view.id,
+                                     {view.direction[0], view.direction[1], view.direction[2]},
+                                     {view.up[0], view.up[1], view.up[2]}});
+    options.output_outline = request.output_outline.value_or(true);
+    options.output_detail = request.output_detail.value_or(true);
+    options.output_bbox = request.output_bbox.value_or(true);
+    if (request.model_transform)
+        std::copy(request.model_transform->begin(), request.model_transform->end(),
+                  options.model_transform.begin());
+    options.strip_root_placement = request.strip_root_placement.value_or(false);
+    options.round_digits = static_cast<int>(request.round_digits.value_or(3));
+    options.projection_algorithm = ProjectionAlgorithm::Fast;
+    options.mesh_linear_deflection =
+        request.mesh_linear_deflection.value_or(options.mesh_linear_deflection);
+    options.mesh_angular_deflection =
+        request.mesh_angular_deflection.value_or(options.mesh_angular_deflection);
+    options.mesh_relative = request.mesh_relative.value_or(options.mesh_relative);
+    if (request.mesh_deflection_mode)
+        options.mesh_deflection_mode =
+            *request.mesh_deflection_mode == contracts::HlrMeshDeflectionMode::absolute
+                ? MeshDeflectionMode::Absolute
+                : MeshDeflectionMode::BboxRelative;
+    options.mesh_deflection_coefficient =
+        request.mesh_deflection_coefficient.value_or(options.mesh_deflection_coefficient);
+    if (request.outline_algorithm)
+        options.outline_algorithm =
+            *request.outline_algorithm == contracts::HlrOutlineAlgorithm::mesh_shadow
+                ? ProjectionOutlineAlgorithm::MeshShadow
+                : ProjectionOutlineAlgorithm::FastMeshShadow;
+    options.fast = fast_hlr_options(request.fast);
+    const auto curves = illustration_detail::resolve_curve_options(request.curves);
+    options.fast.chain_paths = true;
+    options.fast.fit_arcs = curves.fit_arcs;
+    options.fast.fit_beziers = curves.fit_beziers;
+    options.fast.arc_tolerance_mm = curves.arc_tolerance_mm;
+
+    HlrProjectionResult focused;
+    Status status;
+    const int code = step_hlr_projection_from_bytes(attachment->data, attachment->size, options,
+                                                    &focused, &status);
+    if (code != 0)
+    {
+        fail(execution, operation,
+             diagnostic("geometer.operation.hlr_projection.execution_failed",
+                        contracts::DiagnosticCategory::operation, status.message, operation));
+        return;
+    }
+    contracts::ModelHlrProjectionResultC0 result;
+    result.source.kind = contracts::HlrSourceKind::step;
+    result.source.hash =
+        sha256_hex(reinterpret_cast<const std::uint8_t*>(attachment->data), attachment->size);
+    result.views = contract_hlr_views_c0(focused);
+    result.timings.step_read_ms = focused.timings.step_read_ms;
+    result.timings.mesh_ms = focused.timings.mesh_ms;
+    result.timings.hlr_ms = focused.timings.hlr_ms;
+    result.timings.extract_ms = focused.timings.extract_ms;
+    contracts::OperationSuccessC0 success;
+    success.operation = operation;
+    success.result = std::move(result);
+    execution->outcome = std::move(success);
+    execution->attachments.clear();
+}
+
 void execute_hlr_operation(const std::string& operation, const unsigned char* request_json,
                            std::size_t request_json_size,
                            const std::vector<OperationAttachmentView>& attachments,
@@ -711,7 +1039,9 @@ void execute_operation(const std::string& operation_id, const unsigned char* req
     if (operation_id == "geometry.model_illustration.a0" ||
         operation_id == "geometry.model_illustration_geometry.a0" ||
         operation_id == "geometry.model_illustration.b0" ||
-        operation_id == "geometry.model_illustration_geometry.b0")
+        operation_id == "geometry.model_illustration_geometry.b0" ||
+        operation_id == "geometry.model_illustration.c0" ||
+        operation_id == "geometry.model_illustration_geometry.c0")
     {
         execute_model_illustration(operation_id, request_json, request_json_size, attachments,
                                    execution);
@@ -720,10 +1050,22 @@ void execute_operation(const std::string& operation_id, const unsigned char* req
     if (operation_id == "geometry.mesh_illustration.a0" ||
         operation_id == "geometry.mesh_illustration_geometry.a0" ||
         operation_id == "geometry.mesh_illustration.b0" ||
-        operation_id == "geometry.mesh_illustration_geometry.b0")
+        operation_id == "geometry.mesh_illustration_geometry.b0" ||
+        operation_id == "geometry.mesh_illustration.c0" ||
+        operation_id == "geometry.mesh_illustration_geometry.c0")
     {
         execute_mesh_illustration(operation_id, request_json, request_json_size, attachments,
                                   execution);
+        return;
+    }
+    if (operation_id == kMeshHlrOperationC0)
+    {
+        execute_mesh_hlr_c0(request_json, request_json_size, attachments, execution);
+        return;
+    }
+    if (operation_id == kModelHlrOperationC0)
+    {
+        execute_model_hlr_c0(request_json, request_json_size, attachments, execution);
         return;
     }
     if (operation_id == kMeshHlrOperationB0)

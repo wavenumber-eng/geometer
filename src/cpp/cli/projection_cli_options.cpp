@@ -153,6 +153,38 @@ int parse_projection_options(int argc, char* argv[], int start,
                 return 2;
             }
         }
+        else if (std::strcmp(argv[i], "--line-mode") == 0)
+        {
+            const char* value = argv[i + 1];
+            if (std::strcmp(value, "arcs") == 0)
+            {
+                options->fast.chain_paths = true;
+                options->fast.fit_arcs = true;
+                options->fast.fit_beziers = false;
+            }
+            else if (std::strcmp(value, "curves") == 0)
+            {
+                options->fast.chain_paths = true;
+                options->fast.fit_arcs = true;
+                options->fast.fit_beziers = true;
+            }
+            else if (std::strcmp(value, "lines") == 0)
+            {
+                options->fast.chain_paths = true;
+                options->fast.fit_arcs = false;
+                options->fast.fit_beziers = false;
+            }
+            else
+            {
+                std::fprintf(stderr, "--line-mode must be lines, arcs, or curves (got %s).\n",
+                             value);
+                return 2;
+            }
+        }
+        else if (std::strcmp(argv[i], "--arc-tolerance") == 0)
+        {
+            options->fast.arc_tolerance_mm = std::atof(argv[i + 1]);
+        }
     }
     return 0;
 }

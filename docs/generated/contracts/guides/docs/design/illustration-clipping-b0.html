@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>Illustration Half-Space Clipping B0 — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/design/illustration-clipping-b0.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="illustration-half-space-clipping-b0">Illustration Half-Space Clipping B0</h1></header>
 <p>Geometer B0 illustration operations accept an ordered set of generic 3D
@@ -28,14 +28,17 @@ mesh HLR.</p>
 <li><code>geometry.mesh_illustration_geometry.b0</code></li>
 <li><code>geometry.mesh_hlr_projection.b0</code></li>
 </ul>
+<p>All five C0 illustration and HLR operations (<code>model_illustration.c0</code>, <code>model_illustration_geometry.c0</code>,
+<code>mesh_illustration.c0</code>, <code>mesh_illustration_geometry.c0</code>, and <code>mesh_hlr_projection.c0</code>) inherit this exact
+half-space clipping contract and fragment-digest behavior.</p>
 <p>The executable IPC framing, generic C ABI, Worker protocol, and operation
-catalog remain A0. The operation identity selects the exact A0 or B0 logical
-request/outcome root. A0 illustration operations remain strict compatibility
-adapters without clipping fields; maintained clients and examples use B0.
+catalog remain A0. The operation identity selects the A0, B0, or C0 logical
+request/outcome root. A0 illustration operations remain compatibility
+adapters without clipping fields; new callers should use B0 or C0.
 The public C++ value API likewise overloads <code>illustrate_mesh</code> and
 <code>illustrate_mesh_geometry</code> for the B0 input/result roots. The A0 overloads are
 retained unchanged as explicit compatibility entry points.</p>
-<h2 id="deterministic-fragment-contract">Deterministic fragment contract</h2>
+<h2 id="fragment-identity-and-limits">Fragment identity and limits</h2>
 <p>Planes are normalized and evaluated in authored order. New boundary vertices
 and normals are interpolated, source material indices are preserved, duplicate
 and degenerate output is removed deterministically, and unused geometry is
@@ -53,9 +56,8 @@ output triangles, and absent bounds. Implementations must not fabricate
 six-zero bounds. SVG operations return a valid empty illustration document;
 geometry and HLR operations return empty collections for the requested view.</p>
 <p>Clipping is bounded by 16 planes and explicit ceilings for output triangles,
-generated vertices, intersections, and edge-plane tests. Non-finite values,
-zero normals, unsupported cap policies, malformed geometry, and exceeded work
-limits fail closed with governed diagnostics.</p>
+generated vertices, intersections, and edge-plane tests. Non-finite values, zero normals, unsupported cap policies, malformed geometry,
+and exceeded work limits fail with structured operation diagnostics.</p>
 <p>This facility is intentionally unaware of PCBs or board footprints. A
 condition such as “outside a 2D footprint or beyond a viewed surface” is not a
 half-space and requires a separate profile/occluder design.</p>

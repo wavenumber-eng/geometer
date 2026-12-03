@@ -17,3 +17,10 @@ file = "test_generated_contract_docs.py"
 name = "Generated Contract Reference"
 description = "Checks deterministic generation and the complete offline resource graph."
 test_case_type = "contract"
+
+[[subtests]]
+id = "DOC_002"
+file = "test_pages_site.py"
+name = "GitHub Pages Documentation Site"
+description = "Checks deterministic Pages site generation, algorithm chapters, labs, and local links."
+test_case_type = "contract"

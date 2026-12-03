@@ -6,7 +6,7 @@
 operation DTOs and strict Serde codecs are generated from the normalized
 TypeSpec catalog. The live client spawns one persistent native
 `geometer(.exe) serve --stdio` process and executes model bounds, model/mesh
-and HLR through their governed attachments.
+and HLR through their named attachments.
 
 The separate `src/rust/geometer-sys` crate is the narrow unsafe boundary for
 the static C ABI SDK. Release SDK archives carry that crate beside their link
@@ -16,7 +16,7 @@ should keep operation contracts and codecs in the safe generated client layer;
 they must not create per-operation extern declarations or bind OCCT directly.
 
 With the `direct-static` feature, `GeometerDirectClient` sends the same
-catalog-governed request JSON and named attachments through the static C ABI.
+catalog-defined request JSON and named attachments through the static C ABI.
 The process and direct client types expose the same typed operation methods;
 their request construction, generated validation, result decoding, attachment
 integrity checks, and protocol-error handling are implemented once over the
@@ -44,8 +44,9 @@ STEP-to-SVG illustration. Qualification also rejects dynamic Geometer or OCCT
 imports. This is distinct from `mesh_illustration`, which deliberately exercises
 the sibling-process client.
 
-The client provides typed `model_tessellation` and B0 `mesh_illustration`
-methods using generated values. Optional
+The client provides typed `model_tessellation`, B0 `mesh_illustration` /
+`model_illustration`, and C0 `model_illustration_c0` / `model_illustration_geometry_c0`
+/ `model_hlr_projection_c0` / `mesh_hlr_projection_c0` methods using generated DTOs. Optional
 `mesh_illustration_with_hlr(input, hlr)` returns the native composed SVG with
 visibility-filtered outline/detail; consumers do not arrange SVG layers. The complete
 [native STEP-to-SVG example](mesh-illustration-native.md) needs no JS/WASM runtime
@@ -80,14 +81,14 @@ trailing data; validation rejects non-finite/range-invalid numbers and contract
 literals. Optional fields use a presence-aware deserializer so an absent value
 maps to `None` while explicit JSON `null` is rejected.
 
-All governed contract vectors replay through this projection. Generation is
+All contract test vectors replay through this projection. Generation is
 part of `npm run generate:contracts` and freshness is part of
 `npm run check:contracts`.
 
-The generated operation catalog is also the Rust client's negotiation
-authority. Packed request/result roots are deliberately excluded from generated
-JSON codecs: their logical DTOs remain generated, while
-Logical request decoding and request/result identity matching are generated in
+The generated operation catalog is also used by the Rust client during handshake
+negotiation. Packed request/result roots are deliberately excluded from generated
+JSON codecs: their logical DTOs remain generated, while logical request decoding
+and request/result identity matching are generated in
 `generated/dispatch.rs` from the TypeSpec IPC unions and catalog roots. The
 generic client selects the exact negotiated request contract before decoding;
 it does not guess from union order (bounds and HLR can both accept `{}`). This
@@ -165,14 +166,14 @@ generated outcome operation matches the pending operation. Unknown,
 completed, malformed, or wrong-direction frames fail the connection and every
 pending call.
 
-`GeometerClient::model_hlr_projection()` accepts STEP bytes and canonical HLR
-options. Canonical `mesh_hlr_projection()` accepts a `MeshCollectionA0` and the
-complete generated `MeshHlrProjectionRequestB0`, then returns correlated B0
-fragment identity for illustration composition. The explicit
-`mesh_hlr_projection_a0()` compatibility method accepts an indexed-mesh A0
-packet; `MeshHlrProjectionRequestA0::from_mesh()` encodes a structured mesh.
-The model operation also accepts the older algorithms when explicitly
-requested.
+`GeometerClient::model_hlr_projection()` accepts STEP bytes and HLR options
+(use `model_hlr_projection_c0()` for chained paths and arc/cubic curve fitting).
+`mesh_hlr_projection()` accepts a `MeshCollectionA0` and the generated
+`MeshHlrProjectionRequestB0`, then returns a correlated B0 fragment digest for
+illustration composition (`mesh_hlr_projection_c0()` returns C0 curves and paths).
+The explicit `mesh_hlr_projection_a0()` compatibility method accepts an
+indexed-mesh A0 packet; `MeshHlrProjectionRequestA0::from_mesh()` encodes a
+structured mesh.
 
 `OperationCall::cancel()` requests queue-only cancellation. `wait_timeout()` is
 a local timeout: it sends a cancellation request and reports whether the server
@@ -267,9 +268,9 @@ objects inside frames:
 | `cancel`, `shutdown` | optional `reason` |
 | `cancelled` | `status: "cancelled"` |
 | `cancel_rejected`, `protocol_error` | status plus a transport diagnostic |
-| `shutdown_ack` | the three fields governed by the A0 design |
+| `shutdown_ack` | the three fields defined by the A0 spec |
 
-Raw attachments follow the JSON section with their governed name, media type,
+Raw attachments follow the JSON section with their declared name, media type,
 and data lengths. They are never base64 encoded.
 
 ## Verification
@@ -299,7 +300,7 @@ independently unexpected child exit. The forced-termination case closed a
 reader/terminator race that could otherwise leave a pending call unresolved.
 The deadline and unexpected-exit cases use non-distributed native test servers
 with deterministic timing/failure injection; the production server retains its
-governed 30-second deadline. Native and release CI run these live Rust tests on
+30-second deadline. Native and release CI run these live Rust tests on
 every supported native platform after building that platform's executable.
 ## STEP MIME inputs and defaults
 

@@ -21,15 +21,19 @@ The B0 operation identities are:
 - `geometry.mesh_illustration_geometry.b0`
 - `geometry.mesh_hlr_projection.b0`
 
+All five C0 illustration and HLR operations (`model_illustration.c0`, `model_illustration_geometry.c0`,
+`mesh_illustration.c0`, `mesh_illustration_geometry.c0`, and `mesh_hlr_projection.c0`) inherit this exact
+half-space clipping contract and fragment-digest behavior.
+
 The executable IPC framing, generic C ABI, Worker protocol, and operation
-catalog remain A0. The operation identity selects the exact A0 or B0 logical
-request/outcome root. A0 illustration operations remain strict compatibility
-adapters without clipping fields; maintained clients and examples use B0.
+catalog remain A0. The operation identity selects the A0, B0, or C0 logical
+request/outcome root. A0 illustration operations remain compatibility
+adapters without clipping fields; new callers should use B0 or C0.
 The public C++ value API likewise overloads `illustrate_mesh` and
 `illustrate_mesh_geometry` for the B0 input/result roots. The A0 overloads are
 retained unchanged as explicit compatibility entry points.
 
-## Deterministic fragment contract
+## Fragment identity and limits
 
 Planes are normalized and evaluated in authored order. New boundary vertices
 and normals are interpolated, source material indices are preserved, duplicate
@@ -51,9 +55,8 @@ six-zero bounds. SVG operations return a valid empty illustration document;
 geometry and HLR operations return empty collections for the requested view.
 
 Clipping is bounded by 16 planes and explicit ceilings for output triangles,
-generated vertices, intersections, and edge-plane tests. Non-finite values,
-zero normals, unsupported cap policies, malformed geometry, and exceeded work
-limits fail closed with governed diagnostics.
+generated vertices, intersections, and edge-plane tests. Non-finite values, zero normals, unsupported cap policies, malformed geometry,
+and exceeded work limits fail with structured operation diagnostics.
 
 This facility is intentionally unaware of PCBs or board footprints. A
 condition such as “outside a 2D footprint or beyond a viewed surface” is not a

@@ -19,10 +19,12 @@ from ._generated.contracts.codecs import (
     decode_ipc_welcome_a0_json,
     decode_operation_outcome_a0_json,
     decode_operation_outcome_b0_json,
+    decode_operation_outcome_c0_json,
     encode_ipc_hello_a0_json,
     encode_ipc_reason_a0_json,
     encode_ipc_request_a0_json,
     encode_ipc_request_b0_json,
+    encode_ipc_request_c0_json,
 )
 from ._generated.contracts.models import (
     NORMALIZED_CATALOG_SHA256,
@@ -36,6 +38,8 @@ from ._generated.contracts.models import (
     IpcRequestValueA0,
     IpcRequestB0,
     IpcRequestValueB0,
+    IpcRequestC0,
+    IpcRequestValueC0,
     IpcRuntimeDispatchA0,
     IpcWelcomeA0,
     HlrProjectionOptionsA0,
@@ -49,10 +53,13 @@ from ._generated.contracts.models import (
     MeshIllustrationResultB0,
     OperationFailureA0,
     OperationFailureB0,
+    OperationFailureC0,
     OperationOutcomeA0,
     OperationSuccessA0,
     OperationOutcomeB0,
     OperationSuccessB0,
+    OperationOutcomeC0,
+    OperationSuccessC0,
     PackedAttachmentProjectionA0,
 )
 from ._ipc_a0 import (
@@ -112,6 +119,26 @@ _B0_RESULT_CONTRACTS = frozenset(
         "geometry.hlr_projection.result.b0",
     }
 )
+_C0_REQUEST_CONTRACTS = frozenset(
+    {
+        "geometry.model_illustration.request.c0",
+        "geometry.model_illustration_geometry.request.c0",
+        "geometry.mesh_illustration.request.c0",
+        "geometry.mesh_illustration_geometry.request.c0",
+        "geometry.mesh_hlr_projection.request.c0",
+        "geometry.model_hlr_projection.request.c0",
+    }
+)
+_C0_RESULT_CONTRACTS = frozenset(
+    {
+        "geometry.model_illustration.result.c0",
+        "geometry.model_illustration_geometry.result.c0",
+        "geometry.mesh_illustration.result.c0",
+        "geometry.mesh_illustration_geometry.result.c0",
+        "geometry.hlr_projection.result.c0",
+        "geometry.model_hlr_projection.result.c0",
+    }
+)
 
 
 class GeometerIpcError(RuntimeError):
@@ -150,7 +177,7 @@ class GeometerOperationError(GeometerIpcError):
 
 @dataclass(frozen=True, slots=True)
 class OperationResponse:
-    outcome: OperationOutcomeA0 | OperationOutcomeB0
+    outcome: OperationOutcomeA0 | OperationOutcomeB0 | OperationOutcomeC0
     attachments: tuple[Attachment, ...]
 
 
@@ -365,15 +392,18 @@ class _GeometerIpcExecution(_GeometerIpcSession):
             attachments = _normalize_step_inputs(attachments, declaration.input_attachments)
             _validate_declared_attachments(attachments, declaration.input_attachments, "request")
             request_id = client._take_request_id()
-            request_json = (
-                encode_ipc_request_b0_json(
+            if declaration.request_contract in _C0_REQUEST_CONTRACTS:
+                request_json = encode_ipc_request_c0_json(
+                    IpcRequestC0(operation=operation, request=cast("IpcRequestValueC0", request))
+                )
+            elif declaration.request_contract in _B0_REQUEST_CONTRACTS:
+                request_json = encode_ipc_request_b0_json(
                     IpcRequestB0(operation=operation, request=cast("IpcRequestValueB0", request))
                 )
-                if declaration.request_contract in _B0_REQUEST_CONTRACTS
-                else encode_ipc_request_a0_json(
+            else:
+                request_json = encode_ipc_request_a0_json(
                     IpcRequestA0(operation=operation, request=cast("IpcRequestValueA0", request))
                 )
-            )
             frame = Frame(
                 kind=FrameKind.REQUEST,
                 request_id=request_id,
@@ -519,7 +549,7 @@ class _GeometerIpcExecution(_GeometerIpcSession):
             ),
             timeout=timeout,
         )
-        if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0)):
+        if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
             raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
         if response.attachments or not isinstance(response.outcome.result, HlrProjectionResultB0):
             client._terminate()
@@ -578,7 +608,7 @@ class _GeometerIpcExecution(_GeometerIpcSession):
             (Attachment(name=attachment_name, media_type=media_type, data=data),),
             timeout=timeout,
         )
-        if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0)):
+        if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
             raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
         if response.attachments or not isinstance(response.outcome.result, HlrProjectionResultA0):
             client._terminate()
@@ -643,18 +673,19 @@ class _GeometerIpcResponse(_GeometerIpcExecution):
     def _decode_response(self, frame: Frame, pending: _PendingRequest) -> OperationResponse:
         _validate_effective_frame(frame, self._welcome.limits)
         try:
-            outcome = (
-                decode_operation_outcome_b0_json(frame.json)
-                if pending.declaration.result_contract in _B0_RESULT_CONTRACTS
-                else decode_operation_outcome_a0_json(frame.json)
-            )
+            if pending.declaration.result_contract in _C0_RESULT_CONTRACTS:
+                outcome = decode_operation_outcome_c0_json(frame.json)
+            elif pending.declaration.result_contract in _B0_RESULT_CONTRACTS:
+                outcome = decode_operation_outcome_b0_json(frame.json)
+            else:
+                outcome = decode_operation_outcome_a0_json(frame.json)
         except Exception as error:
             raise GeometerIpcProtocolError("response contains invalid generated outcome JSON") from error
         if _outcome_operation(outcome) != pending.operation:
             raise GeometerIpcProtocolError("response operation does not match its request")
         declarations = (
             pending.declaration.output_attachments
-            if isinstance(outcome, (OperationSuccessA0, OperationSuccessB0))
+            if isinstance(outcome, (OperationSuccessA0, OperationSuccessB0, OperationSuccessC0))
             else ()
         )
         _validate_declared_attachments(frame.attachments, declarations, "response")
@@ -909,15 +940,18 @@ def _valid_effective_limits(limits: IpcEffectiveLimitsA0) -> bool:
 
 
 def _validate_request_value(
-    declaration: IpcOperationDeclarationA0, request: IpcRequestValueA0 | IpcRequestValueB0
+    declaration: IpcOperationDeclarationA0,
+    request: IpcRequestValueA0 | IpcRequestValueB0 | IpcRequestValueC0,
 ) -> None:
     is_packed = isinstance(request, PackedAttachmentProjectionA0)
     if is_packed != (declaration.runtime_dispatch is IpcRuntimeDispatchA0.PACKED_ATTACHMENT):
         raise GeometerIpcProtocolError("request projection does not match negotiated runtime dispatch")
     schema = getattr(request, "schema", None)
-    if (declaration.request_contract in _B0_REQUEST_CONTRACTS or schema is not None) and (
-        schema != declaration.request_contract
-    ):
+    if (
+        declaration.request_contract in _B0_REQUEST_CONTRACTS
+        or declaration.request_contract in _C0_REQUEST_CONTRACTS
+        or schema is not None
+    ) and (schema != declaration.request_contract):
         raise GeometerIpcProtocolError("request value does not match the negotiated request contract")
     if declaration.request_contract == "geometry.hlr_projection.options.a0" and not isinstance(
         request, HlrProjectionOptionsA0
@@ -991,7 +1025,9 @@ def _validate_effective_frame(frame: Frame, limits: IpcEffectiveLimitsA0) -> Non
         raise GeometerIpcProtocolError("request exceeds an effective limit advertised by welcome")
 
 
-def _outcome_operation(outcome: OperationOutcomeA0 | OperationOutcomeB0) -> str:
+def _outcome_operation(
+    outcome: OperationOutcomeA0 | OperationOutcomeB0 | OperationOutcomeC0,
+) -> str:
     return outcome.operation
 
 

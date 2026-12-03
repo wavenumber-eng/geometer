@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>TypeScript Contracts And Browser WASM Client — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/design/typescript-client.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="typescript-contracts-and-browser-wasm-client">TypeScript Contracts And Browser WASM Client</h1></header>
-<h2 id="status-and-authority">Status and authority</h2>
-<p>Model bounds and model/mesh HLR use the authored TypeSpec and normalized
-catalog as their logical wire authority.
+<h2 id="status-and-contracts">Status and contracts</h2>
+<p>Model bounds and model/mesh HLR follow the TypeSpec definitions and normalized
+catalog.
 This package is a deterministic projection plus a transport adapter. It does
 not move geometry behavior out of C++ or replace the separately distributed
 Emscripten JavaScript and WASM artifacts.</p>
@@ -34,10 +34,10 @@ discriminated unions in <code>src/ts/geometer/generated/contracts.ts</code>;</li
 <p>Generation fails on short-name collisions or an unsupported catalog construct.
 The codec runtime rejects invalid UTF-8, unpaired Unicode surrogates, duplicate
 object keys, trailing JSON data, non-finite numbers, missing and unknown fields,
-literal/enum mismatches, and governed length/range violations. Encoders rebuild
+literal/enum mismatches, and declared length/range violations. Encoders rebuild
 objects in catalog order and preserve optional-field absence; they do not
 materialize TypeSpec default intent into option patches.</p>
-<p>The TypeScript codec vector test replays every governed pilot vector. This is
+<p>The TypeScript codec vector test replays every contract vector. This is
 in addition to JSON Schema, C++, and generic transport tests, not a replacement
 for their distinct assertion lanes.</p>
 <h2 id="high-level-browser-client">High-level browser client</h2>
@@ -49,24 +49,26 @@ for their distinct assertion lanes.</p>
 <li>Emscripten allocation and freeing;</li>
 <li>wasm32 attachment descriptor layout and pointer-out fields;</li>
 <li>copying input and output attachment bytes across the heap boundary;</li>
-<li>local C ABI error decoding and governed operation outcome decoding; and</li>
+<li>local C ABI error decoding and operation outcome decoding; and</li>
 <li>operation-specific attachment name, media type, requiredness, and byte-limit
 checks before calling C++.</li>
 </ul>
 <p><code>modelBounds()</code> accepts model bytes and an optional presence-preserving options
 patch. It returns <code>ModelBoundsResultA0</code> on success and throws
-<code>GeometerOperationError</code> with governed diagnostics on an operation failure.
+<code>GeometerOperationError</code> with structured diagnostics on an operation failure.
 <code>execute()</code> remains available for generated higher-level methods, advanced
 transport integration, and operation-by-operation promotion; applications
 should prefer the typed method for a promoted operation.</p>
-<p><code>modelHlrProjection()</code> accepts STEP bytes and preserves the established <code>poly</code>
-default. Canonical <code>meshHlrProjection()</code> accepts a governed <code>MeshCollectionA0</code>
-plus the complete <code>MeshHlrProjectionRequestB0</code> operation request and returns
+<p><code>modelHlrProjection()</code> accepts STEP bytes and defaults to Fast vector detail and
+Fast Mesh Shadow. <code>meshHlrProjection()</code> accepts a <code>MeshCollectionA0</code> plus the
+complete <code>MeshHlrProjectionRequestB0</code> operation request and returns
 <code>HlrProjectionResultB0</code>, including the fragment digest required for B0
 illustration composition. <code>meshHlrProjectionA0()</code> explicitly retains the
-indexed-mesh packet compatibility operation. The direct WASM, dedicated Worker,
-and persistent IPC clients expose the same generation policy; <code>*B0</code> is only a
-generation-explicit alias for the canonical method.</p>
+indexed-mesh packet compatibility operation. C0 illustration and HLR operations
+(adding circular-arc and cubic Bézier curve fitting plus resolved regions) are
+defined in the generated contracts and callable via <code>execute()</code>. The direct WASM,
+dedicated Worker, and persistent IPC clients expose the same generation policy;
+<code>*B0</code> is an explicit alias for the unqualified B0 method.</p>
 <p>The client verifies each promoted runtime operation against its generated
 request/result identities and exact input/output attachment inventory,
 including ordering, requiredness, media types, and byte limits. A module with
@@ -209,23 +211,23 @@ builds are <code>dist/wasm/demos/model_bounds_demo.js</code> and
 <p>The interactive Three.js scene uses the prepared GLB produced from the same
 SOT-23 fixture only as a display companion. The yellow volume, wireframe,
 dimension lines, labels, and inspector values are derived from the
-authoritative STEP/OCCT result. The example normalizes the meter-scaled GLB
+STEP/OCCT result. The example normalizes the meter-scaled GLB
 display mesh into the millimeter STEP frame without changing contract data.
 Its stylesheet is an explicitly identified projection of the Viz 3D visual
 system, with repository-vendored Cousine replacing the internal Berkeley Mono
-font and the governed Wavenumber logo retained as a low-opacity watermark.</p>
+font and the Wavenumber logo retained as a low-opacity watermark.</p>
 <p>Verification includes:</p>
 <ul>
 <li>generated-source and package-artifact freshness;</li>
 <li>Biome formatting/lint and strict TypeScript compilation;</li>
-<li>all governed TypeScript codec vectors;</li>
+<li>all TypeScript codec vectors;</li>
 <li>sparse fixed-tuple and variable-array rejection plus null-view ABI
 marshalling regressions;</li>
 <li>a packed/install/typecheck clean consumer;</li>
 <li>a real SOT-23 browser WASM <code>model_bounds</code> round trip through the high-level
 direct client;</li>
 <li>correlated SOT-23 round trips through a real Worker thread, including
-transferable ownership, governed/local errors, graceful close, and
+transferable ownership, operation/local errors, graceful close, and
 post-close rejection; and</li>
 <li>deterministic protocol regressions for unknown and duplicate correlations,
 mismatched response kinds, and immediate termination of multiple outstanding
@@ -233,13 +235,13 @@ requests; and</li>
 <li>desktop and narrow real-browser smoke of the generated documentation and
 model-bounds example.</li>
 </ul>
-<p>The HLR and Illustration Labs consume the governed HLR operations and the
+<p>The HLR and Illustration Labs consume the typed HLR operations and the
 production vector-HLR and mesh-illustration package modules. No production
 raster-HLR package is currently exported. The
 <a href="../../../../../contracts/compatibility/viz-2026.6.10.toml">Viz 2026.6.10 compatibility snapshot</a>
 records the Geometer surfaces that consumer currently requires; it is a
 compatibility record, not a consumer migration plan. Application-specific
-adoption sequencing, rollout gates, worker-pool policy, and cache migration
+adoption sequencing, rollout plans, worker-pool policy, and cache migration
 belong in the consuming repository.</p>
 <h2 id="step-mime-inputs-and-defaults">STEP MIME inputs and defaults</h2>
 <p>Executable, direct WASM and Worker requests share bounded STEP MIME parsing. Handwritten request <code>mediaType</code> accepts a string subject to runtime validation; accepted STEP values normalize to <code>model/step</code>. New defaults use that token; exact output and catalog checks remain intact. See the <a href="../geometer/adr/geometer-adr-020-standard-step-media-types.html">STEP media policy</a>.</p>

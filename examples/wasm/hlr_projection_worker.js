@@ -73,7 +73,7 @@ function resolveStepBytes(modelKey, stepBuffer) {
   return cached;
 }
 
-function resolveMaxBboxExtentMm(module, modelKey, stepBytes) {
+function resolveModelBounds(module, modelKey, stepBytes) {
   const cached = lruGet(boundsCache, modelKey);
   if (cached !== undefined) return cached;
   const result = self.GeometerOperationWorker.executeOneAttachment(
@@ -82,10 +82,19 @@ function resolveMaxBboxExtentMm(module, modelKey, stepBytes) {
     {},
     { name: "model", mediaType: "model/step", data: stepBytes },
   );
-  const size = result?.bounds?.size || [1, 1, 1];
+  const min = Array.isArray(result?.bounds?.min) ? result.bounds.min : [0, 0, 0];
+  const max = Array.isArray(result?.bounds?.max) ? result.bounds.max : [1, 1, 1];
+  const size = Array.isArray(result?.bounds?.size)
+    ? result.bounds.size
+    : [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+  const center = Array.isArray(result?.bounds?.center)
+    ? result.bounds.center
+    : [(min[0] + max[0]) * 0.5, (min[1] + max[1]) * 0.5, (min[2] + max[2]) * 0.5];
   const maxExtent = Math.max(size[0] || 0, size[1] || 0, size[2] || 0, 1e-3);
-  lruSet(boundsCache, modelKey, maxExtent, STEP_CACHE_LIMIT);
-  return maxExtent;
+  const radius = Math.max(0.5 * Math.hypot(size[0] || 0, size[1] || 0, size[2] || 0), 1e-3);
+  const entry = { min, max, size, center, maxExtent, radius };
+  lruSet(boundsCache, modelKey, entry, STEP_CACHE_LIMIT);
+  return entry;
 }
 
 function resolveMeshCollection(
@@ -144,7 +153,7 @@ function curveOptionsPayload(opts) {
   };
 }
 
-function project(module, modelKey, stepBytes, views, options, timings) {
+function project(module, modelKey, stepBytes, views, options, timings, modelBounds) {
   const opts = options || {};
   const curves = curveOptionsPayload(opts);
   const viewList = views.map(({ id, direction, up }) => ({ id, direction, up }));
@@ -191,7 +200,7 @@ function project(module, modelKey, stepBytes, views, options, timings) {
       ? opts.mesh_linear_deflection
       : 0.01;
   } else {
-    const maxExtentMm = resolveMaxBboxExtentMm(module, modelKey, stepBytes);
+    const maxExtentMm = modelBounds.maxExtent;
     const coef = Number.isFinite(opts.mesh_deflection_coefficient)
       ? opts.mesh_deflection_coefficient
       : 0.004;
@@ -296,7 +305,8 @@ self.onmessage = async (event) => {
     if (operation !== "project") throw new Error(`Unsupported worker operation: ${operation}`);
 
     const hlrStart = performance.now();
-    const projection = project(module, modelKey, stepBytes, views, options, timings);
+    const modelBounds = resolveModelBounds(module, modelKey, stepBytes);
+    const projection = project(module, modelKey, stepBytes, views, options, timings, modelBounds);
     timings.hlrMs = performance.now() - hlrStart;
 
     if (projection && projection.timings) {
@@ -306,7 +316,14 @@ self.onmessage = async (event) => {
       timings.extractMs = projection.timings.extract_ms;
     }
 
-    self.postMessage({ id, ok: true, projection, timings, backend: activeBackend });
+    self.postMessage({
+      id,
+      ok: true,
+      projection,
+      modelBounds: { center: modelBounds.center, radius: modelBounds.radius },
+      timings,
+      backend: activeBackend,
+    });
   } catch (error) {
     self.postMessage({
       id,

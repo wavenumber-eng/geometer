@@ -18,6 +18,54 @@ function crossVector(a, b) {
   return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
 
+function dotVector(a, b) {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function normalizeVector(value) {
+  if (!Array.isArray(value) || value.length !== 3) return null;
+  const length = Math.hypot(value[0], value[1], value[2]);
+  if (!Number.isFinite(length) || length <= 1e-15) return null;
+  return [value[0] / length, value[1] / length, value[2] / length];
+}
+
+export function projectBoundingSphereFrame(boundsSphere, viewSpec, marginScale = 1.08) {
+  if (!boundsSphere || !viewSpec) return null;
+  const { center, radius } = boundsSphere;
+  if (
+    !Array.isArray(center) ||
+    center.length !== 3 ||
+    !center.every(Number.isFinite) ||
+    !Number.isFinite(radius) ||
+    radius <= 0
+  ) {
+    return null;
+  }
+  const z = normalizeVector(viewSpec.direction);
+  const rawUp = normalizeVector(viewSpec.up);
+  if (!z || !rawUp) return null;
+  const upDepth = dotVector(rawUp, z);
+  const y = normalizeVector([
+    rawUp[0] - z[0] * upDepth,
+    rawUp[1] - z[1] * upDepth,
+    rawUp[2] - z[2] * upDepth,
+  ]);
+  if (!y) return null;
+  const x = normalizeVector(crossVector(y, z));
+  if (!x) return null;
+  const sx = viewSpec.mirrorX ? -1 : 1;
+  const svgCenterX = sx * dotVector(center, x);
+  const svgCenterY = -dotVector(center, y);
+  const halfSpan = Math.max(radius * marginScale, 1e-3);
+  return {
+    minX: svgCenterX - halfSpan,
+    minY: svgCenterY - halfSpan,
+    width: halfSpan * 2,
+    height: halfSpan * 2,
+    halfSpan,
+  };
+}
+
 function normalizedSum(...vectors) {
   const result = [0, 0, 0];
   for (const vector of vectors)

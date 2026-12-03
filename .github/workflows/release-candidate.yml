@@ -125,13 +125,13 @@ jobs:
             --lane release-verify \
             --kind test \
             --name "repository standards" \
-            -- uvx --from wn-dev-std==2026.9.8 wn-dev-std check . --format json
+            -- uvx --from wn-dev-std==2026.10.26 wn-dev-std check . --format json
           uv run --no-project python scripts/ci_execution_ledger.py run \
             --ledger out/ci-ledger-release-verify.json \
             --lane release-verify \
             --kind test \
             --name "release standards audit" \
-            -- uvx --from wn-dev-std==2026.9.8 wn-dev-std audit . --mode release --format json
+            -- uvx --from wn-dev-std==2026.10.26 wn-dev-std audit . --mode release --format json
       - name: Report release orchestration timing
         if: always() && hashFiles('out/ci-ledger-release-verify.json') != ''
         shell: bash

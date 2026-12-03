@@ -4,17 +4,17 @@
     {
       "bytes": 595,
       "path": "_headers",
-      "sha256": "cda0546f5b19f0050b381915460fb23fbe1a0e2f1b3bc5d04db011411bc74129"
+      "sha256": "918bec340d6d777762d686165b7c737a5115f632f49a37dd6886a304f714875c"
     },
     {
-      "bytes": 30141529,
+      "bytes": 30145035,
       "path": "index.html",
-      "sha256": "488ae77ac196f57c33559bb0f027102d87f8bcb7ded3e693070050aca8698f5f"
+      "sha256": "b1ca3613fe55e2589bad5c1e215c33b628de688844764c18ce4281668034bea4"
     }
   ],
   "runtime_files": [
     "index.html"
   ],
   "schema": "wn.geometer.single_html_site.a0",
-  "sha256": "abbdff75c9a426bc7b2fd06458484a0bf905774d71df680030a11dbc27d0ec59"
+  "sha256": "d54435167c889443072a547fc59f7e12531b78a2fb230e632afd501c80b5dee3"
 }

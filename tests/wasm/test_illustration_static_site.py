@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -135,6 +136,40 @@ async function main() {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     throw new Error("Timed out waiting for the initial illustration.");
+  })()`, true);
+
+  const rotationFraming = await evaluate(`(async () => {
+    const pane = document.querySelector("#illustrationOutputPane");
+    const sample = () => {
+      const svg = document.querySelector("#illustrationSvgHost svg");
+      const vb = svg.viewBox.baseVal;
+      const boxes = [...svg.querySelectorAll('polygon[class^="gms"], path[class^="gms"], path[class^="gml"]')].map((node) => node.getBBox());
+      return {
+        viewBox: { x: vb.x, y: vb.y, width: vb.width, height: vb.height },
+        bbox: {
+          minX: Math.min(...boxes.map((box) => box.x)),
+          minY: Math.min(...boxes.map((box) => box.y)),
+          maxX: Math.max(...boxes.map((box) => box.x + box.width)),
+          maxY: Math.max(...boxes.map((box) => box.y + box.height)),
+        },
+      };
+    };
+    const switchView = async (viewId) => {
+      const before = Number(pane.dataset.prepareGeneration);
+      document.querySelector('button[data-view="' + viewId + '"]').click();
+      const deadline = Date.now() + 120000;
+      while (Date.now() < deadline) {
+        if (pane.dataset.view === viewId && Number(pane.dataset.prepareGeneration) > before && document.querySelector("#illustrationBusy").hidden)
+          return sample();
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      throw new Error("Timed out waiting for Illustration framing view " + viewId);
+    };
+    const samples = { iso: sample() };
+    for (const viewId of ["top", "front", "right", "iso"]) {
+      samples[viewId] = await switchView(viewId);
+    }
+    return samples;
   })()`, true);
 
   const clipping = await evaluate(`(async () => {
@@ -656,8 +691,14 @@ async function main() {
     document.querySelector('button[data-view="top"]').click();
     const deadline = Date.now() + 30000;
     while (Date.now() < deadline) {
-      if (pane.dataset.view === "top" && Number(pane.dataset.prepareGeneration) > before)
-        return { generation: Number(pane.dataset.prepareGeneration), direction: pane.dataset.direction };
+      if (pane.dataset.view === "top" && Number(pane.dataset.prepareGeneration) > before) {
+        const vb = document.querySelector("#illustrationSvgHost svg").viewBox.baseVal;
+        return {
+          generation: Number(pane.dataset.prepareGeneration),
+          direction: pane.dataset.direction,
+          viewBox: { x: vb.x, y: vb.y, width: vb.width, height: vb.height },
+        };
+      }
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     throw new Error("Top illustration did not complete.");
@@ -709,14 +750,17 @@ async function main() {
           settledGeneration = generation;
           settledSince = Date.now();
         }
-        if (document.querySelector("#illustrationBusy").hidden && Date.now() - settledSince >= 500)
+        if (document.querySelector("#illustrationBusy").hidden && Date.now() - settledSince >= 500) {
+          const vb = document.querySelector("#illustrationSvgHost svg").viewBox.baseVal;
           return {
             view: pane.dataset.view,
             direction: pane.dataset.direction,
             generation,
             detailChecked: document.querySelector("#illustrationHlrDetail").checked,
             details: Number(pane.dataset.canvasDetails),
+            viewBox: { x: vb.x, y: vb.y, width: vb.width, height: vb.height },
           };
+        }
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
@@ -806,12 +850,18 @@ async function main() {
         !document.querySelector("#illustrationDownloadSvg").disabled
       ) {
         const svg = document.querySelector("#illustrationSvgHost svg");
-        const viewBox = svg.viewBox.baseVal;
         const surfaces = [...svg.querySelectorAll('polygon[class^="gms"], path[class^="gms"]')];
+        const boxes = surfaces.map((surface) => surface.getBBox());
+        const minX = Math.min(...boxes.map((box) => box.x));
+        const minY = Math.min(...boxes.map((box) => box.y));
+        const maxX = Math.max(...boxes.map((box) => box.x + box.width));
+        const maxY = Math.max(...boxes.map((box) => box.y + box.height));
+        const spanW = maxX - minX;
+        const spanH = maxY - minY;
         const probes = [];
         for (const y of [0.25, 0.35, 0.45, 0.55, 0.65, 0.75]) {
           for (const x of [0.25, 0.35, 0.45, 0.55, 0.65, 0.75]) {
-            const point = new DOMPoint(viewBox.x + viewBox.width * x, viewBox.y + viewBox.height * y);
+            const point = new DOMPoint(minX + spanW * x, minY + spanH * y);
             const covering = surfaces.filter((surface) => surface.isPointInFill(point));
             if (covering.length > 0)
               probes.push({ x, y, count: covering.length, fill: getComputedStyle(covering.at(-1)).fill });
@@ -924,6 +974,7 @@ async function main() {
             maxY: Math.max(...boxes.map((box) => box.y + box.height)),
           };
         };
+        const vb = document.querySelector("#illustrationSvgHost svg").viewBox.baseVal;
         return {
           selected,
           triangles: Number(pane.dataset.triangles),
@@ -931,6 +982,7 @@ async function main() {
           details: Number(pane.dataset.canvasDetails),
           surfaceBounds: bounds('#illustrationSvgHost polygon[class^="gms"], #illustrationSvgHost path[class^="gms"]'),
           outlineBounds: bounds('#illustrationSvgHost path[class^="gml"]'),
+          viewBox: { x: vb.x, y: vb.y, width: vb.width, height: vb.height },
           view: pane.dataset.view,
         };
       }
@@ -950,7 +1002,7 @@ async function main() {
 
   const resources = await evaluate(`performance.getEntriesByType("resource").map((entry) => entry.name)`);
   process.stdout.write(JSON.stringify({
-    initial, clipping, ambientOcclusion, restyle, curveModes, fusion, detailToggle, lazyLinework, meshQuality, top, detailBeforeCamera,
+    initial, rotationFraming, clipping, ambientOcclusion, restyle, curveModes, fusion, detailToggle, lazyLinework, meshQuality, top, detailBeforeCamera,
     camera, detailAfterCamera, cameraRemesh, bga, ambientOcclusionMatrix, uploaded,
     filename: download.suggestedFilename,
     exceptions,
@@ -992,6 +1044,45 @@ def _wait_for_server(url: str) -> None:
         except OSError:
             time.sleep(0.05)
     raise RuntimeError(f"Timed out waiting for {url}")
+
+
+def _parse_svg_viewbox(svg_text: str) -> tuple[float, float, float, float]:
+    match = re.search(r'viewBox="([^"]+)"', svg_text)
+    assert match is not None, "Exported SVG is missing a viewBox attribute."
+    parts = [float(value) for value in match.group(1).split()]
+    assert len(parts) == 4
+    return (parts[0], parts[1], parts[2], parts[3])
+
+
+def _assert_rotation_framing(result: dict[str, Any], exported_svg: str) -> None:
+    samples = result["rotationFraming"]
+    expected_span = samples["iso"]["viewBox"]["width"]
+    assert expected_span > 0
+    for view_name in ("iso", "top", "front", "right"):
+        vb = samples[view_name]["viewBox"]
+        bbox = samples[view_name]["bbox"]
+        assert vb["width"] == pytest.approx(expected_span, rel=1e-6)
+        assert vb["height"] == pytest.approx(expected_span, rel=1e-6)
+        assert bbox["minX"] >= vb["x"]
+        assert bbox["maxX"] <= vb["x"] + vb["width"]
+        assert bbox["minY"] >= vb["y"]
+        assert bbox["maxY"] <= vb["y"] + vb["height"]
+
+    cap_top = result["top"]["viewBox"]
+    cap_camera = result["camera"]["viewBox"]
+    assert cap_top["width"] == pytest.approx(cap_top["height"], rel=1e-6)
+    assert cap_camera["width"] == pytest.approx(cap_top["width"], rel=1e-6)
+    assert cap_camera["height"] == pytest.approx(cap_top["height"], rel=1e-6)
+
+    onscreen_vb = result["uploaded"]["viewBox"]
+    assert onscreen_vb["width"] == pytest.approx(onscreen_vb["height"], rel=1e-6)
+    _ex_x, _ex_y, ex_w, ex_h = _parse_svg_viewbox(exported_svg)
+    surface = result["uploaded"]["surfaceBounds"]
+    tight_w = surface["maxX"] - surface["minX"]
+    tight_h = surface["maxY"] - surface["minY"]
+    assert ex_w == pytest.approx(tight_w + 0.12 * max(tight_w, tight_h), rel=0.05)
+    assert ex_h == pytest.approx(tight_h + 0.12 * max(tight_w, tight_h), rel=0.05)
+    assert min(ex_w, ex_h) < onscreen_vb["width"] * 0.9
 
 
 def _assert_ambient_occlusion_matrix(result: dict[str, Any]) -> None:
@@ -1270,3 +1361,4 @@ def test_illustration_static_site_mesh_render_upload_and_export() -> None:
     assert "geometry.mesh_illustration.geometry.c0" in exported_svg
     assert 'class="gms' in exported_svg
     assert 'class="gml' in exported_svg
+    _assert_rotation_framing(result, exported_svg)

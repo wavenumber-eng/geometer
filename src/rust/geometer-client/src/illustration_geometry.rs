@@ -411,7 +411,7 @@ fn count_layer_regions_c0(
     Ok((rings, points))
 }
 
-pub(crate) fn validate_geometry_counts_c0(
+fn validate_geometry_bounds_c0(
     geometry: &MeshIllustrationGeometryC0,
 ) -> Result<(), GeometerClientError> {
     if geometry.empty != geometry.bounds.is_none() {
@@ -429,6 +429,12 @@ pub(crate) fn validate_geometry_counts_c0(
     {
         return Err(invalid("C0 geometry bounds are reversed"));
     }
+    Ok(())
+}
+
+fn count_geometry_surfaces_c0(
+    geometry: &MeshIllustrationGeometryC0,
+) -> Result<usize, GeometerClientError> {
     let (mut layers, mut rings, mut points) = (0_usize, 0_usize, 0_usize);
     for surface in &geometry.surfaces {
         layers += surface.layers.len();
@@ -441,6 +447,14 @@ pub(crate) fn validate_geometry_counts_c0(
             }
         }
     }
+    Ok(layers)
+}
+
+pub(crate) fn validate_geometry_counts_c0(
+    geometry: &MeshIllustrationGeometryC0,
+) -> Result<(), GeometerClientError> {
+    validate_geometry_bounds_c0(geometry)?;
+    let layers = count_geometry_surfaces_c0(geometry)?;
     if geometry.paths.len() > 1_000_000 {
         return Err(invalid("C0 geometry exceeds path count limit"));
     }

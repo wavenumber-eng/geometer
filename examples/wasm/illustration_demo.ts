@@ -44,6 +44,7 @@ import {
 } from "./illustration_demo_support.js";
 import {
   buildNativeGeometrySvgElement,
+  type FixedViewFrame,
   type NativeDisplayOverrides,
   renderNativeGeometryCanvas,
   serializeSvgElement,
@@ -55,8 +56,10 @@ import {
   computePreviewFitBounds,
   currentClipping,
   currentModelTransform,
+  type ModelBoundingSphereMm,
   meshInput,
   namedView,
+  projectModelSphereFrame,
   wireClippingControls,
 } from "./illustration_request_geometry.js";
 
@@ -145,6 +148,7 @@ const state: {
   models: DemoModel[];
   model: DemoModel | null;
   root: THREE.Object3D | null;
+  modelSphereMm: ModelBoundingSphereMm | null;
   scene: MeshIllustrationScene | null;
   nativeGeometry: MeshIllustrationGeometryC0 | null;
   nativeBaseOutlineWidth: number;
@@ -184,6 +188,7 @@ const state: {
   models: [],
   model: null,
   root: null,
+  modelSphereMm: null,
   scene: null,
   nativeGeometry: null,
   nativeBaseOutlineWidth: 0.006,
@@ -351,7 +356,10 @@ function currentStyle(): MeshIllustrationStyle {
   } as MeshIllustrationStyle;
 }
 
-function currentDisplayOverrides(style: MeshIllustrationStyle): NativeDisplayOverrides {
+function currentDisplayOverrides(
+  style: MeshIllustrationStyle,
+  fixedFrame?: FixedViewFrame,
+): NativeDisplayOverrides {
   const widthScale =
     state.nativeBaseOutlineWidth > 0 ? style.outlineWidth / state.nativeBaseOutlineWidth : 1;
   return {
@@ -359,6 +367,7 @@ function currentDisplayOverrides(style: MeshIllustrationStyle): NativeDisplayOve
     transparentBackground: style.transparentBackground,
     outlineColor: style.outlineColor,
     widthScale,
+    ...(fixedFrame ? { fixedFrame } : {}),
   };
 }
 
@@ -453,6 +462,7 @@ function clearModel(): void {
     });
   }
   state.root = null;
+  state.modelSphereMm = null;
   state.nativeGeometry = null;
 }
 
@@ -491,7 +501,12 @@ function captureCameraView(): CameraViewState {
 
 function fitCamera(root: THREE.Object3D, preservedView?: CameraViewState): void {
   const modelRect = els.modelPane.getBoundingClientRect();
-  const { radius, halfHeight } = computePreviewFitBounds(root, modelRect.width, modelRect.height);
+  const { radius, halfHeight, sphereMm } = computePreviewFitBounds(
+    root,
+    modelRect.width,
+    modelRect.height,
+  );
+  state.modelSphereMm = sphereMm;
   camera.userData.halfHeight = preservedView?.halfHeight ?? halfHeight;
   camera.near = Math.max(radius / 1000, 0.0001);
   camera.far = Math.max(radius * 20, 10);
@@ -566,7 +581,8 @@ function redrawCurrentOutput(): void {
 
   if (state.nativeGeometry) {
     const geometry = state.nativeGeometry;
-    const display = currentDisplayOverrides(style);
+    const fixedFrame = projectModelSphereFrame(state.modelSphereMm, geometry.view);
+    const display = currentDisplayOverrides(style, fixedFrame);
     const title = `${state.model?.name ?? "model"} ${state.view} illustration`;
     const stats = geometry.stats;
     const curves = summarizeNativeGeometryCurves(geometry);
@@ -635,21 +651,12 @@ function redrawCurrentOutput(): void {
 
 function exportSvgString(): string {
   if (state.nativeGeometry) {
-    const style = currentStyle();
     const title = `${state.model?.name ?? "model"} ${state.view} illustration`;
-    const svgElement =
-      state.output === "svg"
-        ? (els.svgHost.querySelector("svg") ??
-          buildNativeGeometrySvgElement(
-            state.nativeGeometry,
-            title,
-            currentDisplayOverrides(style),
-          ))
-        : buildNativeGeometrySvgElement(
-            state.nativeGeometry,
-            title,
-            currentDisplayOverrides(style),
-          );
+    const svgElement = buildNativeGeometrySvgElement(
+      state.nativeGeometry,
+      title,
+      currentDisplayOverrides(currentStyle()),
+    );
     return serializeSvgElement(svgElement);
   }
   if (state.scene) {

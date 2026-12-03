@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -418,6 +419,12 @@ async function main() {
       detailAt10Degrees: Number(svg.dataset.detailCount),
       model: document.querySelector("#modelSelect").value,
       view: document.querySelector('button[data-view="front"]').classList.contains("active") ? "front" : "other",
+      viewBox: {
+        x: svg.viewBox.baseVal.x,
+        y: svg.viewBox.baseVal.y,
+        width: svg.viewBox.baseVal.width,
+        height: svg.viewBox.baseVal.height,
+      },
       outlineAlgorithm: document.querySelector("#outlineAlgoSelect").value,
       metric: document.querySelector("#projectionMetric").textContent,
       fastSettingsHidden: document.querySelector("#fastSettings").hidden,
@@ -525,7 +532,8 @@ async function main() {
       const metric = el?.textContent || "";
       const cameraActive = document.querySelector('button[data-view="camera"]')?.classList.contains("active");
       if (!document.body.classList.contains("busy") && cameraActive && el?.dataset.view === "camera" && metric.includes("detail")) {
-        return { metric, cameraActive };
+        const vb = document.querySelector("#projectionSvg").viewBox.baseVal;
+        return { metric, cameraActive, viewBox: { x: vb.x, y: vb.y, width: vb.width, height: vb.height } };
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
@@ -607,6 +615,45 @@ async function main() {
     throw new Error("Timed out waiting for uploaded STEP projection.");
   })()`, true);
 
+  const rotationFraming = await evaluate(`(async () => {
+    const svg = document.querySelector("#projectionSvg");
+    const waitView = async (viewId) => {
+      const deadline = Date.now() + 120000;
+      while (Date.now() < deadline) {
+        const el = document.querySelector("#projectionMetric");
+        if (!document.body.classList.contains("busy") && el?.dataset.view === viewId && !document.querySelector("#exportSvgButton").disabled) return;
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      }
+      throw new Error("Timed out waiting for HLR framing view " + viewId);
+    };
+    const sample = () => {
+      const vb = svg.viewBox.baseVal;
+      const boxes = [...svg.querySelectorAll("path")].map((node) => node.getBBox());
+      return {
+        viewBox: { x: vb.x, y: vb.y, width: vb.width, height: vb.height },
+        bbox: {
+          minX: Math.min(...boxes.map((box) => box.x)),
+          minY: Math.min(...boxes.map((box) => box.y)),
+          maxX: Math.max(...boxes.map((box) => box.x + box.width)),
+          maxY: Math.max(...boxes.map((box) => box.y + box.height)),
+        },
+      };
+    };
+    const samples = { front: sample() };
+    for (const viewId of ["top", "right", "back", "isoFront", "front"]) {
+      const button = document.querySelector('button[data-view="' + viewId + '"]');
+      if (button) button.click();
+      else {
+        const more = document.querySelector("#moreViewsSelect");
+        more.value = viewId;
+        more.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      await waitView(viewId);
+      samples[viewId] = sample();
+    }
+    return samples;
+  })()`, true);
+
   await evaluate(`document.querySelector("#exportSvgButton").click()`);
   const downloadDeadline = Date.now() + 10000;
   while (!download && Date.now() < downloadDeadline) await new Promise((resolve) => setTimeout(resolve, 50));
@@ -631,6 +678,7 @@ async function main() {
     trackball,
     appearance,
     uploaded,
+    rotationFraming,
     filename: download.suggestedFilename,
     exceptions,
     externalRequests: requests.filter((url) => /^https?:/u.test(url) && !url.startsWith(targetUrl)),
@@ -699,6 +747,39 @@ def _assert_fast_selection(result: dict[str, Any]) -> None:
     assert curves["curves"]["arcTolDisabled"] is False
     assert "paths" in curves["curves"]["telemetry"]
     assert curves["restoredMode"] == "arcs"
+
+
+def _parse_svg_viewbox(svg_text: str) -> tuple[float, float, float, float]:
+    match = re.search(r'viewBox="([^"]+)"', svg_text)
+    assert match is not None, "Exported SVG is missing a viewBox attribute."
+    parts = [float(value) for value in match.group(1).split()]
+    assert len(parts) == 4
+    return (parts[0], parts[1], parts[2], parts[3])
+
+
+def _assert_rotation_framing(result: dict[str, Any], exported_svg: str) -> None:
+    sot223_front = result["fastSelection"]["viewBox"]
+    sot223_camera = result["trackball"]["viewBox"]
+    assert sot223_front["width"] == pytest.approx(sot223_front["height"], rel=1e-6)
+    assert sot223_camera["width"] == pytest.approx(sot223_front["width"], rel=1e-6)
+    assert sot223_camera["height"] == pytest.approx(sot223_front["height"], rel=1e-6)
+
+    samples = result["rotationFraming"]
+    expected_span = samples["front"]["viewBox"]["width"]
+    assert expected_span > 0
+    for view_name in ("front", "top", "right", "back", "isoFront"):
+        vb = samples[view_name]["viewBox"]
+        bbox = samples[view_name]["bbox"]
+        assert vb["width"] == pytest.approx(expected_span, rel=1e-6)
+        assert vb["height"] == pytest.approx(expected_span, rel=1e-6)
+        assert bbox["minX"] >= vb["x"]
+        assert bbox["maxX"] <= vb["x"] + vb["width"]
+        assert bbox["minY"] >= vb["y"]
+        assert bbox["maxY"] <= vb["y"] + vb["height"]
+
+    _ex_x, _ex_y, ex_w, ex_h = _parse_svg_viewbox(exported_svg)
+    assert ex_w < expected_span
+    assert ex_h < ex_w * 0.75
 
 
 def _assert_hlr_site_result(result: dict[str, Any], exported_svg: str) -> None:
@@ -812,6 +893,7 @@ def _assert_hlr_site_result(result: dict[str, Any], exported_svg: str) -> None:
     assert exported_svg.startswith('<?xml version="1.0" encoding="UTF-8"?>')
     assert "upload-test.step - front detail" in exported_svg
     assert "<svg" in exported_svg and "viewBox=" in exported_svg
+    _assert_rotation_framing(result, exported_svg)
 
 
 def test_hlr_static_site_upload_projection_and_export() -> None:

@@ -1,4 +1,4 @@
-import { decodeIpcCancelledA0Json, decodeIpcCancelRejectedA0Json, decodeIpcProtocolErrorA0Json, decodeIpcShutdownAckA0Json, decodeIpcWelcomeA0Json, decodeOperationOutcomeA0Json, decodeOperationOutcomeB0Json, encodeIpcHelloA0Json, encodeIpcReasonA0Json, encodeIpcRequestA0Json, encodeIpcRequestB0Json, encodeMeshCollectionA0Json, } from "./generated/codecs.js";
+import { decodeIpcCancelledA0Json, decodeIpcCancelRejectedA0Json, decodeIpcProtocolErrorA0Json, decodeIpcShutdownAckA0Json, decodeIpcWelcomeA0Json, decodeOperationOutcomeA0Json, decodeOperationOutcomeB0Json, decodeOperationOutcomeC0Json, encodeIpcHelloA0Json, encodeIpcReasonA0Json, encodeIpcRequestA0Json, encodeIpcRequestB0Json, encodeIpcRequestC0Json, encodeMeshCollectionA0Json, } from "./generated/codecs.js";
 import { NORMALIZED_CONTRACT_CATALOG_SHA256, operationCatalog, } from "./generated/operations.js";
 import { encodeIndexedTriangleMeshA0Packet, INDEXED_TRIANGLE_MESH_MEDIA_TYPE, } from "./indexed-mesh-packet-a0.js";
 import { encodeGeometerIpcFrame, GEOMETER_IPC_A0_LIMITS, GeometerIpcFrameDecoder, GeometerIpcProtocolError, validateIpcOutcomeOperationPair, validateIpcRequestOperationPair, } from "./ipc-a0.js";
@@ -81,12 +81,20 @@ export class GeometerIpcClientA0 {
             throw new GeometerIpcClientError("Geometer IPC connection is not accepting requests.");
         }
         const declaration = negotiatedOperation(this.welcome, operation);
-        const b0 = requestContractUsesB0(declaration.request_contract);
-        if (!b0) {
-            validateIpcRequestOperationPair({ operation, request: request });
+        const c0 = requestContractUsesC0(declaration.request_contract);
+        const b0 = !c0 && requestContractUsesB0(declaration.request_contract);
+        if (c0) {
+            if (request.schema !== declaration.request_contract) {
+                throw new GeometerIpcClientError("C0 request payload contract does not match the negotiated operation declaration.");
+            }
         }
-        else if (request.schema !== declaration.request_contract) {
-            throw new GeometerIpcClientError("B0 request payload contract does not match the negotiated operation declaration.");
+        else if (b0) {
+            if (request.schema !== declaration.request_contract) {
+                throw new GeometerIpcClientError("B0 request payload contract does not match the negotiated operation declaration.");
+            }
+        }
+        else {
+            validateIpcRequestOperationPair({ operation, request: request });
         }
         try {
             attachments = attachments.map((attachment) => ({
@@ -104,9 +112,11 @@ export class GeometerIpcClientA0 {
         const requestId = this.allocateRequestId();
         const frame = {
             attachments,
-            json: b0
-                ? encodeIpcRequestB0Json({ operation, request: request })
-                : encodeIpcRequestA0Json({ operation, request: request }),
+            json: c0
+                ? encodeIpcRequestC0Json({ operation, request: request })
+                : b0
+                    ? encodeIpcRequestB0Json({ operation, request: request })
+                    : encodeIpcRequestA0Json({ operation, request: request }),
             kind: 3,
             requestId,
         };
@@ -355,14 +365,17 @@ export class GeometerIpcClientA0 {
     }
     acceptResponse(frame) {
         const pending = requiredPending(this.pending, frame.requestId);
-        const b0 = resultContractUsesB0(pending.declaration.result_contract);
-        const outcome = b0
-            ? decodeOperationOutcomeB0Json(frame.json)
-            : decodeOperationOutcomeA0Json(frame.json);
+        const c0 = resultContractUsesC0(pending.declaration.result_contract);
+        const b0 = !c0 && resultContractUsesB0(pending.declaration.result_contract);
+        const outcome = c0
+            ? decodeOperationOutcomeC0Json(frame.json)
+            : b0
+                ? decodeOperationOutcomeB0Json(frame.json)
+                : decodeOperationOutcomeA0Json(frame.json);
         if (outcome.operation !== pending.operation) {
             throw new GeometerIpcProtocolError("Operation response identity does not match its request.");
         }
-        if (!b0) {
+        if (!c0 && !b0) {
             validateIpcOutcomeOperationPair(outcome);
         }
         validateAttachments(frame.attachments, outcome.ok ? pending.declaration.output_attachments : [], "response");
@@ -421,11 +434,33 @@ const B0_RESULT_CONTRACTS = new Set([
     "geometry.mesh_illustration_geometry.result.b0",
     "geometry.hlr_projection.result.b0",
 ]);
+const C0_REQUEST_CONTRACTS = new Set([
+    "geometry.model_illustration.request.c0",
+    "geometry.model_illustration_geometry.request.c0",
+    "geometry.mesh_illustration.request.c0",
+    "geometry.mesh_illustration_geometry.request.c0",
+    "geometry.mesh_hlr_projection.request.c0",
+    "geometry.model_hlr_projection.request.c0",
+]);
+const C0_RESULT_CONTRACTS = new Set([
+    "geometry.model_illustration.result.c0",
+    "geometry.model_illustration_geometry.result.c0",
+    "geometry.mesh_illustration.result.c0",
+    "geometry.mesh_illustration_geometry.result.c0",
+    "geometry.hlr_projection.result.c0",
+    "geometry.model_hlr_projection.result.c0",
+]);
 function requestContractUsesB0(contract) {
     return B0_REQUEST_CONTRACTS.has(contract);
 }
 function resultContractUsesB0(contract) {
     return B0_RESULT_CONTRACTS.has(contract);
+}
+function requestContractUsesC0(contract) {
+    return C0_REQUEST_CONTRACTS.has(contract);
+}
+function resultContractUsesC0(contract) {
+    return C0_RESULT_CONTRACTS.has(contract);
 }
 function validateWelcome(welcome, runtimeTarget) {
     if (welcome.catalog_sha256 !== NORMALIZED_CONTRACT_CATALOG_SHA256) {

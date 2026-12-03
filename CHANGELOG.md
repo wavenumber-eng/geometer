@@ -4,14 +4,52 @@ All notable changes to geometer are documented here.
 
 ## [Unreleased]
 
+## [2026.12.4] - 2026-12-04
+
+### Added
+
+- Completed public Python (`geometer.__all__`), Rust (`geometer-client`), and
+  TypeScript (`@wavenumber/geometer`) client exports for the `C0` curve-fitted
+  HLR and technical illustration operations (`model_illustration_c0`,
+  `model_illustration_geometry_c0`, `mesh_illustration_c0`,
+  `mesh_illustration_geometry_c0`, `model_hlr_projection_c0`,
+  `mesh_hlr_projection_c0`), public `geometer.codecs`, and collision-free
+  unversioned aliases.
+- Rebuilt all three standalone browser WebAssembly demos (**HLR Lab**,
+  **STEP Illustration Lab**, and **Planar Ring Solver**) on a unified
+  Wavenumber workbench with 10x-120x faster interactive rotation and parameter
+  tweaks.
+- Added a dedicated public `Releases` index and per-release detail pages on
+  the Geometer GitHub Pages site with `Latest`, `Breaking`, `Deprecations`, and
+  `Yanked` badges, plus backfilled historical release notes back to `v0.1.0`.
+
+### Deprecated
+
+- Legacy `A0` and `B0` illustration and HLR interfaces (`model_hlr_projection`,
+  `mesh_hlr_projection`, `model_illustration_b0`,
+  `model_illustration_geometry_b0`, `mesh_illustration_b0`,
+  `mesh_illustration_geometry_b0`, and their `.a0`/`.b0` wire operations) now
+  emit `DeprecationWarning` in Python and are marked deprecated across Rust and
+  TypeScript; migrate to the `C0` curve-capable interfaces.
+
+### Fixed
+
+- Superseded yanked `wn-geometer==2026.12.3` with complete top-level Python
+  exports and public export coverage tests.
+- Fixed CLI, Rust, and Web Worker documentation snippets, diagram padding, and
+  responsive navigation across the public GitHub Pages site.
+
 ## [2026.12.3] - 2026-12-03
+
+> Yanked on PyPI due to missing top-level Python `C0` client exports; superseded
+> immediately by `2026.12.4`.
 
 ### Added
 
 - Added the `C0` illustration and HLR operation family across TypeSpec, C++,
   Python, Rust, TypeScript, CLI, and SVG output:
-  `geometry.mesh_illustration_geometry.c0`, `geometry.mesh_illustration_svg.c0`,
-  `geometry.model_illustration_geometry.c0`, `geometry.model_illustration_svg.c0`,
+  `geometry.mesh_illustration_geometry.c0`, `geometry.mesh_illustration.c0`,
+  `geometry.model_illustration_geometry.c0`, `geometry.model_illustration.c0`,
   `geometry.mesh_hlr_projection.c0`, and `geometry.model_hlr_projection.c0`.
 - Added selectable curve output via `line_mode` (`"lines"`, `"arcs"`, `"curves"`)
   and `arc_tolerance_mm`, emitting chained paths (`line`,
@@ -280,8 +318,9 @@ All notable changes to geometer are documented here.
   analytic planar Boolean requests whose authored endpoints differ by no more
   than 1 micrometer.
 - Preserved successful results while reporting `resolution_coalesced`, exact
-  coalescence counts, and maximum adjustment telemetry; the captured Yoshi PCB
-  copper request now completes identically through native and browser WASM.
+  coalescence counts, and maximum adjustment telemetry; dense multi-layer
+  planar regression fixtures now complete identically through native and
+  browser WASM.
 - Made cross-platform build, package, IPC, and AP242 release gates portable
   across Windows x64, Linux x64, Linux ARM64, and macOS ARM64.
 
@@ -320,7 +359,7 @@ All notable changes to geometer are documented here.
 ### Fixed
 
 - Preserved endpoint/cardinal partition authority for normalized arc spans that
-  are local to one atomic filtered event column, preventing valid MATZ copper
+  are local to one atomic filtered event column, preventing valid analytic arc
   topology from being rejected during strict normalization replay.
 
 ## [2026.8.18] - 2026-08-18
@@ -353,7 +392,7 @@ All notable changes to geometer are documented here.
 
 - Closed exact filtered-arrangement, tangent identity, event-column,
   normalization replay, bounded-work accounting, and swept-path overlap issues
-  exposed by the governed RT PWR4 real-board request.
+  exposed by multi-layer planar regression fixtures.
 
 ## [2026.6.23] - 2026-06-23
 

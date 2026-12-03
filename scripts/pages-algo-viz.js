@@ -2,7 +2,7 @@
  * Self-contained offline 3D -> 2D interactive visualizer for Geometer's core algorithms:
  *   1. Fast Mesh Shadow Outline (per-face directed-edge cancellation + projected outer/hole contour)
  *   2. Fast Vector HLR (boundary/crease/silhouette classification + 2D triangle clipping + 1D depth splitting)
- *   3. Toon Shading & Technical Illustration (B0 half-space clipping + linear-sRGB toon + painter order + coplanar fusion)
+ *   3. Toon Shading & Technical Illustration (half-space clipping + linear-sRGB toon + painter order + coplanar fusion)
  *
  * Zero external dependencies. Runs purely on Canvas 2D for rock-solid offline & headless rendering.
  */
@@ -352,7 +352,7 @@
     bracket: { label: "Stepped L-Bracket w/ Bore (Analytic)", build: buildBracketModel },
   };
 
-  // ---------- Stage 0: B0 Half-Space Clipping (illustration_clipping.cpp) ----------
+  // ---------- Stage 0: Half-Space Clipping (illustration_clipping.cpp) ----------
   // Retains dot(normal, p) - distance >= -tolerance, cap_policy = "none"
   function clipMeshByHalfSpace(mesh, clipNormal, clipDistance) {
     const n = vNorm(clipNormal);
@@ -1179,7 +1179,7 @@
 
       let telemetry = [];
       telemetry.push(`Tris: ${prepared.triangles.length}`);
-      if (state.clipEnabled) telemetry.push(`Clip B0: z <= ${state.clipZ.toFixed(2)}`);
+      if (state.clipEnabled) telemetry.push(`Clip: z <= ${state.clipZ.toFixed(2)} mm`);
 
       if (state.stage === "wireframe") {
         // Draw projected mesh triangles lightly filled + wireframe edges
@@ -1319,7 +1319,7 @@
         telemetry.push(`Lit tris: ${toon.commands.length} -> Fused polys: ${toon.fusedGroupCount} (-${savedPct}%)`);
       }
 
-      // Draw subtle clip plane indicator when B0 clipping is active
+      // Draw subtle clip plane indicator when half-space clipping is active
       if (state.clipEnabled) {
         const corners = [
           [-1.55, -1.25, state.clipZ],

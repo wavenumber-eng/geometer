@@ -508,10 +508,48 @@ tag.
 
 ### Public release workflow
 
-Prepare the UTC date version, release notes, generated contracts/docs, and
-release PR first. Run the complete local gate before candidate production and
-remove or relocate any root `.env` before signoff. Do not tag yet: the final
-version and expected tag are already part of the reviewed source revision.
+Prepare the UTC date version, release notes, public export audit, generated
+contracts/docs, and release PR first. Run the complete local gate before
+candidate production and remove or relocate any root `.env` before signoff. Do
+not tag yet: the final version and expected tag are already part of the
+reviewed source revision.
+
+#### Release Notes & Changelog Checklist
+
+Before cutting any release candidate, keep all three release-history surfaces
+synchronized (enforced automatically by `tests/L99_release/test_release_signoff.py`):
+
+1. Add or update `docs/releases/<YYYY-MM-DD>.md` matching the UTC release date
+   and including the exact version token `` `<version>` ``.
+2. Structure changes using only the applicable standard headings —
+   `Breaking Changes`, `Deprecations` (with a replacement mapping), `Added`,
+   `Changed`, and `Fixed` — so the public GitHub Pages `Releases` index renders
+   accurate `Latest`, `Breaking`, `Deprecations`, and `Yanked` badges. Keep all release
+   prose clear, external-facing, and free of internal jargon or private paths.
+3. Add the matching `## [<version>] - <YYYY-MM-DD>` entry at the top of
+   `CHANGELOG.md` and list the new file in `docs/releases/README.md`.
+4. Verify locally with:
+
+```powershell
+uv run python scripts/ci_release_metadata.py check-notes
+```
+
+#### Public Export Audit
+
+Before bumping versions or dispatching `Build Release Candidate`, verify that
+every new or updated public operation, DTO, and codec is exported across all
+supported client languages:
+
+- **Python (`wn-geometer`):** Audit `python/geometer/__init__.py`
+  (`geometer.__all__`) and run
+  `uv run --group dev pytest tests/python/test_public_exports.py` to confirm
+  current operations and `geometer.codecs` are exported and deprecated entry
+  points emit `DeprecationWarning`.
+- **Rust (`geometer-client`):** Audit public re-exports in
+  `src/rust/geometer-client/src/lib.rs` and run
+  `cargo test --manifest-path src/rust/geometer-client/Cargo.toml`.
+- **TypeScript (`@wavenumber/geometer`):** Audit `src/ts/geometer/package.json`
+  `exports` and `src/ts/geometer/index.ts`, then run `npm run check:typescript`.
 
 After the release PR merges, dispatch [Build Release
 Candidate](../../.github/workflows/release-candidate.yml) from `main`. It builds
@@ -557,21 +595,21 @@ PyPI upload commands:
 
 ```powershell
 # Preflight metadata.
-python -m twine check out\wheelhouse\windows-x64\wn_geometer-2026.12.3-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.12.3-py3-none-macosx_11_0_arm64.whl
+python -m twine check out\wheelhouse\windows-x64\wn_geometer-2026.12.4-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.12.4-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.12.4-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.12.4-py3-none-macosx_11_0_arm64.whl
 
 # Optional dry-run project on TestPyPI.
-python -m twine upload --repository testpypi out\wheelhouse\windows-x64\wn_geometer-2026.12.3-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.12.3-py3-none-macosx_11_0_arm64.whl
+python -m twine upload --repository testpypi out\wheelhouse\windows-x64\wn_geometer-2026.12.4-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.12.4-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.12.4-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.12.4-py3-none-macosx_11_0_arm64.whl
 
 # Public PyPI release.
-python -m twine upload --repository pypi out\wheelhouse\windows-x64\wn_geometer-2026.12.3-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.12.3-py3-none-macosx_11_0_arm64.whl
+python -m twine upload --repository pypi out\wheelhouse\windows-x64\wn_geometer-2026.12.4-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.12.4-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.12.4-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.12.4-py3-none-macosx_11_0_arm64.whl
 ```
 
 For token-based upload, set `TWINE_USERNAME=__token__` and put the PyPI or
 TestPyPI API token in `TWINE_PASSWORD`, or use an equivalent `.pypirc`/keyring
 setup. Do not write upload tokens into the repository.
 
-The current release target is `wn-geometer==2026.12.3`; callers install
-`wn-geometer==2026.12.3` and import `geometer`.
+The current release target is `wn-geometer==2026.12.4`; callers install
+`wn-geometer==2026.12.4` and import `geometer`.
 
 For local token setup, copy `.env.example` to `.env`, fill the token values,
 and keep `.env` out of version control.
@@ -674,8 +712,8 @@ date-based ABI generation, for example `20260907`.
 ## Versioning
 
 Geometer follows [ADR 006](../geometer/adr/geometer-adr-006-date_based_versioning_policy.md).
-The current release identity is `v2026-12-03`; the CMake/PyPI package version
-is `2026.12.3`; the C ABI generation is `20261203`.
+The current release identity is `v2026-12-04`; the CMake/PyPI package version
+is `2026.12.4`; the C ABI generation is `20261204`.
 
 The root `CMakeLists.txt` declares `GEOMETER_RELEASE_DATE`,
 `GEOMETER_RELEASE_VERSION`, and `GEOMETER_ABI_VERSION`. The root

@@ -1,8 +1,13 @@
 // @ts-check
 
-import { renderPageFooter, renderPageTopbar } from "./pages-markdown.mjs";
+import {
+  escapeAttribute,
+  escapeHtml,
+  renderPageFooter,
+  renderPageTopbar,
+} from "./pages-markdown.mjs";
 
-export function pageShell({ title, description, activeSlug, catalogDigest, content }) {
+export function pageShell({ title, description, activeSlug, content }) {
   const navItems = [
     { slug: "index", href: "index.html", label: "Pipeline Lab" },
     { slug: "shadow", href: "mesh-shadow-outline.html", label: "1. Mesh Shadow Outline" },
@@ -19,16 +24,16 @@ export function pageShell({ title, description, activeSlug, catalogDigest, conte
     .join("");
 
   return `<!doctype html>
-<html lang="en" data-generator="wn.geometer.pages_site" data-generator-generation="a0">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${escapeAttribute(description)}">
-  <meta name="wn-catalog-sha256" content="${catalogDigest}">
   <title>${escapeHtml(title)} — Geometer Algorithms</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
   <link rel="stylesheet" href="../pages.css">
 </head>
-<body data-page-kind="algorithm-deep-dive" data-source-catalog-sha256="${catalogDigest}">
+<body data-page-kind="algorithm-deep-dive">
 ${renderPageTopbar({ rootRel: "../", subtitle: "Geometer · Algorithms", activeNav: "algorithms" })}
 
   <main class="page">
@@ -36,7 +41,7 @@ ${renderPageTopbar({ rootRel: "../", subtitle: "Geometer · Algorithms", activeN
 ${content}
   </main>
 
-${renderPageFooter({ rootRel: "../", catalogDigest, contextLabel: "Geometer Core Algorithms" })}
+${renderPageFooter({ rootRel: "../", contextLabel: "Core Algorithms" })}
   <script src="geometer-demo-models.js" defer></script>
   <script src="geometer-algo-viz.js" defer></script>
   <script src="geometer-algo-labs.js" defer></script>
@@ -61,15 +66,4 @@ export function modelOptions(selectedKey) {
     .join("\n                ");
 }
 
-export function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-export function escapeAttribute(value) {
-  return escapeHtml(value);
-}
+export { escapeAttribute, escapeHtml };

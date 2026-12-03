@@ -10,10 +10,11 @@ import geometer
 from geometer._generated.contracts.codecs import (
     encode_mesh_collection_a0_json,
     encode_mesh_illustration_geometry_b0_json,
+    encode_mesh_illustration_geometry_c0_json,
 )
 from geometer._ipc_a0 import Attachment
-from geometer._generated.contracts.models import OperationSuccessB0
-from geometer._illustration_geometry import _decode_response
+from geometer._generated.contracts.models import OperationSuccessB0, OperationSuccessC0
+from geometer._illustration_geometry import _decode_response, _decode_response_c0
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -186,3 +187,61 @@ def test_geometry_one_shot_and_malformed_result_terminate(
         with pytest.raises(geometer.GeometerIpcProtocolError):
             disposable.mesh_illustration_geometry(illustration_input)
         assert terminated
+
+
+def test_geometry_c0_attachment_integrity_and_semantic_validation(
+    client: geometer.GeometerClient,
+    illustration_input: geometer.MeshIllustrationGeometryInputB0,
+) -> None:
+    attachment = Attachment(
+        name="mesh_collection",
+        media_type="application/vnd.wavenumber.geometer.mesh-collection+json",
+        data=encode_mesh_collection_a0_json(
+            geometer.MeshCollectionA0(
+                schema="geometry.mesh_collection.a0",
+                length_unit="millimeter",
+                meshes=illustration_input.meshes,
+            )
+        ),
+    )
+    request = geometer.MeshIllustrationGeometryRequestC0(
+        schema="geometry.mesh_illustration_geometry.request.c0",
+        view=illustration_input.view,
+        style=illustration_input.style,
+        curves=geometer.IllustrationCurveOptionsC0(line_mode=geometer.IllustrationLineModeC0.ARCS),
+    )
+    response = client.execute("geometry.mesh_illustration_geometry.c0", request, (attachment,))
+    geometry = _decode_response_c0(response)
+    assert isinstance(response.outcome, OperationSuccessC0)
+    metadata = response.outcome.result
+    assert isinstance(metadata, geometer.MeshIllustrationGeometryResultC0)
+    assert geometry.bounds is not None
+    output = response.attachments[0]
+    for changed in (
+        replace(output, name="wrong"),
+        replace(output, media_type="application/json"),
+        replace(output, data=output.data + b" "),
+    ):
+        with pytest.raises(ValueError):
+            _decode_response_c0(replace(response, attachments=(changed,)))
+    for altered in (
+        replace(
+            geometry,
+            bounds=replace(geometry.bounds, min=geometry.bounds.max, max=geometry.bounds.min),
+        ),
+        replace(geometry, stats=replace(geometry.stats, surface_draws=geometry.stats.surface_draws + 1)),
+    ):
+        encoded = encode_mesh_illustration_geometry_c0_json(altered)
+        new_metadata = replace(
+            metadata,
+            stats=altered.stats,
+            geometry=replace(metadata.geometry, byte_length=len(encoded), sha256=sha256(encoded).hexdigest()),
+        )
+        with pytest.raises(ValueError):
+            _decode_response_c0(
+                replace(
+                    response,
+                    outcome=replace(response.outcome, result=new_metadata),
+                    attachments=(replace(output, data=encoded),),
+                )
+            )

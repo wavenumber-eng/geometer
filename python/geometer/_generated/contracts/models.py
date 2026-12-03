@@ -204,8 +204,8 @@ class HlrProjectionTimings:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class HlrProjectionResultA0:
-    schema: Literal["geometry.hlr_projection.result.a0"]
-    units: Literal["mm"]
+    schema: Literal["geometry.hlr_projection.result.a0"] = "geometry.hlr_projection.result.a0"
+    units: Literal["mm"] = "mm"
     source: HlrProjectionSource
     views: tuple[HlrProjectedView, ...]
     timings: HlrProjectionTimings
@@ -235,7 +235,7 @@ class NormalizedHalfSpacePlane:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class NormalizedClipping:
     planes: tuple[NormalizedHalfSpacePlane, ...]
-    cap_policy: Literal["none"]
+    cap_policy: Literal["none"] = "none"
     max_output_triangles: int
     max_generated_vertices: int
     max_intersections: int
@@ -265,7 +265,7 @@ class HalfSpacePlane:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IllustrationClipping:
     planes: tuple[HalfSpacePlane, ...]
-    cap_policy: Literal["none"]
+    cap_policy: Literal["none"] = "none"
     limits: ClippingLimits | None = None
 
 
@@ -327,13 +327,13 @@ class IpcAttachmentDescriptorA0:
 # Successful queue-only cancellation outcome.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IpcCancelledA0:
-    status: Literal["cancelled"]
+    status: Literal["cancelled"] = "cancelled"
 
 
 # Nonterminal cancellation rejection for an active or unknown request.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IpcCancelRejectedA0:
-    status: Literal["rejected"]
+    status: Literal["rejected"] = "rejected"
     diagnostic: DiagnosticA0
 
 
@@ -382,7 +382,7 @@ class IpcRuntimeDispatchA0(str, Enum):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IpcPackedProjectionA0:
-    kind: Literal["packed_attachment"]
+    kind: Literal["packed_attachment"] = "packed_attachment"
     attachment_name: str
     format: str
 
@@ -403,8 +403,8 @@ class IpcOperationDeclarationA0:
 # Exact operation catalog embedded into the welcome frame.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IpcOperationCatalogA0:
-    catalog: Literal["wn.geometer.operation_catalog.a0"]
-    generic_abi: Literal["a0"]
+    catalog: Literal["wn.geometer.operation_catalog.a0"] = "wn.geometer.operation_catalog.a0"
+    generic_abi: Literal["a0"] = "a0"
     release_version: str
     c_abi_generation: int
     operations: tuple[IpcOperationDeclarationA0, ...]
@@ -415,7 +415,7 @@ class IpcOperationCatalogA0:
 # Fatal connection-level protocol diagnostic.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IpcProtocolErrorA0:
-    status: Literal["protocol_error"]
+    status: Literal["protocol_error"] = "protocol_error"
     diagnostic: DiagnosticA0
 
 
@@ -456,8 +456,8 @@ class ModelTessellationOptionsA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelAttachmentIllustrationSourceA0:
-    kind: Literal["model"]
-    attachment: Literal["model"]
+    kind: Literal["model"] = "model"
+    attachment: Literal["model"] = "model"
     # Applied after root-placement normalization.
     transform: IllustrationMatrix4x4 | None = None
     material_override: MeshIllustrationMaterial | None = None
@@ -469,7 +469,7 @@ IllustrationVector2Mm: TypeAlias = tuple[float, float]
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IllustrationProfileLineA0:
-    kind: Literal["line"]
+    kind: Literal["line"] = "line"
 
 
 class PlanarArcSweep(str, Enum):
@@ -479,7 +479,7 @@ class PlanarArcSweep(str, Enum):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IllustrationProfileCircularArcA0:
-    kind: Literal["circular_arc"]
+    kind: Literal["circular_arc"] = "circular_arc"
     center_mm: IllustrationVector2Mm
     sweep: PlanarArcSweep
 
@@ -502,7 +502,7 @@ class IllustrationProfileRegionA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AnalyticExtrusionA0:
-    kind: Literal["extrusion"]
+    kind: Literal["extrusion"] = "extrusion"
     id: str
     regions: tuple[IllustrationProfileRegionA0, ...]
     z_min_mm: float
@@ -512,7 +512,7 @@ class AnalyticExtrusionA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AnalyticCylinderA0:
-    kind: Literal["cylinder"]
+    kind: Literal["cylinder"] = "cylinder"
     id: str
     center_mm: IllustrationVector2Mm
     radius_mm: float
@@ -523,7 +523,7 @@ class AnalyticCylinderA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AnalyticSphereA0:
-    kind: Literal["sphere"]
+    kind: Literal["sphere"] = "sphere"
     id: str
     center_mm: IllustrationVector3
     radius_mm: float
@@ -574,7 +574,7 @@ class AnalyticLoweringOptionsA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AnalyticIllustrationSourceA0:
-    kind: Literal["analytic"]
+    kind: Literal["analytic"] = "analytic"
     scene: AnalyticSceneA0
     lowering: AnalyticLoweringOptionsA0 | None = None
 
@@ -650,7 +650,9 @@ class ModelIllustrationWorkLimitsA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationGeometryRequestA0:
-    schema: Literal["geometry.model_illustration_geometry.request.a0"]
+    schema: Literal["geometry.model_illustration_geometry.request.a0"] = (
+        "geometry.model_illustration_geometry.request.a0"
+    )
     source: ModelIllustrationSourceA0
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -667,7 +669,7 @@ class MeshIllustrationSvgOptions:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationRequestA0:
-    schema: Literal["geometry.model_illustration.request.a0"]
+    schema: Literal["geometry.model_illustration.request.a0"] = "geometry.model_illustration.request.a0"
     source: ModelIllustrationSourceA0
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -680,7 +682,7 @@ class ModelIllustrationRequestA0:
 # Reuses bounded mesh_collection and optional matching visible HLR attachments.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryRequestA0:
-    schema: Literal["geometry.mesh_illustration_geometry.request.a0"]
+    schema: Literal["geometry.mesh_illustration_geometry.request.a0"] = "geometry.mesh_illustration_geometry.request.a0"
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
     style: MeshIllustrationStyleA0 | None = None
@@ -689,7 +691,7 @@ class MeshIllustrationGeometryRequestA0:
 # Native one-shot illustration settings. Meshes arrive in the required mesh_collection attachment governed by geometry.mesh_collection.a0. Reuses existing illustration A0 options and result; does not compute HLR. Optional hlr_projection attachment is geometry.hlr_projection.result.a0: exactly one matching view, millimeters, polyline outline/detail only. Supply visibility-filtered HLR from the same model, placement and transform as the meshes. The renderer mirrors and composes detail then outline over surfaces according to show_hlr_detail/show_hlr_outline; it does not infer visibility from arbitrary supplied segments. Maximum 1,000,000 segments.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationRequestA0:
-    schema: Literal["geometry.mesh_illustration.request.a0"]
+    schema: Literal["geometry.mesh_illustration.request.a0"] = "geometry.mesh_illustration.request.a0"
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
     style: MeshIllustrationStyleA0 | None = None
@@ -699,7 +701,7 @@ class MeshIllustrationRequestA0:
 # Stateless STEP tessellation; component placement is retained in either root mode.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelTessellationRequestA0:
-    schema: Literal["geometry.model_tessellation.request.a0"]
+    schema: Literal["geometry.model_tessellation.request.a0"] = "geometry.model_tessellation.request.a0"
     linear_deflection_mm: float | None = None
     angular_deflection_rad: float | None = None
     root_placement: ModelRootPlacement | None = None
@@ -730,7 +732,7 @@ class ModelBoundsOptionsA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyOpenRequestA0:
-    schema: Literal["geometry.step_topology.open.request.a0"]
+    schema: Literal["geometry.step_topology.open.request.a0"] = "geometry.step_topology.open.request.a0"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -741,7 +743,7 @@ class SessionReference:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyCloseRequestA0:
-    schema: Literal["geometry.step_topology.close.request.a0"]
+    schema: Literal["geometry.step_topology.close.request.a0"] = "geometry.step_topology.close.request.a0"
     session: SessionReference
 
 
@@ -753,7 +755,7 @@ class PageRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyInspectRequestA0:
-    schema: Literal["geometry.step_topology.inspect.request.a0"]
+    schema: Literal["geometry.step_topology.inspect.request.a0"] = "geometry.step_topology.inspect.request.a0"
     session: SessionReference
     page: PageRequest
     include_source_entity_evidence: bool
@@ -771,14 +773,14 @@ class TessellationOptions:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyRenderRequestA0:
-    schema: Literal["geometry.step_topology.render.request.a0"]
+    schema: Literal["geometry.step_topology.render.request.a0"] = "geometry.step_topology.render.request.a0"
     session: SessionReference
     tessellation: TessellationOptions
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyResolveHitRequestA0:
-    schema: Literal["geometry.step_topology.resolve_hit.request.a0"]
+    schema: Literal["geometry.step_topology.resolve_hit.request.a0"] = "geometry.step_topology.resolve_hit.request.a0"
     session: SessionReference
     artifact_handle: str
     content_sha256: str
@@ -792,7 +794,7 @@ class StepTopologyResolveHitRequestA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CreateLogicalGroupCommand:
-    kind: Literal["create"]
+    kind: Literal["create"] = "create"
     authored_id: str
     name: str
     member_handles: tuple[str, ...]
@@ -800,7 +802,7 @@ class CreateLogicalGroupCommand:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RenameLogicalGroupCommand:
-    kind: Literal["rename"]
+    kind: Literal["rename"] = "rename"
     authored_id: str
     expected_revision: int
     name: str
@@ -808,7 +810,7 @@ class RenameLogicalGroupCommand:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReplaceLogicalGroupMembersCommand:
-    kind: Literal["replace_members"]
+    kind: Literal["replace_members"] = "replace_members"
     authored_id: str
     expected_revision: int
     member_handles: tuple[str, ...]
@@ -816,7 +818,7 @@ class ReplaceLogicalGroupMembersCommand:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EraseLogicalGroupCommand:
-    kind: Literal["erase"]
+    kind: Literal["erase"] = "erase"
     authored_id: str
     expected_revision: int
 
@@ -828,49 +830,51 @@ LogicalGroupCommand: TypeAlias = (
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyApplyLogicalGroupsRequestA0:
-    schema: Literal["geometry.step_topology.apply_logical_groups.request.a0"]
+    schema: Literal["geometry.step_topology.apply_logical_groups.request.a0"] = (
+        "geometry.step_topology.apply_logical_groups.request.a0"
+    )
     session: SessionReference
     commands: tuple[LogicalGroupCommand, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class DocumentProbeTarget:
-    kind: Literal["document"]
+    kind: Literal["document"] = "document"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class DefinitionProbeTarget:
-    kind: Literal["definition"]
+    kind: Literal["definition"] = "definition"
     target_handle: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RootOccurrenceProbeTarget:
-    kind: Literal["root_occurrence"]
+    kind: Literal["root_occurrence"] = "root_occurrence"
     target_handle: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ComponentOccurrenceProbeTarget:
-    kind: Literal["occurrence"]
+    kind: Literal["occurrence"] = "occurrence"
     target_handle: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BodyProbeTarget:
-    kind: Literal["body"]
+    kind: Literal["body"] = "body"
     target_handle: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FaceProbeTarget:
-    kind: Literal["face"]
+    kind: Literal["face"] = "face"
     target_handle: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class LogicalGroupProbeTarget:
-    kind: Literal["logical_group"]
+    kind: Literal["logical_group"] = "logical_group"
     group_authored_id: str
 
 
@@ -887,7 +891,7 @@ MetadataProbeTarget: TypeAlias = (
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AttachMetadataProbeCommand:
-    kind: Literal["attach"]
+    kind: Literal["attach"] = "attach"
     authored_id: str
     target: MetadataProbeTarget
     key: str
@@ -896,7 +900,7 @@ class AttachMetadataProbeCommand:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReplaceMetadataProbeCommand:
-    kind: Literal["replace"]
+    kind: Literal["replace"] = "replace"
     authored_id: str
     expected_revision: int
     target: MetadataProbeTarget
@@ -906,7 +910,7 @@ class ReplaceMetadataProbeCommand:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EraseMetadataProbeCommand:
-    kind: Literal["erase"]
+    kind: Literal["erase"] = "erase"
     authored_id: str
     expected_revision: int
 
@@ -916,14 +920,18 @@ MetadataProbeCommand: TypeAlias = AttachMetadataProbeCommand | ReplaceMetadataPr
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyApplyMetadataProbesRequestA0:
-    schema: Literal["geometry.step_topology.apply_metadata_probes.request.a0"]
+    schema: Literal["geometry.step_topology.apply_metadata_probes.request.a0"] = (
+        "geometry.step_topology.apply_metadata_probes.request.a0"
+    )
     session: SessionReference
     commands: tuple[MetadataProbeCommand, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyCheckpointEditJournalRequestA0:
-    schema: Literal["geometry.step_topology.checkpoint_edit_journal.request.a0"]
+    schema: Literal["geometry.step_topology.checkpoint_edit_journal.request.a0"] = (
+        "geometry.step_topology.checkpoint_edit_journal.request.a0"
+    )
     session: SessionReference
 
 
@@ -934,7 +942,7 @@ class HierarchySourceKind(str, Enum):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CreateHierarchyProductCommand:
-    kind: Literal["create_product"]
+    kind: Literal["create_product"] = "create_product"
     authored_id: str
     name: str
     source_kind: HierarchySourceKind
@@ -943,14 +951,14 @@ class CreateHierarchyProductCommand:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CreateHierarchyAssemblyCommand:
-    kind: Literal["create_assembly"]
+    kind: Literal["create_assembly"] = "create_assembly"
     authored_id: str
     name: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CreateHierarchyOccurrenceCommand:
-    kind: Literal["create_occurrence"]
+    kind: Literal["create_occurrence"] = "create_occurrence"
     authored_id: str
     child_authored_id: str
     parent_assembly_authored_id: str
@@ -959,7 +967,7 @@ class CreateHierarchyOccurrenceCommand:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReparentHierarchyOccurrenceCommand:
-    kind: Literal["reparent_occurrence"]
+    kind: Literal["reparent_occurrence"] = "reparent_occurrence"
     authored_id: str
     expected_revision: int
     parent_assembly_authored_id: str
@@ -968,7 +976,7 @@ class ReparentHierarchyOccurrenceCommand:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RenameHierarchyNodeCommand:
-    kind: Literal["rename_node"]
+    kind: Literal["rename_node"] = "rename_node"
     authored_id: str
     expected_revision: int
     name: str
@@ -976,14 +984,14 @@ class RenameHierarchyNodeCommand:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EraseHierarchyOccurrenceCommand:
-    kind: Literal["erase_occurrence"]
+    kind: Literal["erase_occurrence"] = "erase_occurrence"
     authored_id: str
     expected_revision: int
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EraseHierarchyNodeCommand:
-    kind: Literal["erase_node"]
+    kind: Literal["erase_node"] = "erase_node"
     authored_id: str
     expected_revision: int
 
@@ -1001,7 +1009,9 @@ HierarchyCommand: TypeAlias = (
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyApplyHierarchyRequestA0:
-    schema: Literal["geometry.step_topology.apply_hierarchy.request.a0"]
+    schema: Literal["geometry.step_topology.apply_hierarchy.request.a0"] = (
+        "geometry.step_topology.apply_hierarchy.request.a0"
+    )
     session: SessionReference
     expected_hierarchy_revision: int
     commands: tuple[HierarchyCommand, ...]
@@ -1016,7 +1026,7 @@ class SaveCarrier(str, Enum):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologySaveRequestA0:
-    schema: Literal["geometry.step_topology.save.request.a0"]
+    schema: Literal["geometry.step_topology.save.request.a0"] = "geometry.step_topology.save.request.a0"
     session: SessionReference
     carrier: SaveCarrier
     include_diagnostics: bool
@@ -1024,28 +1034,28 @@ class StepTopologySaveRequestA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class SourceDescriptor:
-    format: Literal["step"]
+    format: Literal["step"] = "step"
     sha256: str
     bytes: int
-    normalized_length_unit: Literal["millimeter"]
+    normalized_length_unit: Literal["millimeter"] = "millimeter"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class XbfPersistenceArtifact:
-    carrier: Literal["xbf"]
-    name: Literal["state_artifact"]
-    media_type: Literal["application/vnd.opencascade.xbf"]
-    format: Literal["ocaf-xbf-version-12"]
+    carrier: Literal["xbf"] = "xbf"
+    name: Literal["state_artifact"] = "state_artifact"
+    media_type: Literal["application/vnd.opencascade.xbf"] = "application/vnd.opencascade.xbf"
+    format: Literal["ocaf-xbf-version-12"] = "ocaf-xbf-version-12"
     bytes: int
     sha256: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class XmlXcafPersistenceArtifact:
-    carrier: Literal["xml_xcaf"]
-    name: Literal["state_artifact"]
-    media_type: Literal["application/vnd.opencascade.xml-xcaf"]
-    format: Literal["ocaf-xml-xcaf-version-12"]
+    carrier: Literal["xml_xcaf"] = "xml_xcaf"
+    name: Literal["state_artifact"] = "state_artifact"
+    media_type: Literal["application/vnd.opencascade.xml-xcaf"] = "application/vnd.opencascade.xml-xcaf"
+    format: Literal["ocaf-xml-xcaf-version-12"] = "ocaf-xml-xcaf-version-12"
     bytes: int
     sha256: str
 
@@ -1059,30 +1069,34 @@ class StepAp242MediaType(str, Enum):
 # New AP242 descriptors use model/step; legacy bare application/step remains readable. This candidate does not imply executable save support.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepAp242PersistenceArtifact:
-    carrier: Literal["step_ap242"]
-    name: Literal["state_artifact"]
+    carrier: Literal["step_ap242"] = "step_ap242"
+    name: Literal["state_artifact"] = "state_artifact"
     media_type: StepAp242MediaType
-    format: Literal["ap242-managed-model-based-3d-engineering"]
+    format: Literal["ap242-managed-model-based-3d-engineering"] = "ap242-managed-model-based-3d-engineering"
     bytes: int
     sha256: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class JsonSidecarPersistenceArtifact:
-    carrier: Literal["json_sidecar"]
-    name: Literal["state_artifact"]
-    media_type: Literal["application/vnd.wavenumber.geometer.step-topology-sidecar+json"]
-    format: Literal["geometer.step_topology_sidecar.a0"]
+    carrier: Literal["json_sidecar"] = "json_sidecar"
+    name: Literal["state_artifact"] = "state_artifact"
+    media_type: Literal["application/vnd.wavenumber.geometer.step-topology-sidecar+json"] = (
+        "application/vnd.wavenumber.geometer.step-topology-sidecar+json"
+    )
+    format: Literal["geometer.step_topology_sidecar.a0"] = "geometer.step_topology_sidecar.a0"
     bytes: int
     sha256: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EditJournalPersistenceArtifact:
-    carrier: Literal["edit_journal"]
-    name: Literal["state_artifact"]
-    media_type: Literal["application/vnd.wavenumber.geometer.step-topology-edit-journal"]
-    format: Literal["geometer.step_topology_edit_journal.a0"]
+    carrier: Literal["edit_journal"] = "edit_journal"
+    name: Literal["state_artifact"] = "state_artifact"
+    media_type: Literal["application/vnd.wavenumber.geometer.step-topology-edit-journal"] = (
+        "application/vnd.wavenumber.geometer.step-topology-edit-journal"
+    )
+    format: Literal["geometer.step_topology_edit_journal.a0"] = "geometer.step_topology_edit_journal.a0"
     bytes: int
     sha256: str
 
@@ -1107,7 +1121,7 @@ class EditJournalReplayPreconditions:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyRestoreRequestA0:
-    schema: Literal["geometry.step_topology.restore.request.a0"]
+    schema: Literal["geometry.step_topology.restore.request.a0"] = "geometry.step_topology.restore.request.a0"
     source: SourceDescriptor
     state_artifact: RestoreStateArtifact
     replay_preconditions: EditJournalReplayPreconditions | None = None
@@ -1142,7 +1156,7 @@ class LogicalGroupMemberKind(str, Enum):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RecoveryFingerprint:
-    normalized_length_unit: Literal["millimeter"]
+    normalized_length_unit: Literal["millimeter"] = "millimeter"
     coordinate_frame: str
     occurrence_context: str
     geometry_kind: str
@@ -1192,7 +1206,9 @@ class RecoveryGroupRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyAnalyzeRecoveryRequestA0:
-    schema: Literal["geometry.step_topology.analyze_recovery.request.a0"]
+    schema: Literal["geometry.step_topology.analyze_recovery.request.a0"] = (
+        "geometry.step_topology.analyze_recovery.request.a0"
+    )
     groups: tuple[RecoveryGroupRequest, ...]
 
 
@@ -1230,7 +1246,7 @@ class IpcRequestA0:
 # Final acknowledgment after every accepted request is terminal and flushed.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IpcShutdownAckA0:
-    status: Literal["complete"]
+    status: Literal["complete"] = "complete"
     active_request_completed: bool
     rejected_queued_request_count: int
 
@@ -1240,7 +1256,7 @@ class IpcShutdownAckA0:
 class IpcWelcomeA0:
     release_version: str
     c_abi_generation: int
-    ipc: Literal["a0"]
+    ipc: Literal["a0"] = "a0"
     catalog_sha256: str
     operation_catalog: IpcOperationCatalogA0
     limits: IpcEffectiveLimitsA0
@@ -1249,7 +1265,9 @@ class IpcWelcomeA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationGeometryRequestB0:
-    schema: Literal["geometry.model_illustration_geometry.request.b0"]
+    schema: Literal["geometry.model_illustration_geometry.request.b0"] = (
+        "geometry.model_illustration_geometry.request.b0"
+    )
     source: ModelIllustrationSourceA0
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -1261,7 +1279,7 @@ class ModelIllustrationGeometryRequestB0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationRequestB0:
-    schema: Literal["geometry.model_illustration.request.b0"]
+    schema: Literal["geometry.model_illustration.request.b0"] = "geometry.model_illustration.request.b0"
     source: ModelIllustrationSourceA0
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -1275,7 +1293,7 @@ class ModelIllustrationRequestB0:
 # Attachment-backed B0 geometry request.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryRequestB0:
-    schema: Literal["geometry.mesh_illustration_geometry.request.b0"]
+    schema: Literal["geometry.mesh_illustration_geometry.request.b0"] = "geometry.mesh_illustration_geometry.request.b0"
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
     style: MeshIllustrationStyleA0 | None = None
@@ -1285,7 +1303,7 @@ class MeshIllustrationGeometryRequestB0:
 # Attachment-backed B0 mesh illustration request.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationRequestB0:
-    schema: Literal["geometry.mesh_illustration.request.b0"]
+    schema: Literal["geometry.mesh_illustration.request.b0"] = "geometry.mesh_illustration.request.b0"
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
     style: MeshIllustrationStyleA0 | None = None
@@ -1296,7 +1314,7 @@ class MeshIllustrationRequestB0:
 # Fast-only HLR request over the governed colored mesh collection.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshHlrProjectionRequestB0:
-    schema: Literal["geometry.mesh_hlr_projection.request.b0"]
+    schema: Literal["geometry.mesh_hlr_projection.request.b0"] = "geometry.mesh_hlr_projection.request.b0"
     views: tuple[HlrViewSpec, ...] | None = None
     output_outline: bool | None = None
     output_detail: bool | None = None
@@ -1345,7 +1363,9 @@ class ModelIllustrationLineworkOptionsC0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationGeometryRequestC0:
-    schema: Literal["geometry.model_illustration_geometry.request.c0"]
+    schema: Literal["geometry.model_illustration_geometry.request.c0"] = (
+        "geometry.model_illustration_geometry.request.c0"
+    )
     source: ModelIllustrationSourceA0
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -1357,7 +1377,7 @@ class ModelIllustrationGeometryRequestC0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationRequestC0:
-    schema: Literal["geometry.model_illustration.request.c0"]
+    schema: Literal["geometry.model_illustration.request.c0"] = "geometry.model_illustration.request.c0"
     source: ModelIllustrationSourceA0
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -1380,7 +1400,7 @@ class IllustrationCurveOptionsC0:
 # Attachment-backed C0 geometry request.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryRequestC0:
-    schema: Literal["geometry.mesh_illustration_geometry.request.c0"]
+    schema: Literal["geometry.mesh_illustration_geometry.request.c0"] = "geometry.mesh_illustration_geometry.request.c0"
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
     style: MeshIllustrationStyleA0 | None = None
@@ -1391,7 +1411,7 @@ class MeshIllustrationGeometryRequestC0:
 # Attachment-backed C0 mesh illustration request.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationRequestC0:
-    schema: Literal["geometry.mesh_illustration.request.c0"]
+    schema: Literal["geometry.mesh_illustration.request.c0"] = "geometry.mesh_illustration.request.c0"
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
     style: MeshIllustrationStyleA0 | None = None
@@ -1403,7 +1423,7 @@ class MeshIllustrationRequestC0:
 # Fast HLR request over a colored mesh collection with clipping and default circular-arc fitting.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshHlrProjectionRequestC0:
-    schema: Literal["geometry.mesh_hlr_projection.request.c0"]
+    schema: Literal["geometry.mesh_hlr_projection.request.c0"] = "geometry.mesh_hlr_projection.request.c0"
     views: tuple[HlrViewSpec, ...] | None = None
     output_outline: bool | None = None
     output_detail: bool | None = None
@@ -1418,7 +1438,7 @@ class MeshHlrProjectionRequestC0:
 # STEP HLR projection request emitting arc-fitted outline and detail geometry by default.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelHlrProjectionRequestC0:
-    schema: Literal["geometry.model_hlr_projection.request.c0"]
+    schema: Literal["geometry.model_hlr_projection.request.c0"] = "geometry.model_hlr_projection.request.c0"
     views: tuple[HlrViewSpec, ...] | None = None
     output_outline: bool | None = None
     output_detail: bool | None = None
@@ -1455,14 +1475,14 @@ class IpcRequestC0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshCollectionHlrSource:
-    kind: Literal["mesh_collection"]
+    kind: Literal["mesh_collection"] = "mesh_collection"
     hash: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class HlrProjectionResultB0:
-    schema: Literal["geometry.hlr_projection.result.b0"]
-    units: Literal["mm"]
+    schema: Literal["geometry.hlr_projection.result.b0"] = "geometry.hlr_projection.result.b0"
+    units: Literal["mm"] = "mm"
     empty: bool
     source: MeshCollectionHlrSource
     views: tuple[HlrProjectedView, ...]
@@ -1476,7 +1496,7 @@ IllustrationPoint2: TypeAlias = tuple[float, float]
 # Straight segment connecting consecutive points of a path or ring.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IllustrationPathSegmentLineC0:
-    kind: Literal["line"]
+    kind: Literal["line"] = "line"
 
 
 # Directed traversal in the +Y-up projected view plane.
@@ -1488,7 +1508,7 @@ class IllustrationArcDirectionC0(str, Enum):
 # Endpoint/radius-authored circular arc connecting consecutive points of a path or ring.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IllustrationPathSegmentCircularArcByRadiusC0:
-    kind: Literal["circular_arc_by_radius"]
+    kind: Literal["circular_arc_by_radius"] = "circular_arc_by_radius"
     radius: float
     direction: IllustrationArcDirectionC0
     major_arc: bool
@@ -1497,7 +1517,7 @@ class IllustrationPathSegmentCircularArcByRadiusC0:
 # Quadratic (1 control point) or cubic (2 control points) Bezier segment aligned with GeomPathSegmentBezier.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IllustrationPathSegmentBezierC0:
-    kind: Literal["bezier"]
+    kind: Literal["bezier"] = "bezier"
     control_points: tuple[IllustrationPoint2, ...]
 
 
@@ -1550,14 +1570,14 @@ class HlrProjectedViewC0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshCollectionHlrSourceC0:
-    kind: Literal["mesh_collection"]
+    kind: Literal["mesh_collection"] = "mesh_collection"
     hash: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class HlrProjectionResultC0:
-    schema: Literal["geometry.hlr_projection.result.c0"]
-    units: Literal["mm"]
+    schema: Literal["geometry.hlr_projection.result.c0"] = "geometry.hlr_projection.result.c0"
+    units: Literal["mm"] = "mm"
     empty: bool
     source: MeshCollectionHlrSourceC0
     views: tuple[HlrProjectedViewC0, ...]
@@ -1580,7 +1600,7 @@ class MeshIllustrationMesh:
 # Serializable one-shot illustration input; reusable prepared scenes are opaque package objects.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationInputA0:
-    schema: Literal["geometry.mesh_illustration.input.a0"]
+    schema: Literal["geometry.mesh_illustration.input.a0"] = "geometry.mesh_illustration.input.a0"
     meshes: tuple[MeshIllustrationMesh, ...]
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -1602,7 +1622,7 @@ class MeshIllustrationRenderStats:
 # One-shot SVG result. Canvas rendering returns through the direct package API.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationResultA0:
-    schema: Literal["geometry.mesh_illustration.result.a0"]
+    schema: Literal["geometry.mesh_illustration.result.a0"] = "geometry.mesh_illustration.result.a0"
     svg: str
     stats: MeshIllustrationRenderStats
     warnings: tuple[str, ...]
@@ -1611,7 +1631,7 @@ class MeshIllustrationResultA0:
 # Serializable direct-value B0 illustration input.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationInputB0:
-    schema: Literal["geometry.mesh_illustration.input.b0"]
+    schema: Literal["geometry.mesh_illustration.input.b0"] = "geometry.mesh_illustration.input.b0"
     meshes: tuple[MeshIllustrationMesh, ...]
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -1623,7 +1643,7 @@ class MeshIllustrationInputB0:
 # B0 SVG illustration result with explicit fragment emptiness and identity.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationResultB0:
-    schema: Literal["geometry.mesh_illustration.result.b0"]
+    schema: Literal["geometry.mesh_illustration.result.b0"] = "geometry.mesh_illustration.result.b0"
     empty: bool
     svg: str
     stats: MeshIllustrationRenderStats
@@ -1634,7 +1654,7 @@ class MeshIllustrationResultB0:
 # Serializable direct-value C0 illustration input.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationInputC0:
-    schema: Literal["geometry.mesh_illustration.input.c0"]
+    schema: Literal["geometry.mesh_illustration.input.c0"] = "geometry.mesh_illustration.input.c0"
     meshes: tuple[MeshIllustrationMesh, ...]
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -1647,7 +1667,7 @@ class MeshIllustrationInputC0:
 # C0 SVG illustration result with arc-fitted paths by default and explicit fragment identity.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationResultC0:
-    schema: Literal["geometry.mesh_illustration.result.c0"]
+    schema: Literal["geometry.mesh_illustration.result.c0"] = "geometry.mesh_illustration.result.c0"
     empty: bool
     svg: str
     stats: MeshIllustrationRenderStats
@@ -1657,8 +1677,8 @@ class MeshIllustrationResultC0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IllustrationGeometryAttachment:
-    attachment: Literal["illustration_geometry"]
-    schema: Literal["geometry.mesh_illustration.geometry.a0"]
+    attachment: Literal["illustration_geometry"] = "illustration_geometry"
+    schema: Literal["geometry.mesh_illustration.geometry.a0"] = "geometry.mesh_illustration.geometry.a0"
     byte_length: int
     sha256: str
 
@@ -1695,9 +1715,9 @@ class IllustrationGeometryLine:
 # Target-independent paint semantics; SVG fitting/quantization stays in its adapter.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IllustrationGeometryPresentation:
-    fill_rule: Literal["evenodd"]
-    line_cap: Literal["round"]
-    line_join: Literal["round"]
+    fill_rule: Literal["evenodd"] = "evenodd"
+    line_cap: Literal["round"] = "round"
+    line_join: Literal["round"] = "round"
     background: str
     transparent_background: bool
     # Same-fill seam stroke before target rounding/minimum-pixel rules.
@@ -1722,8 +1742,8 @@ class IllustrationGeometrySurface:
 # Shaded, fused drawing geometry; no SVG/XML/path strings and no original 3D mesh. Coordinates use X=dot(world,right) with mirror_x applied and Y=dot(world,up). right/up are the orthonormal basis derived from view. Origin is world origin. Bounds include valid triangles before culling, exclude supplied HLR, and are [-1,-1]..[1,1] when all triangles skip. Arrays establish painter order: surfaces/layers, then diagnostic raw lines, then HLR detail, then HLR outline. Global limits: 2,000,000 layers and rings, 6,000,000 ring points, 1,000,000 lines. stats.commands counts logical draws, not SVG elements after line chaining.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryA0:
-    schema: Literal["geometry.mesh_illustration.geometry.a0"]
-    length_unit: Literal["millimeter"]
+    schema: Literal["geometry.mesh_illustration.geometry.a0"] = "geometry.mesh_illustration.geometry.a0"
+    length_unit: Literal["millimeter"] = "millimeter"
     view: MeshIllustrationView
     bounds: IllustrationGeometryBounds
     surfaces: tuple[IllustrationGeometrySurface, ...]
@@ -1736,8 +1756,8 @@ class MeshIllustrationGeometryA0:
 # Direct value input. Mesh coordinates and matrix translations must be millimeters.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryInputA0:
-    schema: Literal["geometry.mesh_illustration_geometry.input.a0"]
-    length_unit: Literal["millimeter"]
+    schema: Literal["geometry.mesh_illustration_geometry.input.a0"] = "geometry.mesh_illustration_geometry.input.a0"
+    length_unit: Literal["millimeter"] = "millimeter"
     meshes: tuple[MeshIllustrationMesh, ...]
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -1747,7 +1767,7 @@ class MeshIllustrationGeometryInputA0:
 # Small transport result; statistics/warnings must match the geometry attachment.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryResultA0:
-    schema: Literal["geometry.mesh_illustration_geometry.result.a0"]
+    schema: Literal["geometry.mesh_illustration_geometry.result.a0"] = "geometry.mesh_illustration_geometry.result.a0"
     geometry: IllustrationGeometryAttachment
     stats: MeshIllustrationRenderStats
     warnings: tuple[str, ...]
@@ -1755,8 +1775,8 @@ class MeshIllustrationGeometryResultA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IllustrationGeometryAttachmentB0:
-    attachment: Literal["illustration_geometry"]
-    schema: Literal["geometry.mesh_illustration.geometry.b0"]
+    attachment: Literal["illustration_geometry"] = "illustration_geometry"
+    schema: Literal["geometry.mesh_illustration.geometry.b0"] = "geometry.mesh_illustration.geometry.b0"
     byte_length: int
     sha256: str
 
@@ -1764,8 +1784,8 @@ class IllustrationGeometryAttachmentB0:
 # Renderer-neutral B0 geometry with optional bounds for an empty fragment.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryB0:
-    schema: Literal["geometry.mesh_illustration.geometry.b0"]
-    length_unit: Literal["millimeter"]
+    schema: Literal["geometry.mesh_illustration.geometry.b0"] = "geometry.mesh_illustration.geometry.b0"
+    length_unit: Literal["millimeter"] = "millimeter"
     empty: bool
     view: MeshIllustrationView
     bounds: IllustrationGeometryBounds | None = None
@@ -1780,8 +1800,8 @@ class MeshIllustrationGeometryB0:
 # Direct-value B0 geometry input.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryInputB0:
-    schema: Literal["geometry.mesh_illustration_geometry.input.b0"]
-    length_unit: Literal["millimeter"]
+    schema: Literal["geometry.mesh_illustration_geometry.input.b0"] = "geometry.mesh_illustration_geometry.input.b0"
+    length_unit: Literal["millimeter"] = "millimeter"
     meshes: tuple[MeshIllustrationMesh, ...]
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -1792,7 +1812,7 @@ class MeshIllustrationGeometryInputB0:
 # B0 metadata for the renderer-neutral geometry attachment.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryResultB0:
-    schema: Literal["geometry.mesh_illustration_geometry.result.b0"]
+    schema: Literal["geometry.mesh_illustration_geometry.result.b0"] = "geometry.mesh_illustration_geometry.result.b0"
     empty: bool
     geometry: IllustrationGeometryAttachmentB0
     stats: MeshIllustrationRenderStats
@@ -1802,8 +1822,8 @@ class MeshIllustrationGeometryResultB0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IllustrationGeometryAttachmentC0:
-    attachment: Literal["illustration_geometry"]
-    schema: Literal["geometry.mesh_illustration.geometry.c0"]
+    attachment: Literal["illustration_geometry"] = "illustration_geometry"
+    schema: Literal["geometry.mesh_illustration.geometry.c0"] = "geometry.mesh_illustration.geometry.c0"
     byte_length: int
     sha256: str
 
@@ -1850,8 +1870,8 @@ class IllustrationGeometrySurfaceC0:
 # Renderer-neutral C0 geometry with chained arc-fitted paths and outer/hole regions.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryC0:
-    schema: Literal["geometry.mesh_illustration.geometry.c0"]
-    length_unit: Literal["millimeter"]
+    schema: Literal["geometry.mesh_illustration.geometry.c0"] = "geometry.mesh_illustration.geometry.c0"
+    length_unit: Literal["millimeter"] = "millimeter"
     empty: bool
     view: MeshIllustrationView
     bounds: IllustrationGeometryBounds | None = None
@@ -1866,8 +1886,8 @@ class MeshIllustrationGeometryC0:
 # Direct-value C0 geometry input.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryInputC0:
-    schema: Literal["geometry.mesh_illustration_geometry.input.c0"]
-    length_unit: Literal["millimeter"]
+    schema: Literal["geometry.mesh_illustration_geometry.input.c0"] = "geometry.mesh_illustration_geometry.input.c0"
+    length_unit: Literal["millimeter"] = "millimeter"
     meshes: tuple[MeshIllustrationMesh, ...]
     view: MeshIllustrationView
     prepare: MeshIllustrationPrepareOptions | None = None
@@ -1879,7 +1899,7 @@ class MeshIllustrationGeometryInputC0:
 # C0 metadata for the renderer-neutral geometry attachment.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshIllustrationGeometryResultC0:
-    schema: Literal["geometry.mesh_illustration_geometry.result.c0"]
+    schema: Literal["geometry.mesh_illustration_geometry.result.c0"] = "geometry.mesh_illustration_geometry.result.c0"
     empty: bool
     geometry: IllustrationGeometryAttachmentC0
     stats: MeshIllustrationRenderStats
@@ -1917,8 +1937,8 @@ class ModelBoundsTimings:
 # Successful model-bounds result matching the compatible public JSON shape.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelBoundsResultA0:
-    schema: Literal["geometry.model_bounds.a0"]
-    units: Literal["mm"]
+    schema: Literal["geometry.model_bounds.a0"] = "geometry.model_bounds.a0"
+    units: Literal["mm"] = "mm"
     source: ModelBoundsSource
     bounds: ModelBoundsValues
     timings: ModelBoundsTimings
@@ -1926,8 +1946,8 @@ class ModelBoundsResultA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelHlrProjectionResultC0:
-    schema: Literal["geometry.model_hlr_projection.result.c0"]
-    units: Literal["mm"]
+    schema: Literal["geometry.model_hlr_projection.result.c0"] = "geometry.model_hlr_projection.result.c0"
+    units: Literal["mm"] = "mm"
     source: HlrProjectionSource
     views: tuple[HlrProjectedViewC0, ...]
     timings: HlrProjectionTimings
@@ -1935,7 +1955,7 @@ class ModelHlrProjectionResultC0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AnalyticSourceSummaryA0:
-    kind: Literal["analytic"]
+    kind: Literal["analytic"] = "analytic"
     definitions: int
     occurrences: int
     primitives: int
@@ -1950,7 +1970,7 @@ class ModelAttachmentMediaTypeA0(str, Enum):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelAttachmentSourceSummaryA0:
-    kind: Literal["model"]
+    kind: Literal["model"] = "model"
     media_type: ModelAttachmentMediaTypeA0
     source_sha256: str
     meshes: int
@@ -1975,7 +1995,7 @@ class ModelIllustrationTimingsA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationGeometryResultA0:
-    schema: Literal["geometry.model_illustration_geometry.result.a0"]
+    schema: Literal["geometry.model_illustration_geometry.result.a0"] = "geometry.model_illustration_geometry.result.a0"
     geometry: IllustrationGeometryAttachment
     # Prepared source bounds [min_x, min_y, min_z, max_x, max_y, max_z].
     bounds_mm: ModelIllustrationBounds3MmA0
@@ -1987,7 +2007,7 @@ class ModelIllustrationGeometryResultA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationResultA0:
-    schema: Literal["geometry.model_illustration.result.a0"]
+    schema: Literal["geometry.model_illustration.result.a0"] = "geometry.model_illustration.result.a0"
     svg: str
     # Prepared source bounds [min_x, min_y, min_z, max_x, max_y, max_z].
     bounds_mm: ModelIllustrationBounds3MmA0
@@ -1999,7 +2019,7 @@ class ModelIllustrationResultA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationGeometryResultB0:
-    schema: Literal["geometry.model_illustration_geometry.result.b0"]
+    schema: Literal["geometry.model_illustration_geometry.result.b0"] = "geometry.model_illustration_geometry.result.b0"
     empty: bool
     geometry: IllustrationGeometryAttachmentB0
     bounds_mm: ModelIllustrationBounds3MmA0 | None = None
@@ -2012,7 +2032,7 @@ class ModelIllustrationGeometryResultB0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationResultB0:
-    schema: Literal["geometry.model_illustration.result.b0"]
+    schema: Literal["geometry.model_illustration.result.b0"] = "geometry.model_illustration.result.b0"
     empty: bool
     svg: str
     bounds_mm: ModelIllustrationBounds3MmA0 | None = None
@@ -2025,7 +2045,7 @@ class ModelIllustrationResultB0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationGeometryResultC0:
-    schema: Literal["geometry.model_illustration_geometry.result.c0"]
+    schema: Literal["geometry.model_illustration_geometry.result.c0"] = "geometry.model_illustration_geometry.result.c0"
     empty: bool
     geometry: IllustrationGeometryAttachmentC0
     bounds_mm: ModelIllustrationBounds3MmA0 | None = None
@@ -2038,7 +2058,7 @@ class ModelIllustrationGeometryResultC0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationResultC0:
-    schema: Literal["geometry.model_illustration.result.c0"]
+    schema: Literal["geometry.model_illustration.result.c0"] = "geometry.model_illustration.result.c0"
     empty: bool
     svg: str
     bounds_mm: ModelIllustrationBounds3MmA0 | None = None
@@ -2052,23 +2072,23 @@ class ModelIllustrationResultC0:
 # Shared colored indexed meshes. Coordinates and matrix translations are millimeters.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshCollectionA0:
-    schema: Literal["geometry.mesh_collection.a0"]
-    length_unit: Literal["millimeter"]
+    schema: Literal["geometry.mesh_collection.a0"] = "geometry.mesh_collection.a0"
+    length_unit: Literal["millimeter"] = "millimeter"
     meshes: tuple[MeshIllustrationMesh, ...]
 
 
 # UTF-8 JSON attachment governed by geometry.mesh_collection.a0, not an opaque mesh format.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshCollectionAttachment:
-    attachment: Literal["mesh_collection"]
-    schema: Literal["geometry.mesh_collection.a0"]
+    attachment: Literal["mesh_collection"] = "mesh_collection"
+    schema: Literal["geometry.mesh_collection.a0"] = "geometry.mesh_collection.a0"
     byte_length: int
     sha256: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelTessellationResultA0:
-    schema: Literal["geometry.model_tessellation.result.a0"]
+    schema: Literal["geometry.model_tessellation.result.a0"] = "geometry.model_tessellation.result.a0"
     mesh_collection: MeshCollectionAttachment
     source_sha256: str
     meshes: int
@@ -2080,20 +2100,20 @@ class ModelTessellationResultA0:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OperationFailureA0:
     operation: str
-    ok: Literal[False]
+    ok: Literal[False] = False
     diagnostics: tuple[DiagnosticA0, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ToolDescriptor:
-    name: Literal["geometer"]
+    name: Literal["geometer"] = "geometer"
     release_version: str
     occt_version: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyOpenResultA0:
-    schema: Literal["geometry.step_topology.open.result.a0"]
+    schema: Literal["geometry.step_topology.open.result.a0"] = "geometry.step_topology.open.result.a0"
     session: SessionReference
     source: SourceDescriptor
     tool: ToolDescriptor
@@ -2102,9 +2122,9 @@ class StepTopologyOpenResultA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyCloseResultA0:
-    schema: Literal["geometry.step_topology.close.result.a0"]
+    schema: Literal["geometry.step_topology.close.result.a0"] = "geometry.step_topology.close.result.a0"
     session_handle: str
-    closed: Literal[True]
+    closed: Literal[True] = True
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -2139,7 +2159,7 @@ class DefinitionSummary:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RootOccurrenceSummary:
-    kind: Literal["root"]
+    kind: Literal["root"] = "root"
     handle: str
     definition_handle: str
     name: str
@@ -2148,7 +2168,7 @@ class RootOccurrenceSummary:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ComponentOccurrenceSummary:
-    kind: Literal["component"]
+    kind: Literal["component"] = "component"
     handle: str
     definition_handle: str
     parent_occurrence_handle: str
@@ -2219,16 +2239,18 @@ class TopologyPage:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TopologyTableAttachmentDescriptor:
-    name: Literal["topology_table"]
-    media_type: Literal["application/vnd.wavenumber.geometer.step-topology-table"]
-    format: Literal["wn.geometer.step-topology-table.a0"]
+    name: Literal["topology_table"] = "topology_table"
+    media_type: Literal["application/vnd.wavenumber.geometer.step-topology-table"] = (
+        "application/vnd.wavenumber.geometer.step-topology-table"
+    )
+    format: Literal["wn.geometer.step-topology-table.a0"] = "wn.geometer.step-topology-table.a0"
     bytes: int
     sha256: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyInspectResultA0:
-    schema: Literal["geometry.step_topology.inspect.result.a0"]
+    schema: Literal["geometry.step_topology.inspect.result.a0"] = "geometry.step_topology.inspect.result.a0"
     session: SessionReference
     counts: InspectionCounts
     page: TopologyPage
@@ -2251,33 +2273,35 @@ class RenderArtifactDescriptor:
     content_sha256: str
     render_artifact_handle: str
     render_content_sha256: str
-    binding_layout: Literal["node-primitive-a0"]
-    geometry_length_unit: Literal["meter"]
-    source_length_unit: Literal["millimeter"]
+    binding_layout: Literal["node-primitive-a0"] = "node-primitive-a0"
+    geometry_length_unit: Literal["meter"] = "meter"
+    source_length_unit: Literal["millimeter"] = "millimeter"
     counts: RenderCounts
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class GlbAttachmentDescriptor:
-    name: Literal["glb"]
-    media_type: Literal["model/gltf-binary"]
-    format: Literal["glb-2.0"]
+    name: Literal["glb"] = "glb"
+    media_type: Literal["model/gltf-binary"] = "model/gltf-binary"
+    format: Literal["glb-2.0"] = "glb-2.0"
     bytes: int
     sha256: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TopologyBindingTableAttachmentDescriptor:
-    name: Literal["topology_binding_table"]
-    media_type: Literal["application/vnd.wavenumber.geometer.step-topology-binding-table"]
-    format: Literal["wn.geometer.step-topology-binding-table.a0"]
+    name: Literal["topology_binding_table"] = "topology_binding_table"
+    media_type: Literal["application/vnd.wavenumber.geometer.step-topology-binding-table"] = (
+        "application/vnd.wavenumber.geometer.step-topology-binding-table"
+    )
+    format: Literal["wn.geometer.step-topology-binding-table.a0"] = "wn.geometer.step-topology-binding-table.a0"
     bytes: int
     sha256: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyRenderResultA0:
-    schema: Literal["geometry.step_topology.render.result.a0"]
+    schema: Literal["geometry.step_topology.render.result.a0"] = "geometry.step_topology.render.result.a0"
     session: SessionReference
     artifact: RenderArtifactDescriptor
     glb: GlbAttachmentDescriptor
@@ -2286,7 +2310,7 @@ class StepTopologyRenderResultA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyResolveHitResultA0:
-    schema: Literal["geometry.step_topology.resolve_hit.result.a0"]
+    schema: Literal["geometry.step_topology.resolve_hit.result.a0"] = "geometry.step_topology.resolve_hit.result.a0"
     session: SessionReference
     instance_index: int
     primitive_index: int
@@ -2320,7 +2344,9 @@ class LogicalGroup:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyApplyLogicalGroupsResultA0:
-    schema: Literal["geometry.step_topology.apply_logical_groups.result.a0"]
+    schema: Literal["geometry.step_topology.apply_logical_groups.result.a0"] = (
+        "geometry.step_topology.apply_logical_groups.result.a0"
+    )
     state: MutationSessionState
     groups: tuple[LogicalGroup, ...]
     diagnostics: tuple[DiagnosticA0, ...]
@@ -2337,7 +2363,9 @@ class MetadataProbe:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyApplyMetadataProbesResultA0:
-    schema: Literal["geometry.step_topology.apply_metadata_probes.result.a0"]
+    schema: Literal["geometry.step_topology.apply_metadata_probes.result.a0"] = (
+        "geometry.step_topology.apply_metadata_probes.result.a0"
+    )
     state: MutationSessionState
     groups: tuple[LogicalGroup, ...]
     probes: tuple[MetadataProbe, ...]
@@ -2346,16 +2374,20 @@ class StepTopologyApplyMetadataProbesResultA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EditJournalAttachmentDescriptor:
-    name: Literal["edit_journal"]
-    media_type: Literal["application/vnd.wavenumber.geometer.step-topology-edit-journal"]
-    format: Literal["geometer.step_topology_edit_journal.a0"]
+    name: Literal["edit_journal"] = "edit_journal"
+    media_type: Literal["application/vnd.wavenumber.geometer.step-topology-edit-journal"] = (
+        "application/vnd.wavenumber.geometer.step-topology-edit-journal"
+    )
+    format: Literal["geometer.step_topology_edit_journal.a0"] = "geometer.step_topology_edit_journal.a0"
     bytes: int
     sha256: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyCheckpointEditJournalResultA0:
-    schema: Literal["geometry.step_topology.checkpoint_edit_journal.result.a0"]
+    schema: Literal["geometry.step_topology.checkpoint_edit_journal.result.a0"] = (
+        "geometry.step_topology.checkpoint_edit_journal.result.a0"
+    )
     state: MutationSessionState
     source_sha256: str
     source_brep_sha256: str
@@ -2400,7 +2432,9 @@ class HierarchyState:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyApplyHierarchyResultA0:
-    schema: Literal["geometry.step_topology.apply_hierarchy.result.a0"]
+    schema: Literal["geometry.step_topology.apply_hierarchy.result.a0"] = (
+        "geometry.step_topology.apply_hierarchy.result.a0"
+    )
     state: MutationSessionState
     hierarchy: HierarchyState
     diagnostics: tuple[DiagnosticA0, ...]
@@ -2442,7 +2476,7 @@ class CarrierCapability:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologySaveResultA0:
-    schema: Literal["geometry.step_topology.save.result.a0"]
+    schema: Literal["geometry.step_topology.save.result.a0"] = "geometry.step_topology.save.result.a0"
     state: MutationSessionState
     source_sha256: str
     artifact: SavePersistenceArtifact
@@ -2542,7 +2576,7 @@ class RecoveryGroupResult:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyRestoreResultA0:
-    schema: Literal["geometry.step_topology.restore.result.a0"]
+    schema: Literal["geometry.step_topology.restore.result.a0"] = "geometry.step_topology.restore.result.a0"
     session: SessionReference
     source: SourceDescriptor
     tool: ToolDescriptor
@@ -2554,7 +2588,9 @@ class StepTopologyRestoreResultA0:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StepTopologyAnalyzeRecoveryResultA0:
-    schema: Literal["geometry.step_topology.analyze_recovery.result.a0"]
+    schema: Literal["geometry.step_topology.analyze_recovery.result.a0"] = (
+        "geometry.step_topology.analyze_recovery.result.a0"
+    )
     groups: tuple[RecoveryGroupResult, ...]
     diagnostics: tuple[DiagnosticA0, ...]
 
@@ -2588,7 +2624,7 @@ OperationResultValueA0: TypeAlias = (
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OperationSuccessA0:
     operation: str
-    ok: Literal[True]
+    ok: Literal[True] = True
     result: OperationResultValueA0
 
 
@@ -2599,7 +2635,7 @@ OperationOutcomeA0: TypeAlias = OperationSuccessA0 | OperationFailureA0
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OperationFailureB0:
     operation: str
-    ok: Literal[False]
+    ok: Literal[False] = False
     diagnostics: tuple[DiagnosticA0, ...]
 
 
@@ -2615,7 +2651,7 @@ OperationResultValueB0: TypeAlias = (
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OperationSuccessB0:
     operation: str
-    ok: Literal[True]
+    ok: Literal[True] = True
     result: OperationResultValueB0
 
 
@@ -2625,7 +2661,7 @@ OperationOutcomeB0: TypeAlias = OperationSuccessB0 | OperationFailureB0
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OperationFailureC0:
     operation: str
-    ok: Literal[False]
+    ok: Literal[False] = False
     diagnostics: tuple[DiagnosticA0, ...]
 
 
@@ -2642,7 +2678,7 @@ OperationResultValueC0: TypeAlias = (
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OperationSuccessC0:
     operation: str
-    ok: Literal[True]
+    ok: Literal[True] = True
     result: OperationResultValueC0
 
 

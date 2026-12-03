@@ -14,24 +14,25 @@ use crate::contracts::{
 };
 use crate::ipc::Attachment;
 use crate::{GeometerClient, GeometerClientError, OperationResponse};
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 /// Governed C0 metadata paired with arc-fitted chained paths and outer/hole regions.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ModelIllustrationGeometryC0 {
     pub metadata: ModelIllustrationGeometryResultC0,
     pub geometry: MeshIllustrationGeometryC0,
 }
 
 /// Governed operation metadata paired with renderer-neutral drawing geometry.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ModelIllustrationGeometryB0 {
     pub metadata: ModelIllustrationGeometryResultB0,
     pub geometry: MeshIllustrationGeometryB0,
 }
 
 /// Strict A0 compatibility metadata paired with renderer-neutral geometry.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ModelIllustrationGeometry {
     pub metadata: ModelIllustrationGeometryResultA0,
     pub geometry: MeshIllustrationGeometryA0,
@@ -40,6 +41,8 @@ pub struct ModelIllustrationGeometry {
 macro_rules! impl_model_illustration_client {
     ($client:ty) => {
         impl $client {
+            /// **Deprecated:** Use [`Self::model_illustration_c0`] instead.
+            ///
             /// Illustrate one STEP model or analytic scene without transferring a mesh collection.
             pub async fn model_illustration(
                 &self,
@@ -49,6 +52,8 @@ macro_rules! impl_model_illustration_client {
                 run_model_illustration(self, request, model).await
             }
 
+            /// **Deprecated:** Use [`Self::model_illustration_geometry_c0`] instead.
+            ///
             /// Return renderer-neutral geometry for one STEP model or analytic scene.
             pub async fn model_illustration_geometry(
                 &self,
@@ -58,6 +63,8 @@ macro_rules! impl_model_illustration_client {
                 run_model_illustration_geometry(self, request, model).await
             }
 
+            /// **Deprecated:** Use [`Self::model_illustration_c0`] instead.
+            ///
             /// Execute the strict A0 compatibility model illustration operation.
             pub async fn model_illustration_a0(
                 &self,
@@ -67,6 +74,8 @@ macro_rules! impl_model_illustration_client {
                 run_model_illustration_a0(self, request, model).await
             }
 
+            /// **Deprecated:** Use [`Self::model_illustration_geometry_c0`] instead.
+            ///
             /// Execute the strict A0 compatibility model geometry operation.
             pub async fn model_illustration_geometry_a0(
                 &self,
@@ -76,6 +85,8 @@ macro_rules! impl_model_illustration_client {
                 run_model_illustration_geometry_a0(self, request, model).await
             }
 
+            /// **Deprecated:** Use [`Self::model_illustration_c0`] instead.
+            ///
             /// Generation-explicit alias for the canonical B0 operation.
             pub async fn model_illustration_b0(
                 &self,
@@ -85,6 +96,8 @@ macro_rules! impl_model_illustration_client {
                 run_model_illustration(self, request, model).await
             }
 
+            /// **Deprecated:** Use [`Self::model_illustration_geometry_c0`] instead.
+            ///
             /// Generation-explicit alias for the canonical B0 geometry operation.
             pub async fn model_illustration_geometry_b0(
                 &self,
@@ -388,6 +401,7 @@ fn decode_geometry_response_c0(
     {
         return Err(invalid("C0 geometry metadata mismatch"));
     }
+    crate::illustration_geometry::validate_geometry_counts_c0(&geometry)?;
     Ok(ModelIllustrationGeometryC0 { metadata, geometry })
 }
 

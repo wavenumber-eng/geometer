@@ -2,13 +2,12 @@
 
 import { pageShell } from "./pages-algo-shell.mjs";
 
-export function renderCurveFittingPage(catalogDigest) {
+export function renderCurveFittingPage() {
   return pageShell({
     title: "Polyline Chaining, Circular Arc Recovery & Cubic Bézier Fitting",
     description:
       "C++ implementation deep dive into Geometer's illustration_curves.cpp: degree-2 polyline chaining, exact-span collinear merging, 1-DOF endpoint-constrained Gauss-Newton arc recovery, exact Hausdorff chord bulge, face-pair provenance, and Philip Schneider's G1 cubic Bézier solver.",
     activeSlug: "curves",
-    catalogDigest,
     content: `    <section class="hero">
       <p class="eyebrow">Chapter 04 &middot; src/cpp/lib/illustration_curves.cpp</p>
       <h1>Polyline Chaining, Circular Arc Recovery &amp; Cubic B&eacute;zier Fitting</h1>
@@ -24,8 +23,8 @@ export function renderCurveFittingPage(catalogDigest) {
 
     <section class="section" aria-labelledby="curve-lab-heading">
       <div class="section-head">
+        <p class="section-kicker">Switch between lines, arcs &amp; curves &middot; Inspect chord bulge &amp; B&eacute;zier handles</p>
         <h2 id="curve-lab-heading">Interactive Curve-Fitting Lab</h2>
-        <span class="badge">Switch between lines, arcs &amp; curves &middot; Inspect chord bulge &amp; B&eacute;zier handles</span>
       </div>
       <div class="viz-shell" data-geometer-curve-lab>
         <div class="viz-toolbar">
@@ -62,10 +61,10 @@ export function renderCurveFittingPage(catalogDigest) {
       </div>
     </section>
 
-    <section class="section" aria-labelledby="contracts-heading">
+    <section class="section" aria-labelledby="line-modes-heading">
       <div class="section-head">
-        <h2 id="contracts-heading">The Opening Problem: Chord Soup vs. Three Explicit Output Contracts</h2>
-        <span class="badge">mesh-illustration-geometry-c0.tsp</span>
+        <p class="section-kicker">Three Line Output Modes</p>
+        <h2 id="line-modes-heading">The Opening Problem: Chord Soup vs. Three Explicit Output Modes</h2>
       </div>
       <p>
         Tessellation turns every analytic cylinder, fillet, chamfer blend, and mounting bore into a triangle mesh.
@@ -78,12 +77,12 @@ export function renderCurveFittingPage(catalogDigest) {
         Passing raw chords straight to downstream tools hurts every consumer in a different way. Web and print
         renderers pay an order-of-magnitude SVG size penalty while losing proper stroke-join mitering across broken
         vertices. Fabrication and CAD lowering targets &mdash; Gerber <code>G02</code>/<code>G03</code>, DXF
-        <code>ARC</code> and bulge polylines, or SVERC paths &mdash; lose true circular arcs altogether and choke on
-        micro-segment feeds. Meanwhile, vector graphics engines such as SVG and <code>GeomPath2D</code> want native
-        cubic B&eacute;ziers whenever an orthographic tilt projects a circle into an ellipse. Rather than forcing one
-        compromise on every caller, <code>IllustrationLineModeC0</code> offers three explicit contracts controlled by a
-        single vertex tolerance <code>arc_tolerance_mm</code> (default <code>0.005&nbsp;mm</code> =
-        <code>5&nbsp;&mu;m</code>, schema range <code>[10<sup>&minus;6</sup>, 1.0]&nbsp;mm</code>):
+        <code>ARC</code> and bulge polylines, or CAM paths &mdash; lose true circular arcs altogether and choke on
+        micro-segment feeds. Meanwhile, vector graphics engines want native cubic B&eacute;ziers whenever an
+        orthographic tilt projects a circle into an ellipse. Rather than forcing one compromise on every caller,
+        <code>line_mode</code> offers three explicit modes controlled by a single vertex tolerance
+        <code>arc_tolerance_mm</code> (default <code>0.005&nbsp;mm</code> = <code>5&nbsp;&mu;m</code>, valid range
+        <code>[10<sup>&minus;6</sup>, 1.0]&nbsp;mm</code>):
       </p>
 
       <div class="grid">
@@ -98,13 +97,13 @@ export function renderCurveFittingPage(catalogDigest) {
         </article>
 
         <article class="card">
-          <p class="card-kicker">line_mode: "arcs" (Default)</p>
+          <p class="card-kicker">line_mode: "arcs" (Illustration default)</p>
           <h3>Lines + Minor Circular Arcs</h3>
           <p>
             Adds endpoint-pinned minor circular arcs (<code>kind: "circular_arc_by_radius"</code>, sweep
             <code>15&deg;&ndash;150&deg;</code>, <code>major_arc: false</code>). Maps directly to native circular
-            primitives in SVG (<code>A</code>), DXF (<code>ARC</code> / bulge), Gerber (<code>G02</code>/<code>G03</code>),
-            and SVERC fabrication paths.
+            primitives in SVG (<code>A</code>), DXF (<code>ARC</code> / bulge), and Gerber (<code>G02</code>/<code>G03</code>)
+            fabrication paths.
           </p>
         </article>
 
@@ -115,7 +114,7 @@ export function renderCurveFittingPage(catalogDigest) {
             Preserves true circles as circular arcs first, then hands non-circular smooth spans &mdash; oblique
             projected cylinder rims, gull-wing leads, freeform profiles &mdash; to Philip Schneider&rsquo;s
             <em>Graphics Gems</em> <em>G</em><sup>1</sup> cubic B&eacute;zier fitter (<code>kind: "bezier"</code>) for
-            SVG (<code>C</code>) and <code>GeomPath2D</code>.
+            SVG (<code>C</code>) and 2D vector renderers.
           </p>
         </article>
       </div>
@@ -123,8 +122,8 @@ export function renderCurveFittingPage(catalogDigest) {
 
     <section class="section" aria-labelledby="curve-steps-heading">
       <div class="section-head">
+        <p class="section-kicker">illustration_curves.cpp (2,056 lines)</p>
         <h2 id="curve-steps-heading">Seven-Stage Geometric Walkthrough</h2>
-        <span class="badge">illustration_curves.cpp (2,056 lines)</span>
       </div>
 
       <!-- STAGE 1 -->
@@ -519,7 +518,7 @@ bulge_k = |R - r_min,k|       // exact closed-form chord bulge, O(m) across m ch
           whereas <code>SpanFitStatus::HardReject</code> signals a real geometric violation and terminates early.
         </p>
         <p>
-          Finally, why cap any single circular arc at <code>kMaxArcSweepRad = 150&deg;</code>? Downstream contracts
+          Finally, why cap any single circular arc at <code>kMaxArcSweepRad = 150&deg;</code>? Downstream formats
           store arcs by endpoints and radius (<code>circular_arc_by_radius</code>), so any reader reconstructing the
           circle center must compute the bisector offset <code>h = &radic;(R<sup>2</sup> &minus; (c/2)<sup>2</sup>)</code>.
           Differentiating with respect to <em>R</em> reveals the conditioning factor:
@@ -769,9 +768,9 @@ A_{1,k} = B_1(u_k) * T_1,    A_{2,k} = B_2(u_k) * T_2,    r_k = p_k - base_k
         <h3>7. Even-Odd Ring Nesting &amp; Native SVG Arc Handedness (<code>rings_to_regions</code>, <code>svg_path_from_curve_path</code>)</h3>
         <p>
           Two concise boundary translations finish the journey from internal double-precision primitives to
-          renderer-neutral C0 geometry and native SVG strings. On the filled-surface side, surface fusion and
+          renderer-neutral vector geometry and native SVG strings. On the filled-surface side, surface fusion and
           <code>Clipper2</code> deliver flat bags of non-self-intersecting closed rings &mdash; outer shells, through-holes,
-          and islands nested inside holes &mdash; whereas <code>IllustrationRegionC0</code> requires explicit
+          and islands nested inside holes &mdash; whereas filled drawing regions require explicit
           <code>{ outer, holes[] }</code> pairs normalized to counter-clockwise outer boundaries and clockwise holes.
           <code>rings_to_regions()</code> first evaluates each ring&rsquo;s bounding box and origin-shifted signed
           shoelace area, <code>0.5 &middot; &Sigma;(p<sub>i</sub> &minus; p<sub>0</sub>) &times; (p<sub>i+1</sub> &minus; p<sub>0</sub>)</code>
@@ -788,7 +787,7 @@ A_{1,k} = B_1(u_k) * T_1,    A_{2,k} = B_2(u_k) * T_2,    r_k = p_k - base_k
           <code>holes</code> array.
         </p>
         <p>
-          On the stroked-linework side, <code>svg_path_from_curve_path()</code> serializes each chained C0 path into
+          On the stroked-linework side, <code>svg_path_from_curve_path()</code> serializes each chained curve path into
           native SVG <code>M</code>, <code>L</code>, <code>A</code>, <code>C</code>, <code>Q</code>, and
           <code>Z</code> commands. Two numerical details keep SVG rendering exact. First, pixel-grid rounding of arc
           endpoints can nudge the scaled chord slightly past <code>2 &middot; round(R &middot; svg_scale)</code>, so
@@ -817,8 +816,8 @@ d += "A" + r + " " + r + " 0 " + large_flag + " " + sweep_flag + " " + nx + " " 
 
     <section class="section" aria-labelledby="refs-ch4-heading">
       <div class="section-head">
+        <p class="section-kicker">Primary papers, textbooks &amp; W3C standards</p>
         <h2 id="refs-ch4-heading">References &amp; Further Reading</h2>
-        <span class="badge">Primary papers, textbooks &amp; W3C standards</span>
       </div>
       <ol class="ref-list">
         <li>

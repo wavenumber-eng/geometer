@@ -109,8 +109,13 @@ function generateModels() {
     if (!item.properties.length) lines.push("    pass");
     for (const property of item.properties) {
       if (property.doc) lines.push(indentDoc(property.doc));
+      const defaultSuffix = property.optional
+        ? " | None = None"
+        : property.type.kind === "literal"
+          ? ` = ${pythonLiteral(property.type.value)}`
+          : "";
       lines.push(
-        `    ${pythonIdentifier(property.name)}: ${pythonType(property.type)}${property.optional ? " | None = None" : ""}`,
+        `    ${pythonIdentifier(property.name)}: ${pythonType(property.type)}${defaultSuffix}`,
       );
     }
     lines.push("");

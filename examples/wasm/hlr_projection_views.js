@@ -58,3 +58,153 @@ export function buildProjectionViews(topAxisId, frontAxisId) {
     },
   ];
 }
+
+function extendBoundsPoint(bounds, x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  if (x < bounds.minX) bounds.minX = x;
+  if (y < bounds.minY) bounds.minY = y;
+  if (x > bounds.maxX) bounds.maxX = x;
+  if (y > bounds.maxY) bounds.maxY = y;
+}
+
+export function extendBoundsFromGeometry(bounds, geometry, mirrorX) {
+  if (!geometry) return;
+  const sx = mirrorX ? -1 : 1;
+  if (geometry.bounds) {
+    const b = geometry.bounds;
+    extendBoundsPoint(bounds, sx * b.min_x, -b.max_y);
+    extendBoundsPoint(bounds, sx * b.max_x, -b.min_y);
+    return;
+  }
+  for (const path of geometry.paths || []) {
+    for (const pt of path.points || []) extendBoundsPoint(bounds, sx * pt[0], -pt[1]);
+    for (const seg of path.segs || []) {
+      if (seg.kind === "bezier" && seg.control_points) {
+        for (const cp of seg.control_points) extendBoundsPoint(bounds, sx * cp[0], -cp[1]);
+      }
+    }
+  }
+  for (const [x1, y1, x2, y2] of geometry.segments || []) {
+    extendBoundsPoint(bounds, sx * x1, -y1);
+    extendBoundsPoint(bounds, sx * x2, -y2);
+  }
+  for (const arc of geometry.arcs || []) {
+    const cx = sx * arc.center[0];
+    const cy = -arc.center[1];
+    extendBoundsPoint(bounds, cx - arc.radius, cy - arc.radius);
+    extendBoundsPoint(bounds, cx + arc.radius, cy + arc.radius);
+  }
+  for (const bez of geometry.beziers || []) {
+    extendBoundsPoint(bounds, sx * bez.start[0], -bez.start[1]);
+    extendBoundsPoint(bounds, sx * bez.end[0], -bez.end[1]);
+    for (const cp of bez.control_points || []) extendBoundsPoint(bounds, sx * cp[0], -cp[1]);
+  }
+}
+
+export function summarizeModeGeometry(geometry) {
+  if (!geometry) return { paths: 0, lines: 0, arcs: 0, beziers: 0, total: 0 };
+  const pathList = geometry.paths || [];
+  if (pathList.length > 0) {
+    let lines = 0;
+    let arcs = 0;
+    let beziers = 0;
+    for (const path of pathList) {
+      for (const seg of path.segs || []) {
+        if (seg.kind === "circular_arc_by_radius") arcs += 1;
+        else if (seg.kind === "bezier") beziers += 1;
+        else lines += 1;
+      }
+    }
+    return { paths: pathList.length, lines, arcs, beziers, total: lines + arcs + beziers };
+  }
+  const lines = (geometry.segments || []).length;
+  const arcs = (geometry.arcs || []).length;
+  const beziers = (geometry.beziers || []).length;
+  return { paths: lines + arcs + beziers, lines, arcs, beziers, total: lines + arcs + beziers };
+}
+
+export function buildCompoundPathD(geometry, mirrorX) {
+  if (!geometry) return "";
+  const sx = mirrorX ? -1 : 1;
+  const parts = [];
+  const pathList = geometry.paths || [];
+  if (pathList.length > 0) {
+    for (const path of pathList) {
+      const pts = path.points || [];
+      const segs = path.segs || [];
+      if (pts.length < 2 || segs.length + 1 !== pts.length) continue;
+      let px = sx * pts[0][0];
+      let py = -pts[0][1];
+      const closed =
+        pts.length >= 3 &&
+        Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) <= 1e-9;
+      parts.push(`M${px} ${py}`);
+      for (let i = 0; i < segs.length; i += 1) {
+        const seg = segs[i];
+        const nx = sx * pts[i + 1][0];
+        const ny = -pts[i + 1][1];
+        if (closed && i + 1 === segs.length && seg.kind === "line") {
+          parts.push("Z");
+          break;
+        }
+        if (seg.kind === "circular_arc_by_radius") {
+          const chord = Math.hypot(nx - px, ny - py);
+          const r = Math.max(seg.radius, 0.5 * chord);
+          const largeArc = seg.major_arc ? 1 : 0;
+          const sweep = (seg.direction === "cw") !== mirrorX ? 1 : 0;
+          parts.push(`A${r} ${r} 0 ${largeArc} ${sweep} ${nx} ${ny}`);
+        } else if (seg.kind === "bezier" && seg.control_points?.length === 2) {
+          const [c1, c2] = seg.control_points;
+          parts.push(`C${sx * c1[0]} ${-c1[1]} ${sx * c2[0]} ${-c2[1]} ${nx} ${ny}`);
+        } else if (seg.kind === "bezier" && seg.control_points?.length === 1) {
+          const [c1] = seg.control_points;
+          parts.push(`Q${sx * c1[0]} ${-c1[1]} ${nx} ${ny}`);
+        } else {
+          parts.push(`L${nx} ${ny}`);
+        }
+        px = nx;
+        py = ny;
+      }
+      if (closed && parts[parts.length - 1] !== "Z") parts.push("Z");
+    }
+    return parts.join("");
+  }
+
+  for (const [x1, y1, x2, y2] of geometry.segments || []) {
+    parts.push(`M${sx * x1} ${-y1}L${sx * x2} ${-y2}`);
+  }
+  for (const arc of geometry.arcs || []) {
+    if (arc.full_circle) {
+      const cx = sx * arc.center[0];
+      const cy = -arc.center[1];
+      const r = arc.radius;
+      parts.push(
+        `M${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}`,
+      );
+    } else {
+      const largeArc = Math.abs(arc.extent_rad) > Math.PI ? 1 : 0;
+      const sweep = arc.ccw ? (mirrorX ? 1 : 0) : mirrorX ? 0 : 1;
+      parts.push(
+        `M${sx * arc.start[0]} ${-arc.start[1]}A${arc.radius} ${arc.radius} 0 ${largeArc} ${sweep} ${sx * arc.end[0]} ${-arc.end[1]}`,
+      );
+    }
+  }
+  for (const bez of geometry.beziers || []) {
+    const startX = sx * bez.start[0];
+    const startY = -bez.start[1];
+    const endX = sx * bez.end[0];
+    const endY = -bez.end[1];
+    if (bez.control_points?.length === 2) {
+      const [c1, c2] = bez.control_points;
+      parts.push(
+        `M${startX} ${startY}C${sx * c1[0]} ${-c1[1]} ${sx * c2[0]} ${-c2[1]} ${endX} ${endY}`,
+      );
+    } else if (bez.control_points?.length === 1) {
+      const [c1] = bez.control_points;
+      parts.push(`M${startX} ${startY}Q${sx * c1[0]} ${-c1[1]} ${endX} ${endY}`);
+    } else {
+      parts.push(`M${startX} ${startY}L${endX} ${endY}`);
+    }
+  }
+  return parts.join("");
+}

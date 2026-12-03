@@ -2,13 +2,12 @@
 
 import { pageShell } from "./pages-algo-shell.mjs";
 
-export function renderPlanarGeometryPage(catalogDigest, demos) {
+export function renderPlanarGeometryPage(demos) {
   return pageShell({
     title: "Planar Arrangements, Offsetting, Boolean Solving & Triangulation",
     description:
       "C++ implementation deep dive into Geometer's planar_contours.cpp, planar_solve.cpp, planar_triangulate.cpp, and planar_step.cpp: half-edge arrangements, Minkowski stroke offsetting, Clipper2 batch booleans and morphological closing, Constrained Delaunay triangulation, and 2.5D STEP extrusion.",
     activeSlug: "planar",
-    catalogDigest,
     content: `    <section class="hero">
       <p class="eyebrow">Chapter 05 &middot; planar_contours.cpp &middot; planar_solve.cpp &middot; planar_triangulate.cpp &middot; planar_step.cpp</p>
       <h1>Planar Arrangements, Offsetting, Boolean Solving &amp; Triangulation</h1>
@@ -26,8 +25,8 @@ export function renderPlanarGeometryPage(catalogDigest, demos) {
 
     <section class="section" aria-labelledby="planar-lab-heading">
       <div class="section-head">
+        <p class="section-kicker">Toggle Lawson Delaunay flips, stroke joins &amp; half-edge arrangements &middot; 100% offline Canvas 2D</p>
         <h2 id="planar-lab-heading">Interactive Planar Geometry Lab</h2>
-        <span class="badge">Toggle Lawson Delaunay flips, stroke joins &amp; half-edge arrangements &middot; 100% offline Canvas 2D</span>
       </div>
       <div class="viz-shell" data-geometer-planar-lab>
         <div class="viz-toolbar">
@@ -73,8 +72,8 @@ export function renderPlanarGeometryPage(catalogDigest, demos) {
 
     <section class="section" aria-labelledby="wasm-planar-heading">
       <div class="section-head">
+        <p class="section-kicker">Runs the exact C++ planar_solve.cpp &amp; planar_triangulate.cpp bytecode</p>
         <h2 id="wasm-planar-heading">Live Browser WASM Planar Ring Solver</h2>
-        <span class="badge">Runs the exact C++ planar_solve.cpp &amp; planar_triangulate.cpp bytecode</span>
       </div>
       <div class="demo-strip">
         <p>
@@ -87,8 +86,8 @@ export function renderPlanarGeometryPage(catalogDigest, demos) {
 
     <section class="section" aria-labelledby="planar-architecture-heading">
       <div class="section-head">
+        <p class="section-kicker">CCW outer shells &middot; CW holes &middot; Deterministic binary &amp; JSON codecs</p>
         <h2 id="planar-architecture-heading">Four Planar Engines, One Topological Representation</h2>
-        <span class="badge">CCW outer shells &middot; CW holes &middot; Deterministic binary &amp; JSON codecs</span>
       </div>
       <p>
         Every downstream consumer of 2D CAD geometry expects the same topological invariant: a collection of
@@ -121,8 +120,7 @@ export function renderPlanarGeometryPage(catalogDigest, demos) {
           <p>
             Inflates open stroke groups with miter, round, bevel, or square joins, executes NonZero unions,
             morphological closing cleanup, AABB-culled common subtraction, and sharp final clipping through
-            <code>GMPBRQ01</code>/<code>GMPBRS01</code> binary framing and <code>geometry.planar_batch_solve.a0</code>
-            JSON.
+            <code>GMPBRQ01</code>/<code>GMPBRS01</code> binary framing and JSON ring output.
           </p>
         </article>
 
@@ -140,9 +138,9 @@ export function renderPlanarGeometryPage(catalogDigest, demos) {
           <p class="card-kicker">planar_step.cpp (1,357 lines)</p>
           <h3>2.5D B-Rep Extrusion &amp; XCAF STEP</h3>
           <p>
-            Parses multi-unit mixed line-and-arc contours (<code>geometry.planar_step.request.a0</code>), optionally
-            pre-fuses overlapping regions in 2D, enforces CCW/CW wire orientation, extrudes OCCT prisms with
-            1&nbsp;&mu;m cutout overshoot, and writes named, colored STEP AP214/AP242 assemblies.
+            Parses multi-unit mixed line-and-arc contour JSON requests, optionally pre-fuses overlapping regions in 2D,
+            enforces CCW/CW wire orientation, extrudes OCCT prisms with 1&nbsp;&mu;m cutout overshoot, and writes named,
+            colored STEP AP214/AP242 assemblies.
           </p>
         </article>
       </div>
@@ -150,8 +148,8 @@ export function renderPlanarGeometryPage(catalogDigest, demos) {
 
     <section class="section" aria-labelledby="planar-steps-heading">
       <div class="section-head">
+        <p class="section-kicker">First-principles derivations verified against C++17 &amp; Clipper2 source</p>
         <h2 id="planar-steps-heading">Five-Stage Planar Geometry Walkthrough</h2>
-        <span class="badge">First-principles derivations verified against C++17 &amp; Clipper2 source</span>
       </div>
 
       <!-- STAGE 1 -->
@@ -419,16 +417,17 @@ step_count     =  ceil( (steps_per_360 / (2 * pi)) * |turn_angle| )</code></pre>
       <div class="algo-step">
         <h3>3. Batch Boolean Solving, <code>PolyTreeD</code> Nesting &amp; Morphological Cleanup (<code>planar_solve.cpp</code>)</h3>
         <p>
-          A single PCB layer or mechanical silhouette rarely finishes with one union. A copper pour job typically merges
-          explicit polygon zones with several width-grouped stroke bundles, seals sub-micron hairline cracks between
-          touching pads, subtracts local thermal reliefs together with hundreds of shared drill and via keepouts, and
-          finally clips the surviving copper back inside the board outline. Running each boolean separately across an
+          A single mechanical gasket, sheet-metal bracket profile, or PCB layer rarely finishes with one union. A
+          mechanical mounting plate might combine slotted flanges, offset clearances, and shared fastener cutouts before
+          clipping to an enclosure envelope, while a PCB copper pour merges explicit polygon zones with several
+          width-grouped stroke bundles, seals sub-micron hairline cracks between touching pads, subtracts local thermal
+          reliefs together with hundreds of shared drill and via keepouts, and finally clips the surviving copper back
+          inside the board outline. Running each boolean separately across an
           IPC or WASM boundary would pay serialization and polygon-conversion overhead on every step, so
           <code>solve_planar_batch()</code> executes an entire batch of independent <code>PlanarSolveJob</code> workloads
           against shared <code>common_subtract_rings</code> and <code>final_clip_rings</code> in one pass, framed by
           the binary protocol headers <code>GMPBRQ01</code> (request) and <code>GMPBRS01</code> (response) at
-          <code>FORMAT_VERSION = 2</code>, with JSON export under <code>geometry.planar_batch_solve.a0</code> at
-          17 significant digits.
+          <code>FORMAT_VERSION = 2</code>, with JSON ring export at 17 significant digits.
         </p>
         <p>
           Inside <code>solve_job()</code>, each <code>PlanarSolveStrokeGroup</code> is first inflated via
@@ -675,8 +674,8 @@ InCircle = | L_x - B_x    L_y - B_y    (L_x - B_x)^2 + (L_y - B_y)^2 |
         <p>
           Once planar contours have been solved and validated in 2D, mechanical assemblies, PCB copper stackups, and
           enclosure gaskets often need exact analytical 3D solids rather than triangle meshes.
-          <code>planar_step.cpp</code> bridges that divide, translating a <code>geometry.planar_step.request.a0</code>
-          JSON document into a multi-body STEP AP214/AP242 file via Open CASCADE&rsquo;s B-Rep and XCAF frameworks.
+          <code>planar_step.cpp</code> bridges that divide, translating a planar STEP JSON request document into a
+          multi-body STEP AP214/AP242 file via Open CASCADE&rsquo;s B-Rep and XCAF frameworks.
           Input coordinates and dimensions accept millimeters, nanometers (<code>10<sup>&minus;6</sup>&nbsp;mm</code>),
           mils (<code>0.0254&nbsp;mm</code>), or inches (<code>25.4&nbsp;mm</code>), and rings may arrive either as
           explicit <code>points[]</code>/<code>segments[]</code> arrays or as <code>GeomContour</code>
@@ -833,8 +832,8 @@ InCircle = | L_x - B_x    L_y - B_y    (L_x - B_x)^2 + (L_y - B_y)^2 |
 
     <section class="section" aria-labelledby="refs-heading">
       <div class="section-head">
+        <p class="section-kicker">Foundational papers, textbooks &amp; open-source kernels</p>
         <h2 id="refs-heading">References &amp; Further Reading</h2>
-        <span class="badge">Foundational papers, textbooks &amp; open-source kernels</span>
       </div>
       <ol class="ref-list">
         <li>
@@ -917,7 +916,7 @@ InCircle = | L_x - B_x    L_y - B_y    (L_x - B_x)^2 + (L_y - B_y)^2 |
     <section class="section">
       <div class="pager">
         <a class="btn" href="curve-fitting.html">&larr; Chapter 4: Arc &amp; B&eacute;zier Fitting</a>
-        <a class="btn btn-primary" href="../reference/index.html">Explore Full Contract Reference &rarr;</a>
+        <a class="btn btn-primary" href="../cli.html">Explore CLI &amp; IPC Reference &rarr;</a>
       </div>
     </section>`,
   });

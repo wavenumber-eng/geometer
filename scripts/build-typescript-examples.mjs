@@ -22,6 +22,7 @@ const outputs = [
   "illustration_demo.js",
   "illustration_demo_support.js",
   "illustration_geometry_renderers.js",
+  "illustration_request_geometry.js",
   "model_bounds_demo.js",
   "model_bounds_worker.js",
 ];

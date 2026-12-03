@@ -11,115 +11,111 @@
 <body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>README.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="geometer">Geometer</h1></header>
-<p>Development is maintained in this Appz copy under <code>cad/geometer/</code>.
-The <a href="https://github.com/wavenumber-eng/geometer">public Geometer repository</a>
-remains the distribution repository. Existing public PyPI wheels, releases and
-package interfaces are unchanged. Keep the independent build roots and the
-existing OCCT/R2 cache settings when working from Appz.</p>
-<p>Geometer is a generic C++ geometry library with an executable, Python package,
-and browser WASM interfaces. It provides STEP conversion, hidden-line projection
-(HLR), planar geometry, and mesh illustration. Board/domain policy and
-application rendering decisions belong to callers, not the geometry kernel.</p>
-<h2 id="capabilities-and-maturity">Capabilities And Maturity</h2>
+<p>Geometer is an open-source C++17 CAD geometry library and CLI powered by Open CASCADE (OCCT) and Clipper2. It provides STEP/XCAF conversion, Fast vector hidden-line removal (HLR), shaded technical illustration with circular-arc and cubic Bézier curve fitting, 2D planar Booleans, stroke offsetting, Constrained Delaunay triangulation, and 2.5D STEP solid synthesis.</p>
+<p>Geometer is strictly CAD-agnostic: domain semantics, layer policy, and application styling belong to callers rather than the geometry kernel.</p>
+<ul>
+<li><strong>Public Documentation:</strong> <a href="https://wavenumber-eng.github.io/geometer/">wavenumber-eng.github.io/geometer</a></li>
+<li><strong>Live Browser Demos:</strong> <a href="https://wavenumber-eng.github.io/geometer/demos/hlr/">HLR Lab</a> · <a href="https://wavenumber-eng.github.io/geometer/demos/illustration/">STEP Illustration Lab</a> · <a href="https://wavenumber-eng.github.io/geometer/demos/planar_ring_solver_demo.html">Planar Ring Solver</a></li>
+<li><strong>Releases &amp; Migration Notes:</strong> <a href="https://wavenumber-eng.github.io/geometer/releases/">Releases</a> · <a href="../../../../CHANGELOG.md">CHANGELOG</a></li>
+</ul>
+<h2 id="key-capabilities">Key Capabilities</h2>
 <table>
 <thead>
 <tr>
 <th>Capability</th>
-<th>Use and maturity</th>
+<th>Summary</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>STEP bounds, GLB conversion, HLR, planar STEP synthesis</td>
-<td>Supported geometry APIs. Model bounds has promoted generated contracts; HLR's generated contracts remain pilots.</td>
+<td><strong>STEP Bounds, Tessellation &amp; GLB</strong></td>
+<td>Read AP214/AP203 STEP assemblies via OCCT/XCAF, extract exact 3D bounding boxes, tessellate colored millimeter meshes, and export binary glTF (<code>.glb</code>).</td>
 </tr>
 <tr>
-<td>Clipper2 Boolean/offset, planar batch solve and triangulation</td>
-<td>Supported polygonized planar workflows; packed interfaces remain handwritten.</td>
+<td><strong>Fast Vector HLR &amp; Shadow Outlines</strong></td>
+<td>Indexed-mesh hidden-line removal with 27-cell vertex welding, boundary/crease/silhouette classification, exact 1D depth splitting, and Clipper2 projected silhouettes.</td>
 </tr>
 <tr>
-<td>Fast vector HLR, colored STEP tessellation and mesh illustration</td>
-<td>Browser APIs plus direct C++, native IPC, Rust and Python illustration (with half-space clipping in B0 and arc/cubic curve fitting in C0); see the <a href="docs/design/mesh-illustration-native.html">STEP-to-SVG guide</a>. Demo applications are evaluation tools, not production renderers.</td>
+<td><strong>Technical Illustration &amp; Curve Fitting</strong></td>
+<td>One-pass SVG and vector drawing geometry with 3D half-space clipping, linear-sRGB toon/banded/Lambert shading, surface fusion, and <code>lines</code>, <code>arcs</code>, or <code>curves</code> (circular arcs + <em>G</em>¹ cubic Béziers).</td>
 </tr>
 <tr>
-<td>Persistent STEP-topology sessions</td>
-<td>Experimental native-only subset. Structural declarations do not imply runtime availability.</td>
+<td><strong>2D Planar Booleans, Offsetting &amp; Triangulation</strong></td>
+<td>Half-edge planar arrangements, Clipper2 stroke offsetting and batch Booleans, zero-Steiner Constrained Delaunay triangulation, and 2.5D STEP extrusion.</td>
 </tr>
 </tbody>
 </table>
-<p>See <a href="docs/contracts/README.html">contracts overview</a> for API maturity.</p>
-<h2 id="choose-an-interface">Choose An Interface</h2>
-<table>
-<thead>
-<tr>
-<th>Need</th>
-<th>Entry point</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep one executable running; send bytes and receive structured results</td>
-<td><a href="docs/design/executable-ipc.html">Persistent executable IPC</a>: Python, Node/TypeScript and Rust clients</td>
-</tr>
-<tr>
-<td>Convenient Python file/model operations</td>
-<td><a href="docs/design/python-package.html">Python package</a></td>
-</tr>
-<tr>
-<td>File conversion or scripting</td>
-<td><a href="docs/design/cli.html">CLI commands</a></td>
-</tr>
-<tr>
-<td>Geometry in a browser or Worker</td>
-<td><a href="docs/design/wasm.html">WASM</a> and <a href="docs/design/typescript-client.html">TypeScript clients</a></td>
-</tr>
-<tr>
-<td>Embed in native C++</td>
-<td><a href="docs/design/step-geometry.html">STEP</a> and <a href="docs/design/planar-geometry.html">planar APIs</a></td>
-</tr>
-<tr>
-<td>Manage byte buffers across a foreign-function boundary</td>
-<td><a href="docs/design/c-abi.html">C ABI</a> and <a href="docs/design/generic-operation-c-abi.html">generic operations</a></td>
-</tr>
-</tbody>
-</table>
-<p>Not every operation is exposed through IPC. Check the executable's negotiated
-catalog and the <a href="../index.html">generated operation reference</a>.</p>
-<h2 id="install-and-try">Install And Try</h2>
-<p>Install the Python distribution (import name: <code>geometer</code>):</p>
-<pre><code class="language-sh">python -m pip install wn-geometer
+<h2 id="install-and-quick-start">Install and Quick Start</h2>
+<p>Install the Python package (<code>wn-geometer</code>, import name <code>geometer</code>), which bundles the native executable and registers the <code>geometer</code> command:</p>
+<pre><code class="language-sh">pip install wn-geometer
 geometer --version
 </code></pre>
-<p>Convert a STEP file with the executable-backed Python API:</p>
+<p>Convert a STEP file to GLB or project a top-view SVG with arc recovery from the CLI:</p>
+<pre><code class="language-sh">geometer model-to-glb part.step part.glb
+geometer model-project-svg part.step part.svg --view top --mode detail --line-mode arcs
+</code></pre>
+<p>Or call Geometer directly from Python:</p>
 <pre><code class="language-python">from pathlib import Path
 import geometer
 
 Path(&quot;part.glb&quot;).write_bytes(geometer.model_to_glb(Path(&quot;part.step&quot;)))
+
+with geometer.GeometerClient() as client:
+    tessellated = client.model_tessellation(Path(&quot;part.step&quot;).read_bytes())
+    hlr = client.model_hlr_projection_c0(Path(&quot;part.step&quot;).read_bytes())
 </code></pre>
-<p>Wheels bundle the native executable and install a <code>geometer</code> console command.
-For persistent processes, use the <a href="docs/design/executable-ipc.html">IPC quick start</a>.
-Pin the package version in your application's dependency lock for repeatability.</p>
-<p>Source checkouts provide native artifacts under <code>dist/native/&lt;platform&gt;/</code>,
-browser WASM under <code>dist/wasm/browser/</code>, and the generated ESM package under
-<code>dist/wasm/npm/geometer/</code>. The ESM artifact is not a claim of npm publication.</p>
-<h2 id="documentation-and-examples">Documentation And Examples</h2>
-<p><a href="../guides.html">Browse the generated HTML documentation</a>
-or use the authored Markdown sources below.</p>
+<h2 id="choose-an-interface">Choose an Interface</h2>
+<table>
+<thead>
+<tr>
+<th>Use Case</th>
+<th>Entry Point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command-line conversion and batch scripting</td>
+<td><a href="docs/design/cli.html">CLI Reference</a></td>
+</tr>
+<tr>
+<td>Reuse one native process without temporary files</td>
+<td><a href="docs/design/executable-ipc.html">Persistent Stdio IPC (<code>geometer serve --stdio</code>)</a></td>
+</tr>
+<tr>
+<td>Python workflows and batch runners</td>
+<td><a href="docs/design/python-package.html">Python Package (<code>wn-geometer</code>)</a></td>
+</tr>
+<tr>
+<td>Async Tokio IPC or static FFI in Rust</td>
+<td><a href="docs/design/rust-client.html">Rust Client (<code>geometer-client</code>)</a></td>
+</tr>
+<tr>
+<td>Client-side CAD in a browser or Web Worker</td>
+<td><a href="docs/design/wasm.html">WebAssembly</a> and <a href="docs/design/typescript-client.html">TypeScript Client (<code>@wavenumber/geometer</code>)</a></td>
+</tr>
+<tr>
+<td>Native C++ or C ABI integration</td>
+<td><a href="docs/design/step-geometry.html">STEP API</a>, <a href="docs/design/planar-geometry.html">Planar API</a>, and <a href="docs/design/c-abi.html">C ABI</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="build-from-source">Build from Source</h2>
+<pre><code class="language-sh">uv sync --group dev
+cmake --preset default
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+</code></pre>
+<p>Source builds emit native binaries under <code>dist/native/&lt;platform&gt;/</code>, browser WebAssembly artifacts under <code>dist/wasm/browser/</code> and <code>dist/wasm/planar-browser/</code>, and the TypeScript ESM package under <code>dist/wasm/npm/geometer/</code>.</p>
+<h2 id="documentation-and-examples">Documentation and Examples</h2>
 <ul>
-<li><a href="docs/design/README.html">Interface specifications</a></li>
-<li><a href="docs/contracts/README.html">TypeSpec contracts and generated reference</a></li>
-<li><a href="examples/README.html">Examples</a></li>
-<li><a href="docs/geometer/requirements/README.html">Requirements</a> and <a href="docs/geometer/adr/README.html">decisions</a></li>
-<li><a href="docs/developer/README.html">Developer setup, builds, tests and releases</a></li>
-<li><a href="../../../releases/README.md">Release notes</a></li>
+<li><a href="https://wavenumber-eng.github.io/geometer/">Hosted Documentation &amp; Core Algorithm Walkthroughs</a></li>
+<li><a href="docs/design/README.html">Interface &amp; Design Guides</a></li>
+<li><a href="docs/design/mesh-illustration-native.html">Native STEP-to-SVG Illustration Guide</a></li>
+<li><a href="examples/README.html">Examples (Python, Rust, Node, C++, Browser WASM)</a></li>
+<li><a href="../../../build.md">Build Specification</a> &amp; <a href="docs/developer/README.html">Developer Guide</a></li>
+<li><a href="../../../releases/README.md">Release Notes</a> &amp; <a href="https://wavenumber-eng.github.io/geometer/releases/">Hosted Releases</a></li>
 </ul>
-<p>Start with the headless Python example or HLR Lab. The topology example uses
-the experimental native topology API.</p>
-<h2 id="contributing-and-license">Contributing And License</h2>
-<p>See the developer guide for native/WASM builds and required release checks.
-OCCT is generated dependency state under <code>.deps/</code>; documentation work does
-not require rebuilding it. Releases follow
-<a href="docs/geometer/adr/geometer-adr-006-date_based_versioning_policy.html">date-based versioning</a>.</p>
+<h2 id="license">License</h2>
 <p>MIT. See <a href="../../../../LICENSE">LICENSE</a>.</p>
 
 </main>

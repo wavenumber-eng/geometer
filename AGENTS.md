@@ -52,6 +52,29 @@ start at [docs/design/README.md](docs/design/README.md).
 - Run Ruff, Pyright, uv lock checks, clang-format checks, native validation,
   package validation, and the L99 release gate before tagging a release.
 
+## Release Export Audit & Release Notes
+
+Every PR that adds or promotes a governed operation or prepares a release MUST
+audit all public bindings and release notes before merge:
+
+- **Python (`wn-geometer`):** Verify `geometer.__all__`, `GeometerClient`,
+  top-level one-shot helpers in `_native_helpers.py`, `geometer.codecs`, and
+  unversioned aliases cover every `runtime_available` operation and transitively
+  reachable current-generation contract type (enforced by
+  `tests/python/test_public_exports.py`).
+- **Rust (`geometer-client`):** Verify `GeometerClient`, `WorkerClient`,
+  `GeometerDirectClient` (under `direct-static`), crate-root re-exports, and
+  shared protocol/geometry validation match the contract catalog, with live
+  integration tests and `-D warnings` clean.
+- **TypeScript (`@wavenumber/geometer`):** Verify `wasm.ts`, `worker.ts`,
+  `worker-host.ts`, and `ipc-client-a0.ts` decode/encode every active contract
+  generation and that `dist/wasm/npm/geometer` is rebuilt and current
+  (`node scripts/build-typescript-package.mjs --check`).
+- **Release Notes:** Update `CHANGELOG.md`, `docs/releases/<YYYY-MM-DD>.md`
+  (using applicable `Breaking Changes`, `Deprecations`, `Added`, `Changed`, and
+  `Fixed` headings), and `docs/releases/README.md` with all new operations,
+  breaking/deprecating changes, and migration notes before cutting a release tag.
+
 ## Build Shortcuts
 
 Native:

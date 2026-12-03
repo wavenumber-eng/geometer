@@ -2,8 +2,9 @@
 """Bake the planar ring solver browser demo into one self-contained HTML file.
 
 The source example in `examples/wasm/planar_ring_solver_demo.html` can run from
-a local web server by loading the planar-only WASM bundle from `dist/wasm/`.
-This script injects base64 carriers for that JS/WASM pair so
+a local web server by loading the shared theme and planar-only WASM bundle from
+`dist/wasm/`. This script inlines the shared theme, JetBrains Mono webfonts,
+Wavenumber SVG watermark, and base64 carriers for that JS/WASM pair so
 `dist/wasm/demos/planar_ring_solver_demo.html` can be opened directly from disk.
 
 Run:  python scripts/build_self_contained_planar_ring_solver_demo.py
@@ -13,41 +14,68 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from standalone_html import b64
+from standalone_html import b64, data_uri
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "examples" / "wasm" / "planar_ring_solver_demo.html"
+SHARED_STYLES = ROOT / "examples" / "wasm" / "geometer_demo.css"
+FONT_REGULAR = ROOT / "docs" / "design" / "assets" / "fonts" / "JetBrainsMono" / "JetBrainsMono-Regular.woff2"
+FONT_BOLD = ROOT / "docs" / "design" / "assets" / "fonts" / "JetBrainsMono" / "JetBrainsMono-Bold.woff2"
+SHARED_LOGO_SVG = ROOT / "docs" / "design" / "assets" / "wn_logo_w_text__for_light.svg"
 PLANAR_BROWSER = ROOT / "dist" / "wasm" / "planar-browser"
 GEOMETER_JS = PLANAR_BROWSER / "geometer-planar-browser.js"
 GEOMETER_WASM = PLANAR_BROWSER / "geometer-planar-browser.wasm"
-LOGO_SVG = ROOT / "tests" / "wasm" / "vendor" / "wn" / "logo.svg"
 OUT = ROOT / "dist" / "wasm" / "demos" / "planar_ring_solver_demo.html"
 
 APP_TAG = '  <script id="planarDemoApp">'
-LOGO_ATTR = 'src="/tests/wasm/vendor/wn/logo.svg"'
+SHARED_STYLESHEET = '<link rel="stylesheet" href="/examples/wasm/geometer_demo.css">'
 
 
 def script_carrier(carrier_id: str, text: str) -> str:
     return f'  <script type="text/plain" id="{carrier_id}">{text}</script>\n'
 
 
+def embedded_shared_styles() -> str:
+    styles = SHARED_STYLES.read_text(encoding="utf-8")
+    replacements = {
+        "/docs/design/assets/fonts/JetBrainsMono/JetBrainsMono-Regular.woff2": data_uri(FONT_REGULAR, "font/woff2"),
+        "/docs/design/assets/fonts/JetBrainsMono/JetBrainsMono-Bold.woff2": data_uri(FONT_BOLD, "font/woff2"),
+        "/docs/design/assets/wn_logo_w_text__for_light.svg": data_uri(SHARED_LOGO_SVG, "image/svg+xml"),
+    }
+    for source, target in replacements.items():
+        if source not in styles:
+            raise SystemExit(f"Shared demo style URL not found: {source}")
+        styles = styles.replace(source, target)
+    return styles
+
+
 def main() -> None:
-    for required in (SOURCE, GEOMETER_JS, GEOMETER_WASM, LOGO_SVG):
+    for required in (
+        SOURCE,
+        SHARED_STYLES,
+        FONT_REGULAR,
+        FONT_BOLD,
+        SHARED_LOGO_SVG,
+        GEOMETER_JS,
+        GEOMETER_WASM,
+    ):
         if not required.exists():
             raise SystemExit(f"Missing {required}. Build the planar WASM bundle first.")
 
     html = SOURCE.read_text(encoding="utf-8")
     if APP_TAG not in html:
         raise SystemExit(f"Demo anchor not found: {APP_TAG!r}")
-    if LOGO_ATTR not in html:
-        raise SystemExit(f"Demo logo anchor not found: {LOGO_ATTR!r}")
 
+    html = replace_once(
+        html,
+        f"  {SHARED_STYLESHEET}",
+        f"  <style>\n{embedded_shared_styles()}\n  </style>",
+    )
     carriers = script_carrier("planarGeometerJsB64", b64(GEOMETER_JS.read_bytes())) + script_carrier(
         "planarWasmB64", b64(GEOMETER_WASM.read_bytes())
     )
     html = html.replace(APP_TAG, carriers + APP_TAG, 1)
-    html = html.replace(LOGO_ATTR, f'src="data:image/svg+xml;base64,{b64(LOGO_SVG.read_bytes())}"', 1)
     html = make_embedded_only(html)
     assert_self_contained(html)
 
@@ -125,6 +153,8 @@ def assert_self_contained(html: str) -> None:
     forbidden = [
         'src="/',
         'href="/',
+        "/examples/wasm/",
+        "/docs/design/",
         "/dist/wasm/",
         "wasm/planar-browser/",
         "../../dist/",

@@ -1,4 +1,4 @@
-import type { DiagnosticA0, HlrProjectionOptionsA0, HlrProjectionResultA0, HlrProjectionResultB0, MeshCollectionA0, MeshHlrProjectionRequestB0, MeshIllustrationGeometryB0, MeshIllustrationGeometryInputB0, MeshIllustrationInputB0, MeshIllustrationResultB0, ModelBoundsOptionsA0, ModelBoundsResultA0, OperationOutcomeA0, OperationOutcomeB0 } from "./generated/index.js";
+import type { DiagnosticA0, HlrProjectionOptionsA0, HlrProjectionResultA0, HlrProjectionResultB0, MeshCollectionA0, MeshHlrProjectionRequestB0, MeshIllustrationGeometryB0, MeshIllustrationGeometryInputB0, MeshIllustrationInputB0, MeshIllustrationResultB0, ModelBoundsOptionsA0, ModelBoundsResultA0, OperationOutcomeA0, OperationOutcomeB0, OperationOutcomeC0 } from "./generated/index.js";
 import type { IndexedTriangleMeshA0 } from "./indexed-mesh-packet-a0.js";
 export interface EmscriptenGeometerModule {
     readonly HEAPU8: Uint8Array;
@@ -25,7 +25,7 @@ export interface GeometerOperationAttachment {
 }
 export interface GeometerOperationResponse {
     readonly attachments: readonly GeometerOperationAttachment[];
-    readonly outcome: OperationOutcomeA0 | OperationOutcomeB0;
+    readonly outcome: OperationOutcomeA0 | OperationOutcomeB0 | OperationOutcomeC0;
 }
 export interface ModelBoundsRequest {
     readonly mediaType?: string;

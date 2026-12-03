@@ -3,300 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Geometer Planar Ring Solver Demo</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #f5f6f3;
-      --panel: #ffffff;
-      --panel-2: #f9faf7;
-      --ink: #15201f;
-      --muted: #5e6a66;
-      --line: #d7ddd7;
-      --subject: #256f9f;
-      --subject-fill: rgba(37, 111, 159, 0.18);
-      --subtract: #bf4f45;
-      --subtract-fill: rgba(191, 79, 69, 0.2);
-      --result: #1d7a52;
-      --result-fill: rgba(29, 122, 82, 0.2);
-      --hole-fill: rgba(255, 255, 255, 0.72);
-      --grid: #dfe5df;
-      --shadow: rgba(21, 32, 31, 0.08);
-      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
-    }
-
-    * {
-      box-sizing: border-box;
-      border-width: 0px;
-      font-family: inherit;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-    }
-
-    main {
-      min-height: 100vh;
-      padding: 20px;
-      display: grid;
-      grid-template-rows: auto 1fr;
-      gap: 14px;
-    }
-
-    header {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 12px;
-      align-items: end;
-      border: 0px;
-      border-radius: 8px;
-      background: var(--panel);
-      padding: 14px 16px;
-      box-shadow: 0 8px 24px var(--shadow);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 20px;
-      line-height: 1.2;
-      letter-spacing: 0;
-    }
-
-    .subhead {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.4;
-    }
-
-    .status {
-      min-width: 260px;
-      border: 0px;
-      border-radius: 8px;
-      background: var(--panel-2);
-      padding: 10px 12px;
-      text-align: right;
-      font-size: 12px;
-      line-height: 1.5;
-      white-space: pre-line;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr);
-      gap: 14px;
-      min-height: 0;
-    }
-
-    .panel {
-      min-width: 0;
-      min-height: 0;
-      border: 0px;
-      border-radius: 8px;
-      background: var(--panel);
-      box-shadow: 0 8px 24px var(--shadow);
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
-      overflow: hidden;
-    }
-
-    .panel header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border: 0px;
-      border-bottom: 0px;
-      border-radius: 0;
-      box-shadow: none;
-      padding: 10px 12px;
-      background: var(--panel-2);
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.2;
-      letter-spacing: 0;
-    }
-
-    .metric {
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.2;
-    }
-
-    .svg-wrap {
-      min-height: 0;
-      padding: 12px;
-      display: grid;
-    }
-
-    svg {
-      width: 100%;
-      height: 100%;
-      min-height: 280px;
-      border: 0px;
-      border-radius: 8px;
-      background: #fcfdfb;
-    }
-
-    .text-panel {
-      grid-template-rows: auto minmax(0, 1fr);
-    }
-
-    pre {
-      margin: 0;
-      padding: 12px;
-      min-height: 0;
-      overflow: auto;
-      background: #111817;
-      color: #e6ece9;
-      font-size: 11px;
-      line-height: 1.45;
-      white-space: pre;
-      tab-size: 2;
-    }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.2;
-    }
-
-    .key {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      border: 0px;
-      display: inline-block;
-    }
-
-    .swatch.subject {
-      color: var(--subject);
-      background: var(--subject-fill);
-    }
-
-    .swatch.subtract {
-      color: var(--subtract);
-      background: var(--subtract-fill);
-    }
-
-    .swatch.result {
-      color: var(--result);
-      background: var(--result-fill);
-    }
-
-    .error {
-      color: #9c2b23;
-      white-space: pre-wrap;
-    }
-
-    .draggable-ring {
-      cursor: grab;
-      touch-action: none;
-    }
-
-    .draggable-ring.dragging {
-      cursor: grabbing;
-      filter: drop-shadow(0 0 0.12px rgba(21, 32, 31, 0.45));
-    }
-
-    .watermark {
-      position: fixed;
-      right: 18px;
-      bottom: 14px;
-      width: min(140px, 18vw);
-      max-height: 88px;
-      opacity: 0.25;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    @media (max-width: 900px) {
-      main {
-        padding: 12px;
-      }
-
-      header {
-        grid-template-columns: 1fr;
-        align-items: start;
-      }
-
-      .status {
-        min-width: 0;
-        width: 100%;
-        text-align: left;
-      }
-
-      .grid {
-        grid-template-columns: 1fr;
-      }
-
-      svg {
-        height: 340px;
-      }
-    }
-  </style>
+  <title>Geometer Planar Ring Solver</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23181818'/%3E%3Crect x='4' y='4' width='24' height='24' fill='none' stroke='%23b45309' stroke-width='2.5'/%3E%3Cpath d='M9 16L16 9L23 16L16 23Z' fill='%23b45309'/%3E%3Crect x='14' y='14' width='4' height='4' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/examples/wasm/geometer_demo.css">
 </head>
-<body>
-  <main>
-    <header>
-      <div>
-        <h1>Geometer Planar Ring Solver</h1>
-        <p class="subhead">Packed planar batch request in, fused outline and hole rings out.</p>
-      </div>
-      <div class="status" id="status">loading WASM...</div>
+<body class="planar-demo" data-wn-watermark="true">
+  <div class="planar-app demo-app" id="planarApp">
+    <header class="planar-toolbar demo-toolbar">
+      <span class="planar-brand demo-brand">GEOMETER / PLANAR RING SOLVER</span>
+      <select id="presetSelect" aria-label="Preset">
+        <option value="default" selected>Plate &amp; cutouts</option>
+        <option value="pads">Overlapping pads</option>
+        <option value="rings">Concentric rings</option>
+      </select>
+      <button type="button" id="resetSampleButton" title="Reset rings to preset positions.">Reset</button>
+      <span class="demo-toolbar-spacer"></span>
+      <button type="button" class="primary" id="exportSvgButton" disabled>Export SVG</button>
     </header>
 
-    <section class="grid" aria-label="Planar rings demo">
-      <article class="panel">
-        <header>
-          <h2>Input Rings</h2>
-          <div class="legend" aria-label="Input ring legend">
-            <span class="key"><span class="swatch subject"></span>subject</span>
-            <span class="key"><span class="swatch subtract"></span>subtract</span>
+    <div class="planar-workspace demo-workspace gdm-panel-root" id="planarWorkspace">
+      <main class="planar-panes demo-panes" aria-label="Planar rings demo">
+        <section class="planar-pane demo-pane" id="planarInputPane">
+          <span class="pane-label">Input Rings · Drag to move</span>
+          <div class="planar-legend" aria-label="Input ring legend">
+            <span class="planar-key"><span class="planar-swatch subject"></span>Subject</span>
+            <span class="planar-key"><span class="planar-swatch subtract"></span>Subtract</span>
           </div>
-        </header>
-        <div class="svg-wrap" id="inputSvg"></div>
-      </article>
+          <div class="svg-wrap" id="inputSvg"></div>
+        </section>
 
-      <article class="panel">
-        <header>
-          <h2>Fused Rings</h2>
-          <span class="metric" id="resultMetric">pending</span>
-        </header>
-        <div class="svg-wrap" id="resultSvg"></div>
-      </article>
+        <section class="planar-pane demo-pane" id="planarOutputPane">
+          <span class="pane-label pane-label--accent" id="resultMetric">Fused Output</span>
+          <div class="svg-wrap" id="resultSvg"></div>
+        </section>
+      </main>
 
-      <article class="panel text-panel">
-        <header>
-          <h2>JSON</h2>
-          <span class="metric" id="jsonMetric">pending</span>
-        </header>
-        <pre id="jsonText"></pre>
-      </article>
+      <nav class="gdm-panel-rail gdm-panel-rail--right" aria-label="right demo panels">
+        <button type="button" class="gdm-panel-tab" id="inspectorRailTab" data-panel-id="inspector" aria-expanded="false" title="Inspector">Inspector</button>
+      </nav>
+      <aside class="gdm-panel-dock gdm-panel-dock--right" id="inspectorDock" hidden>
+        <div class="gdm-panel-resize" id="inspectorResize" role="separator" aria-orientation="vertical"></div>
+        <section class="gdm-panel" id="inspectorPanel" data-panel-id="inspector" aria-label="Inspector">
+          <header class="gdm-panel-header">
+            <span class="gdm-panel-title">Inspector</span>
+            <span class="gdm-panel-actions">
+              <button type="button" class="gdm-panel-button" id="inspectorCollapseButton" title="Collapse" aria-label="Collapse Inspector">−</button>
+              <button type="button" class="gdm-panel-button" id="inspectorCloseButton" title="Hide" aria-label="Hide Inspector">×</button>
+            </span>
+          </header>
+          <div class="gdm-panel-body">
+            <div class="planar-inspector">
+              <div class="planar-inspector-tabs">
+                <span class="segmented" id="inspectorModeButtons" aria-label="Inspector format">
+                  <button type="button" data-inspector-tab="json" class="active">JSON</button>
+                  <button type="button" data-inspector-tab="svg">SVG</button>
+                </span>
+                <button type="button" id="copyInspectorButton">Copy</button>
+              </div>
+              <div class="planar-inspector-pane" id="jsonPane">
+                <div class="planar-inspector-meta" id="jsonMetric">Pending</div>
+                <pre id="jsonText"></pre>
+              </div>
+              <div class="planar-inspector-pane" id="svgPane" hidden>
+                <div class="planar-inspector-meta" id="svgMetric">Pending</div>
+                <pre id="svgText"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
 
-      <article class="panel text-panel">
-        <header>
-          <h2>SVG Export</h2>
-          <span class="metric" id="svgMetric">pending</span>
-        </header>
-        <pre id="svgText"></pre>
-      </article>
-    </section>
-  </main>
-  <img class="watermark" src="/tests/wasm/vendor/wn/logo.svg" alt="" aria-hidden="true">
+    <footer class="planar-status demo-status">
+      <span id="status">Loading WASM...</span>
+      <span id="statusTelemetry">Ready</span>
+    </footer>
+  </div>
 
   <script id="planarDemoApp">
     const requestMagic = "GMPBRQ01";
@@ -307,26 +89,76 @@
     let activeDrag = null;
     let inputDragWindowListenersAttached = false;
     let solveQueued = false;
+    let latestExportSvg = "";
+    let activePresetId = "default";
+    let activeInspectorTab = "json";
+    let inspectorState = "hidden";
+    let inspectorWidth = 340;
+    const railWidth = 28;
 
-    const sample = {
-      commonSubtract: [
-        rect(1.0, 0.75, 2.25, 2.0),
-        circleRing(5.05, 2.85, 0.48, 32),
-      ],
-      finalClip: [],
-      jobs: [
-        {
-          subject: [
-            roundedRect(0.0, 0.0, 4.3, 3.1, 0.42, 8),
-            rect(3.2, 1.2, 7.2, 4.35),
-            roundedRect(1.45, 2.75, 5.55, 5.45, 0.55, 10),
+    function buildPreset(id) {
+      if (id === "pads") {
+        return {
+          commonSubtract: [
+            circleRing(2.1, 2.0, 0.52, 32),
+            circleRing(5.1, 2.0, 0.52, 32),
           ],
-          localSubtract: [
-            roundedRect(4.52, 2.25, 5.78, 3.45, 0.22, 8),
+          finalClip: [],
+          jobs: [
+            {
+              subject: [
+                roundedRect(0.4, 0.6, 3.8, 3.4, 0.55, 10),
+                roundedRect(3.4, 0.6, 6.8, 3.4, 0.55, 10),
+                rect(2.4, 1.35, 4.8, 2.65),
+              ],
+              localSubtract: [
+                roundedRect(3.05, 1.55, 4.15, 2.45, 0.18, 6),
+              ],
+            },
           ],
-        },
-      ],
-    };
+        };
+      }
+      if (id === "rings") {
+        return {
+          commonSubtract: [
+            circleRing(3.0, 3.0, 1.15, 40),
+          ],
+          finalClip: [],
+          jobs: [
+            {
+              subject: [
+                circleRing(3.0, 3.0, 2.55, 48),
+                roundedRect(4.4, 2.2, 6.8, 3.8, 0.35, 8),
+              ],
+              localSubtract: [
+                circleRing(5.65, 3.0, 0.42, 28),
+              ],
+            },
+          ],
+        };
+      }
+      return {
+        commonSubtract: [
+          rect(1.0, 0.75, 2.25, 2.0),
+          circleRing(5.05, 2.85, 0.48, 32),
+        ],
+        finalClip: [],
+        jobs: [
+          {
+            subject: [
+              roundedRect(0.0, 0.0, 4.3, 3.1, 0.42, 8),
+              rect(3.2, 1.2, 7.2, 4.35),
+              roundedRect(1.45, 2.75, 5.55, 5.45, 0.55, 10),
+            ],
+            localSubtract: [
+              roundedRect(4.52, 2.25, 5.78, 3.45, 0.22, 8),
+            ],
+          },
+        ],
+      };
+    }
+
+    let sample = buildPreset("default");
 
     function rect(minX, minY, maxX, maxY) {
       return [
@@ -587,14 +419,6 @@
       return shapes;
     }
 
-    function collectInputRings() {
-      const shapes = inputShapes();
-      return shapes.reduce((rings, shape) => {
-        rings[shape.kind].push(shape.ring);
-        return rings;
-      }, { subject: [], subtract: [] });
-    }
-
     function collectOutputRings(result) {
       const rings = [];
       for (const job of result.jobs || []) {
@@ -662,11 +486,6 @@
         .join("");
       return `
         <svg viewBox="${box.minX} ${box.minY} ${box.width} ${box.height}" role="img" aria-label="Input subject and subtract rings">
-          <style>
-            .grid line { stroke: var(--grid); stroke-width: 0.015; }
-            .subject { fill: var(--subject-fill); stroke: var(--subject); stroke-width: 0.06; }
-            .subtract { fill: var(--subtract-fill); stroke: var(--subtract); stroke-width: 0.06; stroke-dasharray: 0.16 0.1; }
-          </style>
           <g class="grid">${gridLines(bounds)}</g>
           ${paths}
         </svg>`;
@@ -832,12 +651,6 @@
       }).join("");
       return `
         <svg viewBox="${box.minX} ${box.minY} ${box.width} ${box.height}" role="img" aria-label="Fused output outline and hole rings">
-          <style>
-            .grid line { stroke: var(--grid); stroke-width: 0.015; }
-            .region-fill { fill: var(--result-fill); stroke: none; }
-            .region-edge { fill: none; stroke: var(--result); stroke-width: 0.07; }
-            .hole-edge { fill: var(--hole-fill); stroke: var(--subtract); stroke-width: 0.055; }
-          </style>
           <g class="grid">${gridLines(bounds)}</g>
           ${regionPaths}
         </svg>`;
@@ -850,7 +663,7 @@
       const regions = (result.jobs || []).flatMap((job) => job.regions || []);
       const paths = regions.map((region) => {
         const path = [region.outline, ...(region.holes || [])].map(ringPath).join(" ");
-        return `  <path d="${path}" fill="#cfe8db" stroke="#1d7a52" stroke-width="0.07" fill-rule="evenodd"/>`;
+        return `  <path d="${path}" fill="#fff1e6" stroke="#b45309" stroke-width="0.07" fill-rule="evenodd"/>`;
       }).join("\n");
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${formatNumber(box.minX)} ${formatNumber(box.minY)} ${formatNumber(box.width)} ${formatNumber(box.height)}">\n${paths}\n</svg>`;
     }
@@ -870,15 +683,26 @@
       document.getElementById(id).innerHTML = value;
     }
 
-    function summarize(result, requestBytes, jsonText, elapsedMs, module) {
+    function pluralize(count, singular, plural) {
+      return `${count} ${count === 1 ? singular : plural}`;
+    }
+
+    function summarize(result, jsonText, exportSvg, elapsedMs, module) {
       const job = result.jobs && result.jobs[0] ? result.jobs[0] : {};
       const regionCount = (job.regions || []).length;
       const holeCount = (job.regions || []).reduce((sum, region) => sum + (region.holes || []).length, 0);
+      const inputCount = inputShapes().length;
       const version = module.ccall("geometer_version_string", "string", [], []);
-      const abi = module.ccall("geometer_abi_version", "number", [], []);
-      setText("status", `${version} ABI ${abi}\nrequest ${requestBytes.length} B - JSON ${jsonText.length} B\nsolve ${elapsedMs.toFixed(2)} ms`);
-      setText("resultMetric", `${regionCount} region, ${holeCount} holes, area ${formatNumber(job.area_mm2 || 0)} mm^2`);
-      setText("jsonMetric", `${result.schema || "schema"} - ${jsonText.length} bytes`);
+      const areaText = Number(job.area_mm2 || 0).toFixed(2);
+      const ringSummary = `${pluralize(regionCount, "ring", "rings")}, ${pluralize(holeCount, "hole", "holes")}`;
+      setText(
+        "status",
+        `Geometer ${version} · solve ${elapsedMs.toFixed(2)} ms · ${ringSummary}`,
+      );
+      setText("statusTelemetry", `${pluralize(inputCount, "input ring", "input rings")} · area ${areaText} mm²`);
+      setText("resultMetric", `Fused Output · ${ringSummary} · ${areaText} mm²`);
+      setText("jsonMetric", `JSON · ${jsonText.length.toLocaleString()} bytes`);
+      setText("svgMetric", `SVG · ${exportSvg.length.toLocaleString()} bytes`);
     }
 
     function renderSolution() {
@@ -893,26 +717,155 @@
         throw new Error(response.error || `geometer returned ${response.code}`);
       }
       const result = JSON.parse(response.value);
-      const exportSvg = makeExportSvg(result);
+      latestExportSvg = makeExportSvg(result);
       document.getElementById("jsonText").classList.remove("error");
+      document.getElementById("exportSvgButton").disabled = !latestExportSvg;
       setHtml("resultSvg", makeResultSvg(result));
       setText("jsonText", JSON.stringify(result, null, 2));
-      setText("svgText", exportSvg);
-      setText("svgMetric", `${exportSvg.length} bytes`);
-      summarize(result, requestBytes, response.value, elapsedMs, geometerModule);
+      setText("svgText", latestExportSvg);
+      summarize(result, response.value, latestExportSvg, elapsedMs, geometerModule);
+    }
+
+    function applyInspectorLayout() {
+      const workspace = document.getElementById("planarWorkspace");
+      const dock = document.getElementById("inspectorDock");
+      const panel = document.getElementById("inspectorPanel");
+      const railTab = document.getElementById("inspectorRailTab");
+      const collapseButton = document.getElementById("inspectorCollapseButton");
+      const visible = inspectorState !== "hidden";
+      const collapsed = inspectorState === "collapsed";
+      dock.hidden = !visible;
+      dock.style.width = `${inspectorWidth}px`;
+      panel.classList.toggle("collapsed", collapsed);
+      railTab.classList.toggle("active", visible);
+      railTab.setAttribute("aria-expanded", String(inspectorState === "open"));
+      collapseButton.textContent = collapsed ? "+" : "−";
+      collapseButton.title = collapsed ? "Expand" : "Collapse";
+      workspace.style.setProperty("--gdm-content-right", `${visible ? inspectorWidth + railWidth : railWidth}px`);
+    }
+
+    function setInspectorState(nextState) {
+      inspectorState = nextState;
+      applyInspectorLayout();
+    }
+
+    function setInspectorTab(tab) {
+      activeInspectorTab = tab === "svg" ? "svg" : "json";
+      document.getElementById("jsonPane").hidden = activeInspectorTab !== "json";
+      document.getElementById("svgPane").hidden = activeInspectorTab !== "svg";
+      document.querySelectorAll("#inspectorModeButtons button[data-inspector-tab]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.inspectorTab === activeInspectorTab);
+      });
+    }
+
+    function exportCurrentSvg() {
+      if (!latestExportSvg) {
+        return;
+      }
+      const blob = new Blob([`${latestExportSvg}\n`], { type: "image/svg+xml" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `planar-rings-${activePresetId}.svg`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    }
+
+    function wireControls() {
+      const presetSelect = document.getElementById("presetSelect");
+      presetSelect.addEventListener("change", () => {
+        activePresetId = presetSelect.value;
+        sample = buildPreset(activePresetId);
+        renderInput();
+        renderSolution();
+      });
+
+      document.getElementById("resetSampleButton").addEventListener("click", () => {
+        sample = buildPreset(activePresetId);
+        renderInput();
+        renderSolution();
+      });
+
+      document.getElementById("exportSvgButton").addEventListener("click", exportCurrentSvg);
+
+      document.getElementById("inspectorRailTab").addEventListener("click", () => {
+        setInspectorState(inspectorState === "open" ? "hidden" : "open");
+      });
+      document.getElementById("inspectorCollapseButton").addEventListener("click", () => {
+        setInspectorState(inspectorState === "collapsed" ? "open" : "collapsed");
+      });
+      document.getElementById("inspectorCloseButton").addEventListener("click", () => {
+        setInspectorState("hidden");
+      });
+
+      document.getElementById("inspectorModeButtons").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-inspector-tab]");
+        if (button) {
+          setInspectorTab(button.dataset.inspectorTab);
+        }
+      });
+
+      document.getElementById("copyInspectorButton").addEventListener("click", async () => {
+        const sourceId = activeInspectorTab === "svg" ? "svgText" : "jsonText";
+        const content = document.getElementById(sourceId).textContent || "";
+        const button = document.getElementById("copyInspectorButton");
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(content);
+            button.textContent = "Copied";
+            window.setTimeout(() => {
+              button.textContent = "Copy";
+            }, 1200);
+          }
+        } catch (_error) {
+          button.textContent = "Copy failed";
+          window.setTimeout(() => {
+            button.textContent = "Copy";
+          }, 1200);
+        }
+      });
+
+      const resizeHandle = document.getElementById("inspectorResize");
+      resizeHandle.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        const startX = event.clientX;
+        const startWidth = inspectorWidth;
+        document.body.style.cursor = "col-resize";
+        document.body.style.userSelect = "none";
+        const onMove = (moveEvent) => {
+          const delta = startX - moveEvent.clientX;
+          inspectorWidth = Math.max(240, Math.min(640, startWidth + delta));
+          applyInspectorLayout();
+        };
+        const onUp = () => {
+          document.body.style.cursor = "";
+          document.body.style.userSelect = "";
+          document.removeEventListener("pointermove", onMove);
+          document.removeEventListener("pointerup", onUp);
+          document.removeEventListener("pointercancel", onUp);
+        };
+        document.addEventListener("pointermove", onMove);
+        document.addEventListener("pointerup", onUp);
+        document.addEventListener("pointercancel", onUp);
+      });
+
+      applyInspectorLayout();
+      setInspectorTab("json");
     }
 
     async function main() {
+      wireControls();
       renderInput();
       try {
         geometerModule = await loadGeometer();
         renderSolution();
       } catch (error) {
         const message = error && error.stack ? error.stack : String(error);
-        setText("status", "failed");
+        setText("status", `Error: ${error && error.message ? error.message : String(error)}`);
         setText("jsonText", message);
         setText("svgText", "");
         document.getElementById("jsonText").classList.add("error");
+        setInspectorState("open");
       }
     }
 

@@ -6,10 +6,12 @@ import {
   decodeIpcWelcomeA0Json,
   decodeOperationOutcomeA0Json,
   decodeOperationOutcomeB0Json,
+  decodeOperationOutcomeC0Json,
   encodeIpcHelloA0Json,
   encodeIpcReasonA0Json,
   encodeIpcRequestA0Json,
   encodeIpcRequestB0Json,
+  encodeIpcRequestC0Json,
   encodeMeshCollectionA0Json,
 } from "./generated/codecs.js";
 import type {
@@ -20,12 +22,14 @@ import type {
   IpcOperationDeclarationA0,
   IpcRequestValueA0,
   IpcRequestValueB0,
+  IpcRequestValueC0,
   IpcShutdownAckA0,
   IpcWelcomeA0,
   MeshCollectionA0,
   MeshHlrProjectionRequestB0,
   OperationOutcomeA0,
   OperationOutcomeB0,
+  OperationOutcomeC0,
 } from "./generated/contracts.js";
 import {
   NORMALIZED_CONTRACT_CATALOG_SHA256,
@@ -78,7 +82,7 @@ export interface GeometerIpcConnectOptionsA0 {
 
 export interface GeometerIpcOperationResponseA0 {
   readonly requestId: bigint;
-  readonly outcome: OperationOutcomeA0 | OperationOutcomeB0;
+  readonly outcome: OperationOutcomeA0 | OperationOutcomeB0 | OperationOutcomeC0;
   readonly attachments: readonly GeometerIpcAttachment[];
 }
 
@@ -185,20 +189,29 @@ export class GeometerIpcClientA0 {
 
   start(
     operation: OperationIdentity,
-    request: IpcRequestValueA0 | IpcRequestValueB0,
+    request: IpcRequestValueA0 | IpcRequestValueB0 | IpcRequestValueC0,
     attachments: readonly GeometerIpcAttachment[] = [],
   ): GeometerIpcCallA0 {
     if (this.state !== "running") {
       throw new GeometerIpcClientError("Geometer IPC connection is not accepting requests.");
     }
     const declaration = negotiatedOperation(this.welcome, operation);
-    const b0 = requestContractUsesB0(declaration.request_contract);
-    if (!b0) {
+    const c0 = requestContractUsesC0(declaration.request_contract);
+    const b0 = !c0 && requestContractUsesB0(declaration.request_contract);
+    if (c0) {
+      if ((request as { readonly schema?: string }).schema !== declaration.request_contract) {
+        throw new GeometerIpcClientError(
+          "C0 request payload contract does not match the negotiated operation declaration.",
+        );
+      }
+    } else if (b0) {
+      if ((request as { readonly schema?: string }).schema !== declaration.request_contract) {
+        throw new GeometerIpcClientError(
+          "B0 request payload contract does not match the negotiated operation declaration.",
+        );
+      }
+    } else {
       validateIpcRequestOperationPair({ operation, request: request as IpcRequestValueA0 });
-    } else if ((request as { readonly schema?: string }).schema !== declaration.request_contract) {
-      throw new GeometerIpcClientError(
-        "B0 request payload contract does not match the negotiated operation declaration.",
-      );
     }
     try {
       attachments = attachments.map((attachment) => ({
@@ -217,9 +230,11 @@ export class GeometerIpcClientA0 {
     const requestId = this.allocateRequestId();
     const frame = {
       attachments,
-      json: b0
-        ? encodeIpcRequestB0Json({ operation, request: request as IpcRequestValueB0 })
-        : encodeIpcRequestA0Json({ operation, request: request as IpcRequestValueA0 }),
+      json: c0
+        ? encodeIpcRequestC0Json({ operation, request: request as IpcRequestValueC0 })
+        : b0
+          ? encodeIpcRequestB0Json({ operation, request: request as IpcRequestValueB0 })
+          : encodeIpcRequestA0Json({ operation, request: request as IpcRequestValueA0 }),
       kind: 3 as const,
       requestId,
     };
@@ -242,7 +257,7 @@ export class GeometerIpcClientA0 {
 
   async execute(
     operation: OperationIdentity,
-    request: IpcRequestValueA0 | IpcRequestValueB0,
+    request: IpcRequestValueA0 | IpcRequestValueB0 | IpcRequestValueC0,
     attachments: readonly GeometerIpcAttachment[] = [],
   ): Promise<GeometerIpcOperationResponseA0> {
     return this.start(operation, request, attachments).response;
@@ -526,14 +541,17 @@ export class GeometerIpcClientA0 {
 
   private acceptResponse(frame: GeometerIpcFrame): void {
     const pending = requiredPending(this.pending, frame.requestId);
-    const b0 = resultContractUsesB0(pending.declaration.result_contract);
-    const outcome = b0
-      ? decodeOperationOutcomeB0Json(frame.json)
-      : decodeOperationOutcomeA0Json(frame.json);
+    const c0 = resultContractUsesC0(pending.declaration.result_contract);
+    const b0 = !c0 && resultContractUsesB0(pending.declaration.result_contract);
+    const outcome = c0
+      ? decodeOperationOutcomeC0Json(frame.json)
+      : b0
+        ? decodeOperationOutcomeB0Json(frame.json)
+        : decodeOperationOutcomeA0Json(frame.json);
     if (outcome.operation !== pending.operation) {
       throw new GeometerIpcProtocolError("Operation response identity does not match its request.");
     }
-    if (!b0) {
+    if (!c0 && !b0) {
       validateIpcOutcomeOperationPair(outcome as OperationOutcomeA0);
     }
     validateAttachments(
@@ -600,12 +618,38 @@ const B0_RESULT_CONTRACTS = new Set([
   "geometry.hlr_projection.result.b0",
 ]);
 
+const C0_REQUEST_CONTRACTS = new Set([
+  "geometry.model_illustration.request.c0",
+  "geometry.model_illustration_geometry.request.c0",
+  "geometry.mesh_illustration.request.c0",
+  "geometry.mesh_illustration_geometry.request.c0",
+  "geometry.mesh_hlr_projection.request.c0",
+  "geometry.model_hlr_projection.request.c0",
+]);
+
+const C0_RESULT_CONTRACTS = new Set([
+  "geometry.model_illustration.result.c0",
+  "geometry.model_illustration_geometry.result.c0",
+  "geometry.mesh_illustration.result.c0",
+  "geometry.mesh_illustration_geometry.result.c0",
+  "geometry.hlr_projection.result.c0",
+  "geometry.model_hlr_projection.result.c0",
+]);
+
 function requestContractUsesB0(contract: string): boolean {
   return B0_REQUEST_CONTRACTS.has(contract);
 }
 
 function resultContractUsesB0(contract: string): boolean {
   return B0_RESULT_CONTRACTS.has(contract);
+}
+
+function requestContractUsesC0(contract: string): boolean {
+  return C0_REQUEST_CONTRACTS.has(contract);
+}
+
+function resultContractUsesC0(contract: string): boolean {
+  return C0_RESULT_CONTRACTS.has(contract);
 }
 
 function validateWelcome(welcome: IpcWelcomeA0, runtimeTarget: "portable" | "native"): void {

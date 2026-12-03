@@ -1,19 +1,19 @@
 {
   "artifact": {
     "name": "geometer",
-    "sha256": "6bb676735020dbf8b264bad39f8aaef7225c4be99d1efb73bab950bf927590fc"
+    "sha256": "2b580b056534ec40e075f5ed7334b842c25adc796c5cb2bed0ed50631c4bc13f"
   },
   "build": {
     "arch": "arm64",
     "build_type": "Release",
-    "c_abi_version": 20261203,
+    "c_abi_version": 20261204,
     "compiler": {
       "authority": "cmake_compiler_id_and_version",
       "id": "AppleClang",
       "version": "17.0.0.17000013"
     },
     "generator": "Ninja",
-    "geometer_version": "2026.12.3",
+    "geometer_version": "2026.12.4",
     "occt": {
       "authority": "geometer_occt_profile_verified",
       "profile_sha256": "fd0720e021020e7a43ba2f239450ab535e64c5dd702094965519e608d2fffeff",
@@ -24,7 +24,7 @@
     "platform": "macos",
     "source": {
       "authority": "git_head_and_source_worktree_excluding_dist_build_deps_out",
-      "revision": "8efaf317b63c228e377ef6d334f7a3c1eca83189",
+      "revision": "56f2aa15a6a40a979a554e824b5d971b62126b59",
       "tree_state": "clean"
     }
   },

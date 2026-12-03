@@ -3,7 +3,7 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), geolocation=(), microphone=()
   Cache-Control: no-cache
-  Content-Security-Policy: default-src 'none'; script-src 'wasm-unsafe-eval' blob: 'sha256-1hry+KJL/gwjbYoLsaTxyRk6S3HPzbrcljewehQ/PNU=' 'sha256-iAkFT4CyO98AF3rfT4+eYLDeoMf9BjpGBh2721LMMOM='; worker-src blob:; style-src 'unsafe-inline'; connect-src data: blob:; img-src data: blob:; font-src data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'wasm-unsafe-eval' blob: 'sha256-1hry+KJL/gwjbYoLsaTxyRk6S3HPzbrcljewehQ/PNU=' 'sha256-D3F4yf6vp2jE4dDivraU2W87YDHHlF8f8dP+eV2hKeA='; worker-src blob:; style-src 'unsafe-inline'; connect-src data: blob:; img-src data: blob:; font-src data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
 
 /index.html
   Cache-Control: no-cache

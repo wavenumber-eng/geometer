@@ -1,7 +1,7 @@
 {
   "artifact": {
     "name": "geometer.exe",
-    "sha256": "33382ccee035e622bcafbb8c33ada85a93233499de4e6fd6601d58ddc7606164"
+    "sha256": "6b7b09fc56d4f4f38078d7697ec135cbd6d65d130a30bb5eb7c628cca13737bf"
   },
   "build": {
     "arch": "x64",
@@ -10,7 +10,7 @@
     "compiler": {
       "authority": "cmake_compiler_id_and_version",
       "id": "MSVC",
-      "version": "19.44.35221.0"
+      "version": "19.44.35230.0"
     },
     "generator": "Ninja",
     "geometer_version": "2026.12.4",
@@ -24,8 +24,8 @@
     "platform": "windows",
     "source": {
       "authority": "git_head_and_source_worktree_excluding_dist_build_deps_out",
-      "revision": "36ad3833f50a244fea61b7afb65b25762b3ec2ea",
-      "tree_state": "dirty"
+      "revision": "56f2aa15a6a40a979a554e824b5d971b62126b59",
+      "tree_state": "clean"
     }
   },
   "producer": {

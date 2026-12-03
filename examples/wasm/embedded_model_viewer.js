@@ -7,6 +7,7 @@ import {
   buildCompoundPathD,
   buildProjectionViews,
   extendBoundsFromGeometry,
+  projectBoundingSphereFrame,
   summarizeModeGeometry,
 } from "./hlr_projection_views.js";
 
@@ -28,8 +29,10 @@ const state = {
   projectionRequests: new Map(),
   nextProjectionRequestId: 1,
   projectionCache: new Map(),
+  modelBoundsCache: new Map(),
   displayedProjection: null,
   displayedViewId: null,
+  displayedTightViewBox: null,
   svgStyleEl: null,
   stepCache: new Map(),
   uploadedObjectUrls: [],
@@ -837,6 +840,7 @@ async function loadProjection(model, viewId, opts, backend) {
     opts,
   );
   markWorkerModelCached(key);
+  if (workerResult.modelBounds) state.modelBoundsCache.set(key, workerResult.modelBounds);
   const projection = workerResult.projection;
   if (cacheable) state.projectionCache.set(cacheKey, projection);
   return {
@@ -953,17 +957,35 @@ function drawProjection(projection, viewId = state.viewId, mode = state.mode) {
     bounds.maxX = 1;
     bounds.maxY = 1;
   }
-  const width = Math.max(bounds.maxX - bounds.minX, 1);
-  const height = Math.max(bounds.maxY - bounds.minY, 1);
-  const pad = Math.max(width, height) * 0.08;
+  const tightWidth = Math.max(bounds.maxX - bounds.minX, 1e-6);
+  const tightHeight = Math.max(bounds.maxY - bounds.minY, 1e-6);
+  const tightPad = Math.max(tightWidth, tightHeight) * 0.08;
+  const tightViewBox = [
+    bounds.minX - tightPad,
+    bounds.minY - tightPad,
+    tightWidth + tightPad * 2,
+    tightHeight + tightPad * 2,
+  ];
+
+  const frameViewSpec =
+    Array.isArray(viewGeometry.direction) && Array.isArray(viewGeometry.up)
+      ? { direction: viewGeometry.direction, up: viewGeometry.up, mirrorX }
+      : viewSpec;
+  const modelBounds = state.selectedModel
+    ? state.modelBoundsCache.get(modelCacheKey(state.selectedModel))
+    : null;
+  const fixedFrame = projectBoundingSphereFrame(modelBounds, frameViewSpec, 1.08);
 
   const svg = els.projectionSvg;
   state.displayedProjection = projection;
   state.displayedViewId = viewId;
+  state.displayedTightViewBox = tightViewBox;
   svg.replaceChildren();
   svg.setAttribute(
     "viewBox",
-    `${bounds.minX - pad} ${bounds.minY - pad} ${width + pad * 2} ${height + pad * 2}`,
+    fixedFrame
+      ? `${fixedFrame.minX} ${fixedFrame.minY} ${fixedFrame.width} ${fixedFrame.height}`
+      : tightViewBox.join(" "),
   );
 
   const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
@@ -1011,11 +1033,15 @@ function exportCurrentSvg() {
   if (!state.exportReady || !state.selectedModel) return;
   const source = els.projectionSvg;
   const clone = source.cloneNode(true);
-  const viewBox = (clone.getAttribute("viewBox") || "0 0 1 1").split(/\s+/).map(Number);
+  const tightViewBox = state.displayedTightViewBox;
+  const viewBox = tightViewBox
+    ? tightViewBox
+    : (clone.getAttribute("viewBox") || "0 0 1 1").split(/\s+/).map(Number);
+  if (tightViewBox) clone.setAttribute("viewBox", tightViewBox.join(" "));
   clone.removeAttribute("id");
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  clone.setAttribute("width", `${Math.max(viewBox[2] || 1, 1)}mm`);
-  clone.setAttribute("height", `${Math.max(viewBox[3] || 1, 1)}mm`);
+  clone.setAttribute("width", `${Math.max(viewBox[2] || 1, 1e-3)}mm`);
+  clone.setAttribute("height", `${Math.max(viewBox[3] || 1, 1e-3)}mm`);
   const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
   title.textContent = `${state.selectedModel.name} - ${state.viewId} ${state.mode}`;
   clone.prepend(title);

@@ -22,7 +22,7 @@ PRODUCTION_TEST_TARGETS = (
     "illustration_composition",
     "runtime",
 )
-WN_DEV_STD = ("uvx", "--from", "wn-dev-std==2026.9.8", "wn-dev-std")
+WN_DEV_STD = ("uvx", "--from", "wn-dev-std==2026.10.26", "wn-dev-std")
 
 
 def run(*args: str, cwd: Path = ROOT) -> None:

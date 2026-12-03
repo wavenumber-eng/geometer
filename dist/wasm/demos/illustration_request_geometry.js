@@ -200,6 +200,7 @@ export function computePreviewFitBounds(root, viewportWidth, viewportHeight) {
     root.updateMatrixWorld(true);
     let bounds = new THREE.Box3().setFromObject(root);
     const center = bounds.getCenter(new THREE.Vector3());
+    const uncenteredCenter = center.clone().sub(root.position);
     root.position.sub(center);
     root.updateMatrixWorld(true);
     bounds = new THREE.Box3().setFromObject(root);
@@ -208,7 +209,51 @@ export function computePreviewFitBounds(root, viewportWidth, viewportHeight) {
     const radius = Math.max(sphere.radius, Math.max(size.x, size.y, size.z) * 0.5, 0.001);
     const aspect = Math.max(viewportWidth, 1) / Math.max(viewportHeight, 1);
     const halfHeight = (radius * 1.35) / Math.min(1, aspect);
-    return { radius, halfHeight };
+    return {
+        radius,
+        halfHeight,
+        sphereMm: {
+            centerMm: [uncenteredCenter.x * 1000, uncenteredCenter.y * 1000, uncenteredCenter.z * 1000],
+            radiusMm: Math.max(radius * 1000, 1e-3),
+        },
+    };
+}
+function dot3(a, b) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+function cross3(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+function normalize3(value) {
+    if (value.length < 3)
+        return null;
+    const x = value[0] ?? 0;
+    const y = value[1] ?? 0;
+    const z = value[2] ?? 0;
+    const length = Math.hypot(x, y, z);
+    if (!Number.isFinite(length) || length <= 1e-15)
+        return null;
+    return [x / length, y / length, z / length];
+}
+export function projectModelSphereFrame(sphereMm, view, marginScale = 1.1) {
+    if (!sphereMm || !view || !(sphereMm.radiusMm > 0))
+        return undefined;
+    const direction = normalize3(view.direction);
+    const requestedUp = normalize3(view.up);
+    if (!direction || !requestedUp)
+        return undefined;
+    const right = normalize3(cross3(requestedUp, direction));
+    if (!right)
+        return undefined;
+    const orthoUp = normalize3(cross3(direction, right));
+    if (!orthoUp)
+        return undefined;
+    const mirror = view.mirror_x === true ? -1 : 1;
+    return {
+        centerX: mirror * dot3(sphereMm.centerMm, right),
+        centerY: dot3(sphereMm.centerMm, orthoUp),
+        halfSpan: Math.max(sphereMm.radiusMm * marginScale, 1e-3),
+    };
 }
 export function canvasHasContent(canvas) {
     const sample = document.createElement("canvas");

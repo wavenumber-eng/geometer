@@ -218,14 +218,36 @@ export function buildNativeGeometrySvgElement(geometry, title, display) {
     const transparentBackground = display?.transparentBackground ?? geometry.presentation.transparent_background;
     const widthScale = display?.widthScale ?? 1;
     const bounds = geometry.bounds;
-    const minX = bounds ? bounds.min[0] : -1;
-    const minY = bounds ? bounds.min[1] : -1;
-    const maxX = bounds ? bounds.max[0] : 1;
-    const maxY = bounds ? bounds.max[1] : 1;
-    const width = Math.max(maxX - minX, 1e-9);
-    const height = Math.max(maxY - minY, 1e-9);
-    const pad = bounds ? geometry.presentation.padding : 0.1;
-    root.setAttribute("viewBox", `${minX - pad} ${-maxY - pad} ${width + 2 * pad} ${height + 2 * pad}`);
+    const fixed = display?.fixedFrame;
+    const useFixedFrame = fixed !== undefined &&
+        Number.isFinite(fixed.centerX) &&
+        Number.isFinite(fixed.centerY) &&
+        Number.isFinite(fixed.halfSpan) &&
+        fixed.halfSpan > 0;
+    let viewMinX;
+    let viewMinY;
+    let viewWidth;
+    let viewHeight;
+    if (useFixedFrame) {
+        viewMinX = fixed.centerX - fixed.halfSpan;
+        viewMinY = -fixed.centerY - fixed.halfSpan;
+        viewWidth = fixed.halfSpan * 2;
+        viewHeight = fixed.halfSpan * 2;
+    }
+    else {
+        const minX = bounds ? bounds.min[0] : -1;
+        const minY = bounds ? bounds.min[1] : -1;
+        const maxX = bounds ? bounds.max[0] : 1;
+        const maxY = bounds ? bounds.max[1] : 1;
+        const width = Math.max(maxX - minX, 1e-9);
+        const height = Math.max(maxY - minY, 1e-9);
+        const pad = bounds ? geometry.presentation.padding : 0.1;
+        viewMinX = minX - pad;
+        viewMinY = -maxY - pad;
+        viewWidth = width + 2 * pad;
+        viewHeight = height + 2 * pad;
+    }
+    root.setAttribute("viewBox", `${viewMinX} ${viewMinY} ${viewWidth} ${viewHeight}`);
     const titleElement = document.createElementNS(SVG_NS, "title");
     titleElement.textContent = title;
     root.append(titleElement);
@@ -234,10 +256,10 @@ export function buildNativeGeometrySvgElement(geometry, title, display) {
     root.append(metadata);
     if (!transparentBackground) {
         const rect = document.createElementNS(SVG_NS, "rect");
-        rect.setAttribute("x", String(minX - pad));
-        rect.setAttribute("y", String(-maxY - pad));
-        rect.setAttribute("width", String(width + 2 * pad));
-        rect.setAttribute("height", String(height + 2 * pad));
+        rect.setAttribute("x", String(viewMinX));
+        rect.setAttribute("y", String(viewMinY));
+        rect.setAttribute("width", String(viewWidth));
+        rect.setAttribute("height", String(viewHeight));
         rect.setAttribute("fill", background);
         root.append(rect);
     }
@@ -324,12 +346,28 @@ export function renderNativeGeometryCanvas(context, geometry, display) {
     const bounds = geometry.bounds;
     if (geometry.empty || !bounds)
         return 0;
-    const width = Math.max(bounds.max[0] - bounds.min[0], 1e-9);
-    const height = Math.max(bounds.max[1] - bounds.min[1], 1e-9);
-    const pad = geometry.presentation.padding;
-    const scale = Math.min(canvas.width / (width + 2 * pad), canvas.height / (height + 2 * pad));
-    const offsetX = (canvas.width - width * scale) / 2 - bounds.min[0] * scale;
-    const offsetY = (canvas.height - height * scale) / 2 + bounds.max[1] * scale;
+    const fixed = display?.fixedFrame;
+    let scale;
+    let offsetX;
+    let offsetY;
+    if (fixed !== undefined &&
+        Number.isFinite(fixed.centerX) &&
+        Number.isFinite(fixed.centerY) &&
+        Number.isFinite(fixed.halfSpan) &&
+        fixed.halfSpan > 0) {
+        const span = fixed.halfSpan * 2;
+        scale = Math.min(canvas.width / span, canvas.height / span);
+        offsetX = canvas.width / 2 - fixed.centerX * scale;
+        offsetY = canvas.height / 2 + fixed.centerY * scale;
+    }
+    else {
+        const width = Math.max(bounds.max[0] - bounds.min[0], 1e-9);
+        const height = Math.max(bounds.max[1] - bounds.min[1], 1e-9);
+        const pad = geometry.presentation.padding;
+        scale = Math.min(canvas.width / (width + 2 * pad), canvas.height / (height + 2 * pad));
+        offsetX = (canvas.width - width * scale) / 2 - bounds.min[0] * scale;
+        offsetY = (canvas.height - height * scale) / 2 + bounds.max[1] * scale;
+    }
     const mapPoint = (value) => [
         offsetX + value[0] * scale,
         offsetY - value[1] * scale,

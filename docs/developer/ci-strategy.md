@@ -21,7 +21,7 @@ uv run --group dev rack run --all
 uv run pytest tests\L99_release -q
 npm run check:contracts
 npm run check:docs
-uvx --from wn-dev-std==2026.9.8 wn-dev-std check . --format json
+uvx --from wn-dev-std==2026.10.26 wn-dev-std check . --format json
 ```
 
 The native build runs CTest's `production` label by default. Set

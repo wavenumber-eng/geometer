@@ -1,4 +1,22 @@
 [[artifacts]]
+id = "appz-native-development-output"
+kind = "transient_output"
+paths = ["out/appz/build-*/**", "out/appz/dist/**", "out/appz/validation/**"]
+tracked = "forbidden"
+produced_by = "scripts/appz_build.py over existing locked OCCT, native CMake and attestation"
+included_in_release = "never directly; separate reviewed Appz packaging qualifies exact bytes"
+retention = "owned local build cache and helper pair retained for the active developer/package checkpoint"
+
+[[artifacts]]
+id = "appz-native-local-packages"
+kind = "package_distribution"
+paths = ["out/appz/packages/**"]
+tracked = "forbidden"
+produced_by = "scripts/appz_package.py reusing the existing native ZIP writer, license inputs and source attestation"
+included_in_release = "local review candidates only; remote trust and promotion remain separately owned"
+retention = "retain through local package review; these are separate from evictable compiler caches"
+
+[[artifacts]]
 id = "committed-distribution-artifacts"
 kind = "runtime_binary"
 paths = ["dist/**"]
@@ -42,7 +60,7 @@ kind = "release_evidence"
 paths = ["out/release-candidate/**", "out/geometer-release-inventory-*.json"]
 tracked = "forbidden"
 produced_by = "the manual Build Release Candidate workflow from one reviewed source revision and one immutable OCCT lock"
-included_in_release = "exact inventoried native archives, wheels, static SDKs, WASM, checksums, and provenance are promoted without rebuilding"
+included_in_release = "exact inventoried native archives, the Windows static-CRT helper archive, wheels, static SDKs, WASM, checksums, and provenance are promoted without rebuilding"
 retention = "the qualified GitHub Actions artifact is retained for 30 days; promoted bytes are retained by the immutable GitHub Release and PyPI"
 
 [[artifacts]]

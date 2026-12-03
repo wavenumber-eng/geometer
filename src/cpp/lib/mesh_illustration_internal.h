@@ -111,10 +111,24 @@ struct Line
     std::size_t order = 0;
 };
 
+struct ArcCommand
+{
+    Vec2 start;
+    Vec2 end;
+    Vec2 center;
+    double radius = 0;
+    double extent_rad = 0;
+    bool ccw = true;
+    bool full_circle = false;
+    std::string color;
+    double width = 0;
+};
+
 struct Commands
 {
     std::vector<Surface> surfaces;
     std::vector<Line> lines;
+    std::vector<ArcCommand> arcs;
     contracts::MeshIllustrationRenderStats stats;
 };
 
@@ -139,7 +153,8 @@ struct PreparedIllustration
 PreparedIllustration prepare_illustration(const IllustrationInputView& input,
                                           const contracts::HlrProjectionResultA0* hlr,
                                           std::size_t max_candidate_comparisons = unlimited_work,
-                                          std::size_t max_drawing_commands = unlimited_work);
+                                          std::size_t max_drawing_commands = unlimited_work,
+                                          bool allow_hlr_arcs = false);
 
 PreparedIllustration prepare_illustration(const contracts::MeshIllustrationInputA0& input,
                                           const contracts::HlrProjectionResultA0* hlr,
@@ -156,7 +171,7 @@ std::string safe_illustration_color(const std::string& text);
 
 void append_hlr(const IllustrationInputView& input, const contracts::HlrProjectionResultA0& hlr,
                 const Scene& scene, const Style& style, Commands& commands,
-                struct WorkBudget& budget);
+                struct WorkBudget& budget, bool allow_arcs = false);
 
 struct ResourceLimit : std::runtime_error
 {
@@ -233,8 +248,13 @@ std::vector<TriangleCommand> order_triangles(const std::vector<TriangleCommand>&
 Surface triangle_surface(const TriangleCommand& command);
 std::vector<Surface> fuse_triangles(const std::vector<TriangleCommand>& commands,
                                     const Bounds& bounds, bool layer_materials, WorkBudget& budget);
+struct CurveFitOptions;
+
 Commands render_commands(const Scene& scene, const Style& style, WorkBudget& budget);
 std::string render_svg(const Scene& scene, const Style& style, const Commands& commands,
                        const contracts::MeshIllustrationSvgOptions& options,
                        const char* result_schema = "geometry.mesh_illustration.result.a0");
+std::string render_svg_with_curves(const Scene& scene, const Style& style, const Commands& commands,
+                                   const contracts::MeshIllustrationSvgOptions& options,
+                                   const char* result_schema, const CurveFitOptions& curves);
 } // namespace geometer::illustration_detail

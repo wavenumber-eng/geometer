@@ -23,6 +23,11 @@ const char* operation_catalog_json()
         "contract\":\"geometry.hlr_projection.result.b0\",\"input_attachments\":[{\"name\":\"mesh_"
         "collection\",\"required\":true,\"media_types\":[\"application/"
         "vnd.wavenumber.geometer.mesh-collection+json\"],\"max_bytes\":268435456}],\"output_"
+        "attachments\":[],\"runtime_dispatch\":\"logical_dto\"},{\"identity\":\"geometry.mesh_hlr_"
+        "projection.c0\",\"request_contract\":\"geometry.mesh_hlr_projection.request.c0\",\"result_"
+        "contract\":\"geometry.hlr_projection.result.c0\",\"input_attachments\":[{\"name\":\"mesh_"
+        "collection\",\"required\":true,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.mesh-collection+json\"],\"max_bytes\":268435456}],\"output_"
         "attachments\":[],\"runtime_dispatch\":\"logical_dto\"},{\"identity\":\"geometry.mesh_"
         "illustration_geometry.a0\",\"request_contract\":\"geometry.mesh_illustration_geometry."
         "request.a0\",\"result_contract\":\"geometry.mesh_illustration_geometry.result.a0\","
@@ -44,6 +49,16 @@ const char* operation_catalog_json()
         "attachments\":[{\"name\":\"illustration_geometry\",\"required\":true,\"media_types\":["
         "\"application/"
         "vnd.wavenumber.geometer.illustration-geometry+json\"],\"max_bytes\":268435456}],\"runtime_"
+        "dispatch\":\"logical_dto\"},{\"identity\":\"geometry.mesh_illustration_geometry.c0\","
+        "\"request_contract\":\"geometry.mesh_illustration_geometry.request.c0\",\"result_"
+        "contract\":\"geometry.mesh_illustration_geometry.result.c0\",\"input_attachments\":[{"
+        "\"name\":\"hlr_projection\",\"required\":false,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.hlr-projection+json\"],\"max_bytes\":67108864},{\"name\":\"mesh_"
+        "collection\",\"required\":true,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.mesh-collection+json\"],\"max_bytes\":268435456}],\"output_"
+        "attachments\":[{\"name\":\"illustration_geometry\",\"required\":true,\"media_types\":["
+        "\"application/"
+        "vnd.wavenumber.geometer.illustration-geometry+json\"],\"max_bytes\":268435456}],\"runtime_"
         "dispatch\":\"logical_dto\"},{\"identity\":\"geometry.mesh_illustration.a0\",\"request_"
         "contract\":\"geometry.mesh_illustration.request.a0\",\"result_contract\":\"geometry.mesh_"
         "illustration.result.a0\",\"input_attachments\":[{\"name\":\"hlr_projection\",\"required\":"
@@ -58,6 +73,13 @@ const char* operation_catalog_json()
         "vnd.wavenumber.geometer.hlr-projection+json\"],\"max_bytes\":67108864},{\"name\":\"mesh_"
         "collection\",\"required\":true,\"media_types\":[\"application/"
         "vnd.wavenumber.geometer.mesh-collection+json\"],\"max_bytes\":268435456}],\"output_"
+        "attachments\":[],\"runtime_dispatch\":\"logical_dto\"},{\"identity\":\"geometry.mesh_"
+        "illustration.c0\",\"request_contract\":\"geometry.mesh_illustration.request.c0\",\"result_"
+        "contract\":\"geometry.mesh_illustration.result.c0\",\"input_attachments\":[{\"name\":"
+        "\"hlr_projection\",\"required\":false,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.hlr-projection+json\"],\"max_bytes\":67108864},{\"name\":\"mesh_"
+        "collection\",\"required\":true,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.mesh-collection+json\"],\"max_bytes\":268435456}],\"output_"
         "attachments\":[],\"runtime_dispatch\":\"logical_dto\"},{\"identity\":\"geometry.model_"
         "bounds.a0\",\"request_contract\":\"geometry.model_bounds.options.a0\",\"result_contract\":"
         "\"geometry.model_bounds.a0\",\"input_attachments\":[{\"name\":\"model\",\"required\":true,"
@@ -67,6 +89,11 @@ const char* operation_catalog_json()
         "\"geometry.hlr_projection.options.a0\",\"result_contract\":\"geometry.hlr_projection."
         "result.a0\",\"input_attachments\":[{\"name\":\"model\",\"required\":true,\"media_types\":["
         "\"application/step\",\"model/"
+        "step\"],\"max_bytes\":268435456}],\"output_attachments\":[],\"runtime_dispatch\":"
+        "\"logical_dto\"},{\"identity\":\"geometry.model_hlr_projection.c0\",\"request_contract\":"
+        "\"geometry.model_hlr_projection.request.c0\",\"result_contract\":\"geometry.model_hlr_"
+        "projection.result.c0\",\"input_attachments\":[{\"name\":\"model\",\"required\":true,"
+        "\"media_types\":[\"application/step\",\"model/"
         "step\"],\"max_bytes\":268435456}],\"output_attachments\":[],\"runtime_dispatch\":"
         "\"logical_dto\"},{\"identity\":\"geometry.model_illustration_geometry.a0\",\"request_"
         "contract\":\"geometry.model_illustration_geometry.request.a0\",\"result_contract\":"
@@ -82,6 +109,13 @@ const char* operation_catalog_json()
         "step\"],\"max_bytes\":268435456}],\"output_attachments\":[{\"name\":\"illustration_"
         "geometry\",\"required\":true,\"media_types\":[\"application/"
         "vnd.wavenumber.geometer.illustration-geometry+json\"],\"max_bytes\":268435456}],\"runtime_"
+        "dispatch\":\"logical_dto\"},{\"identity\":\"geometry.model_illustration_geometry.c0\","
+        "\"request_contract\":\"geometry.model_illustration_geometry.request.c0\",\"result_"
+        "contract\":\"geometry.model_illustration_geometry.result.c0\",\"input_attachments\":[{"
+        "\"name\":\"model\",\"required\":false,\"media_types\":[\"application/step\",\"model/"
+        "step\"],\"max_bytes\":268435456}],\"output_attachments\":[{\"name\":\"illustration_"
+        "geometry\",\"required\":true,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.illustration-geometry+json\"],\"max_bytes\":268435456}],\"runtime_"
         "dispatch\":\"logical_dto\"},{\"identity\":\"geometry.model_illustration.a0\",\"request_"
         "contract\":\"geometry.model_illustration.request.a0\",\"result_contract\":\"geometry."
         "model_illustration.result.a0\",\"input_attachments\":[{\"name\":\"model\",\"required\":"
@@ -90,6 +124,11 @@ const char* operation_catalog_json()
         "\"logical_dto\"},{\"identity\":\"geometry.model_illustration.b0\",\"request_contract\":"
         "\"geometry.model_illustration.request.b0\",\"result_contract\":\"geometry.model_"
         "illustration.result.b0\",\"input_attachments\":[{\"name\":\"model\",\"required\":false,"
+        "\"media_types\":[\"application/step\",\"model/"
+        "step\"],\"max_bytes\":268435456}],\"output_attachments\":[],\"runtime_dispatch\":"
+        "\"logical_dto\"},{\"identity\":\"geometry.model_illustration.c0\",\"request_contract\":"
+        "\"geometry.model_illustration.request.c0\",\"result_contract\":\"geometry.model_"
+        "illustration.result.c0\",\"input_attachments\":[{\"name\":\"model\",\"required\":false,"
         "\"media_types\":[\"application/step\",\"model/"
         "step\"],\"max_bytes\":268435456}],\"output_attachments\":[],\"runtime_dispatch\":"
         "\"logical_dto\"},{\"identity\":\"geometry.model_tessellation.a0\",\"request_contract\":"
@@ -127,6 +166,11 @@ const char* native_operation_catalog_json()
         "contract\":\"geometry.hlr_projection.result.b0\",\"input_attachments\":[{\"name\":\"mesh_"
         "collection\",\"required\":true,\"media_types\":[\"application/"
         "vnd.wavenumber.geometer.mesh-collection+json\"],\"max_bytes\":268435456}],\"output_"
+        "attachments\":[],\"runtime_dispatch\":\"logical_dto\"},{\"identity\":\"geometry.mesh_hlr_"
+        "projection.c0\",\"request_contract\":\"geometry.mesh_hlr_projection.request.c0\",\"result_"
+        "contract\":\"geometry.hlr_projection.result.c0\",\"input_attachments\":[{\"name\":\"mesh_"
+        "collection\",\"required\":true,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.mesh-collection+json\"],\"max_bytes\":268435456}],\"output_"
         "attachments\":[],\"runtime_dispatch\":\"logical_dto\"},{\"identity\":\"geometry.mesh_"
         "illustration_geometry.a0\",\"request_contract\":\"geometry.mesh_illustration_geometry."
         "request.a0\",\"result_contract\":\"geometry.mesh_illustration_geometry.result.a0\","
@@ -148,6 +192,16 @@ const char* native_operation_catalog_json()
         "attachments\":[{\"name\":\"illustration_geometry\",\"required\":true,\"media_types\":["
         "\"application/"
         "vnd.wavenumber.geometer.illustration-geometry+json\"],\"max_bytes\":268435456}],\"runtime_"
+        "dispatch\":\"logical_dto\"},{\"identity\":\"geometry.mesh_illustration_geometry.c0\","
+        "\"request_contract\":\"geometry.mesh_illustration_geometry.request.c0\",\"result_"
+        "contract\":\"geometry.mesh_illustration_geometry.result.c0\",\"input_attachments\":[{"
+        "\"name\":\"hlr_projection\",\"required\":false,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.hlr-projection+json\"],\"max_bytes\":67108864},{\"name\":\"mesh_"
+        "collection\",\"required\":true,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.mesh-collection+json\"],\"max_bytes\":268435456}],\"output_"
+        "attachments\":[{\"name\":\"illustration_geometry\",\"required\":true,\"media_types\":["
+        "\"application/"
+        "vnd.wavenumber.geometer.illustration-geometry+json\"],\"max_bytes\":268435456}],\"runtime_"
         "dispatch\":\"logical_dto\"},{\"identity\":\"geometry.mesh_illustration.a0\",\"request_"
         "contract\":\"geometry.mesh_illustration.request.a0\",\"result_contract\":\"geometry.mesh_"
         "illustration.result.a0\",\"input_attachments\":[{\"name\":\"hlr_projection\",\"required\":"
@@ -162,6 +216,13 @@ const char* native_operation_catalog_json()
         "vnd.wavenumber.geometer.hlr-projection+json\"],\"max_bytes\":67108864},{\"name\":\"mesh_"
         "collection\",\"required\":true,\"media_types\":[\"application/"
         "vnd.wavenumber.geometer.mesh-collection+json\"],\"max_bytes\":268435456}],\"output_"
+        "attachments\":[],\"runtime_dispatch\":\"logical_dto\"},{\"identity\":\"geometry.mesh_"
+        "illustration.c0\",\"request_contract\":\"geometry.mesh_illustration.request.c0\",\"result_"
+        "contract\":\"geometry.mesh_illustration.result.c0\",\"input_attachments\":[{\"name\":"
+        "\"hlr_projection\",\"required\":false,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.hlr-projection+json\"],\"max_bytes\":67108864},{\"name\":\"mesh_"
+        "collection\",\"required\":true,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.mesh-collection+json\"],\"max_bytes\":268435456}],\"output_"
         "attachments\":[],\"runtime_dispatch\":\"logical_dto\"},{\"identity\":\"geometry.model_"
         "bounds.a0\",\"request_contract\":\"geometry.model_bounds.options.a0\",\"result_contract\":"
         "\"geometry.model_bounds.a0\",\"input_attachments\":[{\"name\":\"model\",\"required\":true,"
@@ -171,6 +232,11 @@ const char* native_operation_catalog_json()
         "\"geometry.hlr_projection.options.a0\",\"result_contract\":\"geometry.hlr_projection."
         "result.a0\",\"input_attachments\":[{\"name\":\"model\",\"required\":true,\"media_types\":["
         "\"application/step\",\"model/"
+        "step\"],\"max_bytes\":268435456}],\"output_attachments\":[],\"runtime_dispatch\":"
+        "\"logical_dto\"},{\"identity\":\"geometry.model_hlr_projection.c0\",\"request_contract\":"
+        "\"geometry.model_hlr_projection.request.c0\",\"result_contract\":\"geometry.model_hlr_"
+        "projection.result.c0\",\"input_attachments\":[{\"name\":\"model\",\"required\":true,"
+        "\"media_types\":[\"application/step\",\"model/"
         "step\"],\"max_bytes\":268435456}],\"output_attachments\":[],\"runtime_dispatch\":"
         "\"logical_dto\"},{\"identity\":\"geometry.model_illustration_geometry.a0\",\"request_"
         "contract\":\"geometry.model_illustration_geometry.request.a0\",\"result_contract\":"
@@ -186,6 +252,13 @@ const char* native_operation_catalog_json()
         "step\"],\"max_bytes\":268435456}],\"output_attachments\":[{\"name\":\"illustration_"
         "geometry\",\"required\":true,\"media_types\":[\"application/"
         "vnd.wavenumber.geometer.illustration-geometry+json\"],\"max_bytes\":268435456}],\"runtime_"
+        "dispatch\":\"logical_dto\"},{\"identity\":\"geometry.model_illustration_geometry.c0\","
+        "\"request_contract\":\"geometry.model_illustration_geometry.request.c0\",\"result_"
+        "contract\":\"geometry.model_illustration_geometry.result.c0\",\"input_attachments\":[{"
+        "\"name\":\"model\",\"required\":false,\"media_types\":[\"application/step\",\"model/"
+        "step\"],\"max_bytes\":268435456}],\"output_attachments\":[{\"name\":\"illustration_"
+        "geometry\",\"required\":true,\"media_types\":[\"application/"
+        "vnd.wavenumber.geometer.illustration-geometry+json\"],\"max_bytes\":268435456}],\"runtime_"
         "dispatch\":\"logical_dto\"},{\"identity\":\"geometry.model_illustration.a0\",\"request_"
         "contract\":\"geometry.model_illustration.request.a0\",\"result_contract\":\"geometry."
         "model_illustration.result.a0\",\"input_attachments\":[{\"name\":\"model\",\"required\":"
@@ -194,6 +267,11 @@ const char* native_operation_catalog_json()
         "\"logical_dto\"},{\"identity\":\"geometry.model_illustration.b0\",\"request_contract\":"
         "\"geometry.model_illustration.request.b0\",\"result_contract\":\"geometry.model_"
         "illustration.result.b0\",\"input_attachments\":[{\"name\":\"model\",\"required\":false,"
+        "\"media_types\":[\"application/step\",\"model/"
+        "step\"],\"max_bytes\":268435456}],\"output_attachments\":[],\"runtime_dispatch\":"
+        "\"logical_dto\"},{\"identity\":\"geometry.model_illustration.c0\",\"request_contract\":"
+        "\"geometry.model_illustration.request.c0\",\"result_contract\":\"geometry.model_"
+        "illustration.result.c0\",\"input_attachments\":[{\"name\":\"model\",\"required\":false,"
         "\"media_types\":[\"application/step\",\"model/"
         "step\"],\"max_bytes\":268435456}],\"output_attachments\":[],\"runtime_dispatch\":"
         "\"logical_dto\"},{\"identity\":\"geometry.model_tessellation.a0\",\"request_contract\":"
@@ -263,50 +341,193 @@ const char* native_operation_catalog_json()
 
 const char* normalized_contract_catalog_sha256()
 {
-    return "c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032";
+    return "916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6";
 }
+
+namespace
+{
+
+struct OperationAttachmentDecl
+{
+    const char* operation_id;
+    const char* attachment_name;
+    const char* media_type;
+};
+
+struct OperationAttachmentSpec
+{
+    const char* operation_id;
+    const char* attachment_name;
+    std::size_t max_bytes;
+    const char* primary_media_type;
+};
+
+constexpr OperationAttachmentDecl kOutputAttachmentDecls[] = {
+    {"geometry.mesh_illustration_geometry.a0", "illustration_geometry",
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.mesh_illustration_geometry.b0", "illustration_geometry",
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.mesh_illustration_geometry.c0", "illustration_geometry",
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.model_illustration_geometry.a0", "illustration_geometry",
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.model_illustration_geometry.b0", "illustration_geometry",
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.model_illustration_geometry.c0", "illustration_geometry",
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.model_tessellation.a0", "mesh_collection",
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.step_topology.checkpoint_edit_journal.a0", "edit_journal",
+     "application/vnd.wavenumber.geometer.step-topology-edit-journal"},
+    {"geometry.step_topology.inspect.a0", "topology_table",
+     "application/vnd.wavenumber.geometer.step-topology-table"},
+    {"geometry.step_topology.render.a0", "glb", "model/gltf-binary"},
+    {"geometry.step_topology.render.a0", "topology_binding_table",
+     "application/vnd.wavenumber.geometer.step-topology-binding-table"},
+};
+
+constexpr OperationAttachmentDecl kInputAttachmentDecls[] = {
+    {"geometry.mesh_hlr_projection.a0", "mesh",
+     "application/vnd.wavenumber.geometer.indexed-triangle-mesh"},
+    {"geometry.mesh_hlr_projection.b0", "mesh_collection",
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_hlr_projection.c0", "mesh_collection",
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration_geometry.a0", "hlr_projection",
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration_geometry.a0", "mesh_collection",
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration_geometry.b0", "hlr_projection",
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration_geometry.b0", "mesh_collection",
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration_geometry.c0", "hlr_projection",
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration_geometry.c0", "mesh_collection",
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration.a0", "hlr_projection",
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration.a0", "mesh_collection",
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration.b0", "hlr_projection",
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration.b0", "mesh_collection",
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration.c0", "hlr_projection",
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration.c0", "mesh_collection",
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.model_bounds.a0", "model", "application/step"},
+    {"geometry.model_bounds.a0", "model", "model/step"},
+    {"geometry.model_hlr_projection.a0", "model", "application/step"},
+    {"geometry.model_hlr_projection.a0", "model", "model/step"},
+    {"geometry.model_hlr_projection.c0", "model", "application/step"},
+    {"geometry.model_hlr_projection.c0", "model", "model/step"},
+    {"geometry.model_illustration_geometry.a0", "model", "application/step"},
+    {"geometry.model_illustration_geometry.a0", "model", "model/step"},
+    {"geometry.model_illustration_geometry.b0", "model", "application/step"},
+    {"geometry.model_illustration_geometry.b0", "model", "model/step"},
+    {"geometry.model_illustration_geometry.c0", "model", "application/step"},
+    {"geometry.model_illustration_geometry.c0", "model", "model/step"},
+    {"geometry.model_illustration.a0", "model", "application/step"},
+    {"geometry.model_illustration.a0", "model", "model/step"},
+    {"geometry.model_illustration.b0", "model", "application/step"},
+    {"geometry.model_illustration.b0", "model", "model/step"},
+    {"geometry.model_illustration.c0", "model", "application/step"},
+    {"geometry.model_illustration.c0", "model", "model/step"},
+    {"geometry.model_tessellation.a0", "model", "application/step"},
+    {"geometry.model_tessellation.a0", "model", "model/step"},
+    {"geometry.step_topology.open.a0", "step", "application/step"},
+    {"geometry.step_topology.open.a0", "step", "model/step"},
+    {"geometry.step_topology.restore.a0", "source", "application/step"},
+    {"geometry.step_topology.restore.a0", "source", "model/step"},
+    {"geometry.step_topology.restore.a0", "state_artifact",
+     "application/vnd.wavenumber.geometer.step-topology-edit-journal"},
+};
+
+constexpr OperationAttachmentSpec kInputAttachmentSpecs[] = {
+    {"geometry.mesh_hlr_projection.a0", "mesh", 268435456U,
+     "application/vnd.wavenumber.geometer.indexed-triangle-mesh"},
+    {"geometry.mesh_hlr_projection.b0", "mesh_collection", 268435456U,
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_hlr_projection.c0", "mesh_collection", 268435456U,
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration_geometry.a0", "hlr_projection", 67108864U,
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration_geometry.a0", "mesh_collection", 268435456U,
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration_geometry.b0", "hlr_projection", 67108864U,
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration_geometry.b0", "mesh_collection", 268435456U,
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration_geometry.c0", "hlr_projection", 67108864U,
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration_geometry.c0", "mesh_collection", 268435456U,
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration.a0", "hlr_projection", 67108864U,
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration.a0", "mesh_collection", 268435456U,
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration.b0", "hlr_projection", 67108864U,
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration.b0", "mesh_collection", 268435456U,
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.mesh_illustration.c0", "hlr_projection", 67108864U,
+     "application/vnd.wavenumber.geometer.hlr-projection+json"},
+    {"geometry.mesh_illustration.c0", "mesh_collection", 268435456U,
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.model_bounds.a0", "model", 268435456U, "application/step"},
+    {"geometry.model_hlr_projection.a0", "model", 268435456U, "application/step"},
+    {"geometry.model_hlr_projection.c0", "model", 268435456U, "application/step"},
+    {"geometry.model_illustration_geometry.a0", "model", 268435456U, "application/step"},
+    {"geometry.model_illustration_geometry.b0", "model", 268435456U, "application/step"},
+    {"geometry.model_illustration_geometry.c0", "model", 268435456U, "application/step"},
+    {"geometry.model_illustration.a0", "model", 268435456U, "application/step"},
+    {"geometry.model_illustration.b0", "model", 268435456U, "application/step"},
+    {"geometry.model_illustration.c0", "model", 268435456U, "application/step"},
+    {"geometry.model_tessellation.a0", "model", 268435456U, "application/step"},
+    {"geometry.step_topology.open.a0", "step", 268435456U, "application/step"},
+    {"geometry.step_topology.restore.a0", "source", 268435456U, "application/step"},
+    {"geometry.step_topology.restore.a0", "state_artifact", 67108864U,
+     "application/vnd.wavenumber.geometer.step-topology-edit-journal"},
+};
+
+constexpr OperationAttachmentSpec kOutputAttachmentSpecs[] = {
+    {"geometry.mesh_illustration_geometry.a0", "illustration_geometry", 268435456U,
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.mesh_illustration_geometry.b0", "illustration_geometry", 268435456U,
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.mesh_illustration_geometry.c0", "illustration_geometry", 268435456U,
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.model_illustration_geometry.a0", "illustration_geometry", 268435456U,
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.model_illustration_geometry.b0", "illustration_geometry", 268435456U,
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.model_illustration_geometry.c0", "illustration_geometry", 268435456U,
+     "application/vnd.wavenumber.geometer.illustration-geometry+json"},
+    {"geometry.model_tessellation.a0", "mesh_collection", 268435456U,
+     "application/vnd.wavenumber.geometer.mesh-collection+json"},
+    {"geometry.step_topology.checkpoint_edit_journal.a0", "edit_journal", 67108864U,
+     "application/vnd.wavenumber.geometer.step-topology-edit-journal"},
+    {"geometry.step_topology.inspect.a0", "topology_table", 134217728U,
+     "application/vnd.wavenumber.geometer.step-topology-table"},
+    {"geometry.step_topology.render.a0", "glb", 268435456U, "model/gltf-binary"},
+    {"geometry.step_topology.render.a0", "topology_binding_table", 134217728U,
+     "application/vnd.wavenumber.geometer.step-topology-binding-table"},
+};
+
+} // namespace
 
 bool operation_output_attachment_declared(const std::string& operation_id,
                                           const std::string& attachment_name,
                                           const std::string& media_type)
 {
-    if (operation_id == "geometry.mesh_illustration_geometry.a0" &&
-        attachment_name == "illustration_geometry" &&
-        media_type == "application/vnd.wavenumber.geometer.illustration-geometry+json")
-        return true;
-    if (operation_id == "geometry.mesh_illustration_geometry.b0" &&
-        attachment_name == "illustration_geometry" &&
-        media_type == "application/vnd.wavenumber.geometer.illustration-geometry+json")
-        return true;
-    if (operation_id == "geometry.model_illustration_geometry.a0" &&
-        attachment_name == "illustration_geometry" &&
-        media_type == "application/vnd.wavenumber.geometer.illustration-geometry+json")
-        return true;
-    if (operation_id == "geometry.model_illustration_geometry.b0" &&
-        attachment_name == "illustration_geometry" &&
-        media_type == "application/vnd.wavenumber.geometer.illustration-geometry+json")
-        return true;
-    if (operation_id == "geometry.model_tessellation.a0" && attachment_name == "mesh_collection" &&
-        media_type == "application/vnd.wavenumber.geometer.mesh-collection+json")
-        return true;
-    if (operation_id == "geometry.step_topology.checkpoint_edit_journal.a0" &&
-        attachment_name == "edit_journal" &&
-        media_type == "application/vnd.wavenumber.geometer.step-topology-edit-journal")
-        return true;
-    if (operation_id == "geometry.step_topology.inspect.a0" &&
-        attachment_name == "topology_table" &&
-        media_type == "application/vnd.wavenumber.geometer.step-topology-table")
-        return true;
-    if (operation_id == "geometry.step_topology.render.a0" && attachment_name == "glb" &&
-        media_type == "model/gltf-binary")
-        return true;
-    if (operation_id == "geometry.step_topology.render.a0" &&
-        attachment_name == "topology_binding_table" &&
-        media_type == "application/vnd.wavenumber.geometer.step-topology-binding-table")
-        return true;
-    (void)operation_id;
-    (void)attachment_name;
-    (void)media_type;
+    for (const auto& decl : kOutputAttachmentDecls)
+    {
+        if (operation_id == decl.operation_id && attachment_name == decl.attachment_name &&
+            media_type == decl.media_type)
+            return true;
+    }
     return false;
 }
 
@@ -314,269 +535,56 @@ bool operation_input_attachment_declared(const std::string& operation_id,
                                          const std::string& attachment_name,
                                          const std::string& media_type)
 {
-    if (operation_id == "geometry.mesh_hlr_projection.a0" && attachment_name == "mesh" &&
-        media_type == "application/vnd.wavenumber.geometer.indexed-triangle-mesh")
-        return true;
-    if (operation_id == "geometry.mesh_hlr_projection.b0" && attachment_name == "mesh_collection" &&
-        media_type == "application/vnd.wavenumber.geometer.mesh-collection+json")
-        return true;
-    if (operation_id == "geometry.mesh_illustration_geometry.a0" &&
-        attachment_name == "hlr_projection" &&
-        media_type == "application/vnd.wavenumber.geometer.hlr-projection+json")
-        return true;
-    if (operation_id == "geometry.mesh_illustration_geometry.a0" &&
-        attachment_name == "mesh_collection" &&
-        media_type == "application/vnd.wavenumber.geometer.mesh-collection+json")
-        return true;
-    if (operation_id == "geometry.mesh_illustration_geometry.b0" &&
-        attachment_name == "hlr_projection" &&
-        media_type == "application/vnd.wavenumber.geometer.hlr-projection+json")
-        return true;
-    if (operation_id == "geometry.mesh_illustration_geometry.b0" &&
-        attachment_name == "mesh_collection" &&
-        media_type == "application/vnd.wavenumber.geometer.mesh-collection+json")
-        return true;
-    if (operation_id == "geometry.mesh_illustration.a0" && attachment_name == "hlr_projection" &&
-        media_type == "application/vnd.wavenumber.geometer.hlr-projection+json")
-        return true;
-    if (operation_id == "geometry.mesh_illustration.a0" && attachment_name == "mesh_collection" &&
-        media_type == "application/vnd.wavenumber.geometer.mesh-collection+json")
-        return true;
-    if (operation_id == "geometry.mesh_illustration.b0" && attachment_name == "hlr_projection" &&
-        media_type == "application/vnd.wavenumber.geometer.hlr-projection+json")
-        return true;
-    if (operation_id == "geometry.mesh_illustration.b0" && attachment_name == "mesh_collection" &&
-        media_type == "application/vnd.wavenumber.geometer.mesh-collection+json")
-        return true;
-    if (operation_id == "geometry.model_bounds.a0" && attachment_name == "model" &&
-        media_type == "application/step")
-        return true;
-    if (operation_id == "geometry.model_bounds.a0" && attachment_name == "model" &&
-        media_type == "model/step")
-        return true;
-    if (operation_id == "geometry.model_hlr_projection.a0" && attachment_name == "model" &&
-        media_type == "application/step")
-        return true;
-    if (operation_id == "geometry.model_hlr_projection.a0" && attachment_name == "model" &&
-        media_type == "model/step")
-        return true;
-    if (operation_id == "geometry.model_illustration_geometry.a0" && attachment_name == "model" &&
-        media_type == "application/step")
-        return true;
-    if (operation_id == "geometry.model_illustration_geometry.a0" && attachment_name == "model" &&
-        media_type == "model/step")
-        return true;
-    if (operation_id == "geometry.model_illustration_geometry.b0" && attachment_name == "model" &&
-        media_type == "application/step")
-        return true;
-    if (operation_id == "geometry.model_illustration_geometry.b0" && attachment_name == "model" &&
-        media_type == "model/step")
-        return true;
-    if (operation_id == "geometry.model_illustration.a0" && attachment_name == "model" &&
-        media_type == "application/step")
-        return true;
-    if (operation_id == "geometry.model_illustration.a0" && attachment_name == "model" &&
-        media_type == "model/step")
-        return true;
-    if (operation_id == "geometry.model_illustration.b0" && attachment_name == "model" &&
-        media_type == "application/step")
-        return true;
-    if (operation_id == "geometry.model_illustration.b0" && attachment_name == "model" &&
-        media_type == "model/step")
-        return true;
-    if (operation_id == "geometry.model_tessellation.a0" && attachment_name == "model" &&
-        media_type == "application/step")
-        return true;
-    if (operation_id == "geometry.model_tessellation.a0" && attachment_name == "model" &&
-        media_type == "model/step")
-        return true;
-    if (operation_id == "geometry.step_topology.open.a0" && attachment_name == "step" &&
-        media_type == "application/step")
-        return true;
-    if (operation_id == "geometry.step_topology.open.a0" && attachment_name == "step" &&
-        media_type == "model/step")
-        return true;
-    if (operation_id == "geometry.step_topology.restore.a0" && attachment_name == "source" &&
-        media_type == "application/step")
-        return true;
-    if (operation_id == "geometry.step_topology.restore.a0" && attachment_name == "source" &&
-        media_type == "model/step")
-        return true;
-    if (operation_id == "geometry.step_topology.restore.a0" &&
-        attachment_name == "state_artifact" &&
-        media_type == "application/vnd.wavenumber.geometer.step-topology-edit-journal")
-        return true;
-    (void)operation_id;
-    (void)attachment_name;
-    (void)media_type;
+    for (const auto& decl : kInputAttachmentDecls)
+    {
+        if (operation_id == decl.operation_id && attachment_name == decl.attachment_name &&
+            media_type == decl.media_type)
+            return true;
+    }
     return false;
 }
 
 std::size_t operation_input_attachment_max_bytes(const std::string& operation_id,
                                                  const std::string& attachment_name)
 {
-    if (operation_id == "geometry.mesh_hlr_projection.a0" && attachment_name == "mesh")
-        return 268435456U;
-    if (operation_id == "geometry.mesh_hlr_projection.b0" && attachment_name == "mesh_collection")
-        return 268435456U;
-    if (operation_id == "geometry.mesh_illustration_geometry.a0" &&
-        attachment_name == "hlr_projection")
-        return 67108864U;
-    if (operation_id == "geometry.mesh_illustration_geometry.a0" &&
-        attachment_name == "mesh_collection")
-        return 268435456U;
-    if (operation_id == "geometry.mesh_illustration_geometry.b0" &&
-        attachment_name == "hlr_projection")
-        return 67108864U;
-    if (operation_id == "geometry.mesh_illustration_geometry.b0" &&
-        attachment_name == "mesh_collection")
-        return 268435456U;
-    if (operation_id == "geometry.mesh_illustration.a0" && attachment_name == "hlr_projection")
-        return 67108864U;
-    if (operation_id == "geometry.mesh_illustration.a0" && attachment_name == "mesh_collection")
-        return 268435456U;
-    if (operation_id == "geometry.mesh_illustration.b0" && attachment_name == "hlr_projection")
-        return 67108864U;
-    if (operation_id == "geometry.mesh_illustration.b0" && attachment_name == "mesh_collection")
-        return 268435456U;
-    if (operation_id == "geometry.model_bounds.a0" && attachment_name == "model")
-        return 268435456U;
-    if (operation_id == "geometry.model_hlr_projection.a0" && attachment_name == "model")
-        return 268435456U;
-    if (operation_id == "geometry.model_illustration_geometry.a0" && attachment_name == "model")
-        return 268435456U;
-    if (operation_id == "geometry.model_illustration_geometry.b0" && attachment_name == "model")
-        return 268435456U;
-    if (operation_id == "geometry.model_illustration.a0" && attachment_name == "model")
-        return 268435456U;
-    if (operation_id == "geometry.model_illustration.b0" && attachment_name == "model")
-        return 268435456U;
-    if (operation_id == "geometry.model_tessellation.a0" && attachment_name == "model")
-        return 268435456U;
-    if (operation_id == "geometry.step_topology.open.a0" && attachment_name == "step")
-        return 268435456U;
-    if (operation_id == "geometry.step_topology.restore.a0" && attachment_name == "source")
-        return 268435456U;
-    if (operation_id == "geometry.step_topology.restore.a0" && attachment_name == "state_artifact")
-        return 67108864U;
-    (void)operation_id;
-    (void)attachment_name;
+    for (const auto& spec : kInputAttachmentSpecs)
+    {
+        if (operation_id == spec.operation_id && attachment_name == spec.attachment_name)
+            return spec.max_bytes;
+    }
     return 0U;
 }
 
 const char* operation_input_attachment_primary_media_type(const std::string& operation_id,
                                                           const std::string& attachment_name)
 {
-    if (operation_id == "geometry.mesh_hlr_projection.a0" && attachment_name == "mesh")
-        return "application/vnd.wavenumber.geometer.indexed-triangle-mesh";
-    if (operation_id == "geometry.mesh_hlr_projection.b0" && attachment_name == "mesh_collection")
-        return "application/vnd.wavenumber.geometer.mesh-collection+json";
-    if (operation_id == "geometry.mesh_illustration_geometry.a0" &&
-        attachment_name == "hlr_projection")
-        return "application/vnd.wavenumber.geometer.hlr-projection+json";
-    if (operation_id == "geometry.mesh_illustration_geometry.a0" &&
-        attachment_name == "mesh_collection")
-        return "application/vnd.wavenumber.geometer.mesh-collection+json";
-    if (operation_id == "geometry.mesh_illustration_geometry.b0" &&
-        attachment_name == "hlr_projection")
-        return "application/vnd.wavenumber.geometer.hlr-projection+json";
-    if (operation_id == "geometry.mesh_illustration_geometry.b0" &&
-        attachment_name == "mesh_collection")
-        return "application/vnd.wavenumber.geometer.mesh-collection+json";
-    if (operation_id == "geometry.mesh_illustration.a0" && attachment_name == "hlr_projection")
-        return "application/vnd.wavenumber.geometer.hlr-projection+json";
-    if (operation_id == "geometry.mesh_illustration.a0" && attachment_name == "mesh_collection")
-        return "application/vnd.wavenumber.geometer.mesh-collection+json";
-    if (operation_id == "geometry.mesh_illustration.b0" && attachment_name == "hlr_projection")
-        return "application/vnd.wavenumber.geometer.hlr-projection+json";
-    if (operation_id == "geometry.mesh_illustration.b0" && attachment_name == "mesh_collection")
-        return "application/vnd.wavenumber.geometer.mesh-collection+json";
-    if (operation_id == "geometry.model_bounds.a0" && attachment_name == "model")
-        return "application/step";
-    if (operation_id == "geometry.model_hlr_projection.a0" && attachment_name == "model")
-        return "application/step";
-    if (operation_id == "geometry.model_illustration_geometry.a0" && attachment_name == "model")
-        return "application/step";
-    if (operation_id == "geometry.model_illustration_geometry.b0" && attachment_name == "model")
-        return "application/step";
-    if (operation_id == "geometry.model_illustration.a0" && attachment_name == "model")
-        return "application/step";
-    if (operation_id == "geometry.model_illustration.b0" && attachment_name == "model")
-        return "application/step";
-    if (operation_id == "geometry.model_tessellation.a0" && attachment_name == "model")
-        return "application/step";
-    if (operation_id == "geometry.step_topology.open.a0" && attachment_name == "step")
-        return "application/step";
-    if (operation_id == "geometry.step_topology.restore.a0" && attachment_name == "source")
-        return "application/step";
-    if (operation_id == "geometry.step_topology.restore.a0" && attachment_name == "state_artifact")
-        return "application/vnd.wavenumber.geometer.step-topology-edit-journal";
-    (void)operation_id;
-    (void)attachment_name;
+    for (const auto& spec : kInputAttachmentSpecs)
+    {
+        if (operation_id == spec.operation_id && attachment_name == spec.attachment_name)
+            return spec.primary_media_type;
+    }
     return nullptr;
 }
 
 std::size_t operation_output_attachment_max_bytes(const std::string& operation_id,
                                                   const std::string& attachment_name)
 {
-    if (operation_id == "geometry.mesh_illustration_geometry.a0" &&
-        attachment_name == "illustration_geometry")
-        return 268435456U;
-    if (operation_id == "geometry.mesh_illustration_geometry.b0" &&
-        attachment_name == "illustration_geometry")
-        return 268435456U;
-    if (operation_id == "geometry.model_illustration_geometry.a0" &&
-        attachment_name == "illustration_geometry")
-        return 268435456U;
-    if (operation_id == "geometry.model_illustration_geometry.b0" &&
-        attachment_name == "illustration_geometry")
-        return 268435456U;
-    if (operation_id == "geometry.model_tessellation.a0" && attachment_name == "mesh_collection")
-        return 268435456U;
-    if (operation_id == "geometry.step_topology.checkpoint_edit_journal.a0" &&
-        attachment_name == "edit_journal")
-        return 67108864U;
-    if (operation_id == "geometry.step_topology.inspect.a0" && attachment_name == "topology_table")
-        return 134217728U;
-    if (operation_id == "geometry.step_topology.render.a0" && attachment_name == "glb")
-        return 268435456U;
-    if (operation_id == "geometry.step_topology.render.a0" &&
-        attachment_name == "topology_binding_table")
-        return 134217728U;
-    (void)operation_id;
-    (void)attachment_name;
+    for (const auto& spec : kOutputAttachmentSpecs)
+    {
+        if (operation_id == spec.operation_id && attachment_name == spec.attachment_name)
+            return spec.max_bytes;
+    }
     return 0U;
 }
 
 const char* operation_output_attachment_primary_media_type(const std::string& operation_id,
                                                            const std::string& attachment_name)
 {
-    if (operation_id == "geometry.mesh_illustration_geometry.a0" &&
-        attachment_name == "illustration_geometry")
-        return "application/vnd.wavenumber.geometer.illustration-geometry+json";
-    if (operation_id == "geometry.mesh_illustration_geometry.b0" &&
-        attachment_name == "illustration_geometry")
-        return "application/vnd.wavenumber.geometer.illustration-geometry+json";
-    if (operation_id == "geometry.model_illustration_geometry.a0" &&
-        attachment_name == "illustration_geometry")
-        return "application/vnd.wavenumber.geometer.illustration-geometry+json";
-    if (operation_id == "geometry.model_illustration_geometry.b0" &&
-        attachment_name == "illustration_geometry")
-        return "application/vnd.wavenumber.geometer.illustration-geometry+json";
-    if (operation_id == "geometry.model_tessellation.a0" && attachment_name == "mesh_collection")
-        return "application/vnd.wavenumber.geometer.mesh-collection+json";
-    if (operation_id == "geometry.step_topology.checkpoint_edit_journal.a0" &&
-        attachment_name == "edit_journal")
-        return "application/vnd.wavenumber.geometer.step-topology-edit-journal";
-    if (operation_id == "geometry.step_topology.inspect.a0" && attachment_name == "topology_table")
-        return "application/vnd.wavenumber.geometer.step-topology-table";
-    if (operation_id == "geometry.step_topology.render.a0" && attachment_name == "glb")
-        return "model/gltf-binary";
-    if (operation_id == "geometry.step_topology.render.a0" &&
-        attachment_name == "topology_binding_table")
-        return "application/vnd.wavenumber.geometer.step-topology-binding-table";
-    (void)operation_id;
-    (void)attachment_name;
+    for (const auto& spec : kOutputAttachmentSpecs)
+    {
+        if (operation_id == spec.operation_id && attachment_name == spec.attachment_name)
+            return spec.primary_media_type;
+    }
     return nullptr;
 }
 
@@ -586,26 +594,38 @@ const char* operation_request_contract(const std::string& operation_id)
         return "geometry.hlr_projection.options.a0";
     if (operation_id == "geometry.mesh_hlr_projection.b0")
         return "geometry.mesh_hlr_projection.request.b0";
+    if (operation_id == "geometry.mesh_hlr_projection.c0")
+        return "geometry.mesh_hlr_projection.request.c0";
     if (operation_id == "geometry.mesh_illustration_geometry.a0")
         return "geometry.mesh_illustration_geometry.request.a0";
     if (operation_id == "geometry.mesh_illustration_geometry.b0")
         return "geometry.mesh_illustration_geometry.request.b0";
+    if (operation_id == "geometry.mesh_illustration_geometry.c0")
+        return "geometry.mesh_illustration_geometry.request.c0";
     if (operation_id == "geometry.mesh_illustration.a0")
         return "geometry.mesh_illustration.request.a0";
     if (operation_id == "geometry.mesh_illustration.b0")
         return "geometry.mesh_illustration.request.b0";
+    if (operation_id == "geometry.mesh_illustration.c0")
+        return "geometry.mesh_illustration.request.c0";
     if (operation_id == "geometry.model_bounds.a0")
         return "geometry.model_bounds.options.a0";
     if (operation_id == "geometry.model_hlr_projection.a0")
         return "geometry.hlr_projection.options.a0";
+    if (operation_id == "geometry.model_hlr_projection.c0")
+        return "geometry.model_hlr_projection.request.c0";
     if (operation_id == "geometry.model_illustration_geometry.a0")
         return "geometry.model_illustration_geometry.request.a0";
     if (operation_id == "geometry.model_illustration_geometry.b0")
         return "geometry.model_illustration_geometry.request.b0";
+    if (operation_id == "geometry.model_illustration_geometry.c0")
+        return "geometry.model_illustration_geometry.request.c0";
     if (operation_id == "geometry.model_illustration.a0")
         return "geometry.model_illustration.request.a0";
     if (operation_id == "geometry.model_illustration.b0")
         return "geometry.model_illustration.request.b0";
+    if (operation_id == "geometry.model_illustration.c0")
+        return "geometry.model_illustration.request.c0";
     if (operation_id == "geometry.model_tessellation.a0")
         return "geometry.model_tessellation.request.a0";
     if (operation_id == "geometry.step_topology.apply_logical_groups.a0")
@@ -645,26 +665,38 @@ const char* operation_result_contract(const std::string& operation_id)
         return "geometry.hlr_projection.result.a0";
     if (operation_id == "geometry.mesh_hlr_projection.b0")
         return "geometry.hlr_projection.result.b0";
+    if (operation_id == "geometry.mesh_hlr_projection.c0")
+        return "geometry.hlr_projection.result.c0";
     if (operation_id == "geometry.mesh_illustration_geometry.a0")
         return "geometry.mesh_illustration_geometry.result.a0";
     if (operation_id == "geometry.mesh_illustration_geometry.b0")
         return "geometry.mesh_illustration_geometry.result.b0";
+    if (operation_id == "geometry.mesh_illustration_geometry.c0")
+        return "geometry.mesh_illustration_geometry.result.c0";
     if (operation_id == "geometry.mesh_illustration.a0")
         return "geometry.mesh_illustration.result.a0";
     if (operation_id == "geometry.mesh_illustration.b0")
         return "geometry.mesh_illustration.result.b0";
+    if (operation_id == "geometry.mesh_illustration.c0")
+        return "geometry.mesh_illustration.result.c0";
     if (operation_id == "geometry.model_bounds.a0")
         return "geometry.model_bounds.a0";
     if (operation_id == "geometry.model_hlr_projection.a0")
         return "geometry.hlr_projection.result.a0";
+    if (operation_id == "geometry.model_hlr_projection.c0")
+        return "geometry.model_hlr_projection.result.c0";
     if (operation_id == "geometry.model_illustration_geometry.a0")
         return "geometry.model_illustration_geometry.result.a0";
     if (operation_id == "geometry.model_illustration_geometry.b0")
         return "geometry.model_illustration_geometry.result.b0";
+    if (operation_id == "geometry.model_illustration_geometry.c0")
+        return "geometry.model_illustration_geometry.result.c0";
     if (operation_id == "geometry.model_illustration.a0")
         return "geometry.model_illustration.result.a0";
     if (operation_id == "geometry.model_illustration.b0")
         return "geometry.model_illustration.result.b0";
+    if (operation_id == "geometry.model_illustration.c0")
+        return "geometry.model_illustration.result.c0";
     if (operation_id == "geometry.model_tessellation.a0")
         return "geometry.model_tessellation.result.a0";
     if (operation_id == "geometry.step_topology.apply_logical_groups.a0")
@@ -758,6 +790,26 @@ bool operation_logical_result_matches(const std::string& operation_id,
     return false;
 }
 
+bool operation_logical_result_matches(const std::string& operation_id,
+                                      const contracts::OperationResultValueC0& result)
+{
+    if (operation_id == "geometry.mesh_hlr_projection.c0")
+        return std::holds_alternative<contracts::HlrProjectionResultC0>(result);
+    if (operation_id == "geometry.mesh_illustration_geometry.c0")
+        return std::holds_alternative<contracts::MeshIllustrationGeometryResultC0>(result);
+    if (operation_id == "geometry.mesh_illustration.c0")
+        return std::holds_alternative<contracts::MeshIllustrationResultC0>(result);
+    if (operation_id == "geometry.model_hlr_projection.c0")
+        return std::holds_alternative<contracts::ModelHlrProjectionResultC0>(result);
+    if (operation_id == "geometry.model_illustration_geometry.c0")
+        return std::holds_alternative<contracts::ModelIllustrationGeometryResultC0>(result);
+    if (operation_id == "geometry.model_illustration.c0")
+        return std::holds_alternative<contracts::ModelIllustrationResultC0>(result);
+    (void)operation_id;
+    (void)result;
+    return false;
+}
+
 bool operation_request_value_matches(const std::string& operation_id,
                                      const contracts::IpcRequestValueA0& request)
 {
@@ -820,6 +872,26 @@ bool operation_request_value_matches(const std::string& operation_id,
         return std::holds_alternative<contracts::ModelIllustrationGeometryRequestB0>(request);
     if (operation_id == "geometry.model_illustration.b0")
         return std::holds_alternative<contracts::ModelIllustrationRequestB0>(request);
+    (void)operation_id;
+    (void)request;
+    return false;
+}
+
+bool operation_request_value_matches(const std::string& operation_id,
+                                     const contracts::IpcRequestValueC0& request)
+{
+    if (operation_id == "geometry.mesh_hlr_projection.c0")
+        return std::holds_alternative<contracts::MeshHlrProjectionRequestC0>(request);
+    if (operation_id == "geometry.mesh_illustration_geometry.c0")
+        return std::holds_alternative<contracts::MeshIllustrationGeometryRequestC0>(request);
+    if (operation_id == "geometry.mesh_illustration.c0")
+        return std::holds_alternative<contracts::MeshIllustrationRequestC0>(request);
+    if (operation_id == "geometry.model_hlr_projection.c0")
+        return std::holds_alternative<contracts::ModelHlrProjectionRequestC0>(request);
+    if (operation_id == "geometry.model_illustration_geometry.c0")
+        return std::holds_alternative<contracts::ModelIllustrationGeometryRequestC0>(request);
+    if (operation_id == "geometry.model_illustration.c0")
+        return std::holds_alternative<contracts::ModelIllustrationRequestC0>(request);
     (void)operation_id;
     (void)request;
     return false;
@@ -891,31 +963,63 @@ bool operation_result_value_matches(const std::string& operation_id,
     return false;
 }
 
+bool operation_result_value_matches(const std::string& operation_id,
+                                    const contracts::OperationResultValueC0& result)
+{
+    if (operation_id == "geometry.mesh_hlr_projection.c0")
+        return std::holds_alternative<contracts::HlrProjectionResultC0>(result);
+    if (operation_id == "geometry.mesh_illustration_geometry.c0")
+        return std::holds_alternative<contracts::MeshIllustrationGeometryResultC0>(result);
+    if (operation_id == "geometry.mesh_illustration.c0")
+        return std::holds_alternative<contracts::MeshIllustrationResultC0>(result);
+    if (operation_id == "geometry.model_hlr_projection.c0")
+        return std::holds_alternative<contracts::ModelHlrProjectionResultC0>(result);
+    if (operation_id == "geometry.model_illustration_geometry.c0")
+        return std::holds_alternative<contracts::ModelIllustrationGeometryResultC0>(result);
+    if (operation_id == "geometry.model_illustration.c0")
+        return std::holds_alternative<contracts::ModelIllustrationResultC0>(result);
+    (void)operation_id;
+    (void)result;
+    return false;
+}
+
 std::size_t operation_required_output_attachment_count(const std::string& operation_id)
 {
     if (operation_id == "geometry.mesh_hlr_projection.a0")
         return 0U;
     if (operation_id == "geometry.mesh_hlr_projection.b0")
         return 0U;
+    if (operation_id == "geometry.mesh_hlr_projection.c0")
+        return 0U;
     if (operation_id == "geometry.mesh_illustration_geometry.a0")
         return 1U;
     if (operation_id == "geometry.mesh_illustration_geometry.b0")
+        return 1U;
+    if (operation_id == "geometry.mesh_illustration_geometry.c0")
         return 1U;
     if (operation_id == "geometry.mesh_illustration.a0")
         return 0U;
     if (operation_id == "geometry.mesh_illustration.b0")
         return 0U;
+    if (operation_id == "geometry.mesh_illustration.c0")
+        return 0U;
     if (operation_id == "geometry.model_bounds.a0")
         return 0U;
     if (operation_id == "geometry.model_hlr_projection.a0")
+        return 0U;
+    if (operation_id == "geometry.model_hlr_projection.c0")
         return 0U;
     if (operation_id == "geometry.model_illustration_geometry.a0")
         return 1U;
     if (operation_id == "geometry.model_illustration_geometry.b0")
         return 1U;
+    if (operation_id == "geometry.model_illustration_geometry.c0")
+        return 1U;
     if (operation_id == "geometry.model_illustration.a0")
         return 0U;
     if (operation_id == "geometry.model_illustration.b0")
+        return 0U;
+    if (operation_id == "geometry.model_illustration.c0")
         return 0U;
     if (operation_id == "geometry.model_tessellation.a0")
         return 1U;
@@ -947,9 +1051,13 @@ const char* operation_required_output_attachment_name(const std::string& operati
         return "illustration_geometry";
     if (operation_id == "geometry.mesh_illustration_geometry.b0" && index == 0U)
         return "illustration_geometry";
+    if (operation_id == "geometry.mesh_illustration_geometry.c0" && index == 0U)
+        return "illustration_geometry";
     if (operation_id == "geometry.model_illustration_geometry.a0" && index == 0U)
         return "illustration_geometry";
     if (operation_id == "geometry.model_illustration_geometry.b0" && index == 0U)
+        return "illustration_geometry";
+    if (operation_id == "geometry.model_illustration_geometry.c0" && index == 0U)
         return "illustration_geometry";
     if (operation_id == "geometry.model_tessellation.a0" && index == 0U)
         return "mesh_collection";

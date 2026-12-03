@@ -1228,6 +1228,120 @@ struct IpcRequestB0
     IpcRequestValueB0 request{};
 };
 
+enum class IllustrationLineModeC0
+{
+    lines,
+    arcs,
+    curves,
+};
+
+struct ModelIllustrationLineworkOptionsC0
+{
+    std::optional<FastHlrOptionsA0> fast{};
+    std::optional<double> outline_width_mm{};
+    std::optional<double> detail_width_mm{};
+    std::optional<IllustrationLineModeC0> line_mode{};
+    std::optional<double> arc_tolerance_mm{};
+};
+
+struct ModelIllustrationGeometryRequestC0
+{
+    std::string schema = "geometry.model_illustration_geometry.request.c0";
+    ModelIllustrationSourceA0 source{};
+    MeshIllustrationView view{};
+    std::optional<MeshIllustrationPrepareOptions> prepare{};
+    std::optional<ModelIllustrationLineworkOptionsC0> linework{};
+    std::optional<MeshIllustrationStyleA0> style{};
+    std::optional<ModelIllustrationWorkLimitsA0> work_limits{};
+    std::optional<IllustrationClipping> clipping{};
+};
+
+struct ModelIllustrationRequestC0
+{
+    std::string schema = "geometry.model_illustration.request.c0";
+    ModelIllustrationSourceA0 source{};
+    MeshIllustrationView view{};
+    std::optional<MeshIllustrationPrepareOptions> prepare{};
+    std::optional<ModelIllustrationLineworkOptionsC0> linework{};
+    std::optional<MeshIllustrationStyleA0> style{};
+    std::optional<MeshIllustrationSvgOptions> svg{};
+    std::optional<ModelIllustrationWorkLimitsA0> work_limits{};
+    std::optional<IllustrationClipping> clipping{};
+};
+
+struct IllustrationCurveOptionsC0
+{
+    std::optional<IllustrationLineModeC0> line_mode{};
+    std::optional<double> arc_tolerance_mm{};
+};
+
+struct MeshIllustrationGeometryRequestC0
+{
+    std::string schema = "geometry.mesh_illustration_geometry.request.c0";
+    MeshIllustrationView view{};
+    std::optional<MeshIllustrationPrepareOptions> prepare{};
+    std::optional<MeshIllustrationStyleA0> style{};
+    std::optional<IllustrationClipping> clipping{};
+    std::optional<IllustrationCurveOptionsC0> curves{};
+};
+
+struct MeshIllustrationRequestC0
+{
+    std::string schema = "geometry.mesh_illustration.request.c0";
+    MeshIllustrationView view{};
+    std::optional<MeshIllustrationPrepareOptions> prepare{};
+    std::optional<MeshIllustrationStyleA0> style{};
+    std::optional<MeshIllustrationSvgOptions> svg{};
+    std::optional<IllustrationClipping> clipping{};
+    std::optional<IllustrationCurveOptionsC0> curves{};
+};
+
+struct MeshHlrProjectionRequestC0
+{
+    std::string schema = "geometry.mesh_hlr_projection.request.c0";
+    std::optional<std::vector<HlrViewSpec>> views{};
+    std::optional<bool> output_outline{};
+    std::optional<bool> output_detail{};
+    std::optional<bool> output_bbox{};
+    std::optional<HlrMatrix4x4> model_transform{};
+    std::optional<std::uint32_t> round_digits{};
+    std::optional<FastHlrOptionsA0> fast{};
+    std::optional<IllustrationClipping> clipping{};
+    std::optional<IllustrationCurveOptionsC0> curves{};
+};
+
+struct ModelHlrProjectionRequestC0
+{
+    std::string schema = "geometry.model_hlr_projection.request.c0";
+    std::optional<std::vector<HlrViewSpec>> views{};
+    std::optional<bool> output_outline{};
+    std::optional<bool> output_detail{};
+    std::optional<bool> output_bbox{};
+    std::optional<HlrMatrix4x4> model_transform{};
+    std::optional<bool> strip_root_placement{};
+    std::optional<std::uint32_t> round_digits{};
+    std::optional<HlrProjectionAlgorithm> projection_algorithm{};
+    std::optional<double> mesh_linear_deflection{};
+    std::optional<double> mesh_angular_deflection{};
+    std::optional<bool> mesh_relative{};
+    std::optional<HlrMeshDeflectionMode> mesh_deflection_mode{};
+    std::optional<double> mesh_deflection_coefficient{};
+    std::optional<HlrOutlineAlgorithm> outline_algorithm{};
+    std::optional<FastHlrOptionsA0> fast{};
+    std::optional<IllustrationCurveOptionsC0> curves{};
+};
+
+using IpcRequestValueC0 =
+    std::variant<ModelIllustrationGeometryRequestC0, ModelIllustrationRequestC0,
+                 MeshIllustrationGeometryRequestC0, MeshIllustrationRequestC0,
+                 MeshHlrProjectionRequestC0, ModelHlrProjectionRequestC0>;
+
+struct IpcRequestC0
+{
+    std::string operation{};
+    IpcRequestValueC0 request{};
+};
+
 struct MeshCollectionHlrSource
 {
     std::string kind = "mesh_collection";
@@ -1241,6 +1355,91 @@ struct HlrProjectionResultB0
     bool empty{};
     MeshCollectionHlrSource source{};
     std::vector<HlrProjectedView> views{};
+    HlrProjectionTimings timings{};
+    FragmentMetadata fragment{};
+};
+
+using IllustrationPoint2 = std::vector<double>;
+
+struct IllustrationPathSegmentLineC0
+{
+    std::string kind = "line";
+};
+
+enum class IllustrationArcDirectionC0
+{
+    cw,
+    ccw,
+};
+
+struct IllustrationPathSegmentCircularArcByRadiusC0
+{
+    std::string kind = "circular_arc_by_radius";
+    double radius{};
+    IllustrationArcDirectionC0 direction{};
+    bool major_arc{};
+};
+
+struct IllustrationPathSegmentBezierC0
+{
+    std::string kind = "bezier";
+    std::vector<IllustrationPoint2> control_points{};
+};
+
+using IllustrationPathSegmentC0 =
+    std::variant<IllustrationPathSegmentLineC0, IllustrationPathSegmentCircularArcByRadiusC0,
+                 IllustrationPathSegmentBezierC0>;
+
+struct HlrProjectedPathC0
+{
+    std::vector<IllustrationPoint2> points{};
+    std::vector<IllustrationPathSegmentC0> segs{};
+};
+
+struct ProjectedBezierC0
+{
+    IllustrationPoint2 start{};
+    std::vector<IllustrationPoint2> control_points{};
+    IllustrationPoint2 end{};
+};
+
+struct ProjectedGeometryC0
+{
+    std::vector<ProjectedSegment> segments{};
+    std::vector<ProjectedArc> arcs{};
+    std::vector<ProjectedBezierC0> beziers{};
+    std::vector<HlrProjectedPathC0> paths{};
+    std::optional<ProjectionBounds> bounds{};
+};
+
+struct HlrProjectionModesC0
+{
+    ProjectedGeometryC0 outline{};
+    ProjectedGeometryC0 detail{};
+    ProjectedGeometryC0 bbox{};
+};
+
+struct HlrProjectedViewC0
+{
+    std::string id{};
+    HlrVector3 direction{};
+    HlrVector3 up{};
+    HlrProjectionModesC0 modes{};
+};
+
+struct MeshCollectionHlrSourceC0
+{
+    std::string kind = "mesh_collection";
+    std::string hash{};
+};
+
+struct HlrProjectionResultC0
+{
+    std::string schema = "geometry.hlr_projection.result.c0";
+    std::string units = "mm";
+    bool empty{};
+    MeshCollectionHlrSourceC0 source{};
+    std::vector<HlrProjectedViewC0> views{};
     HlrProjectionTimings timings{};
     FragmentMetadata fragment{};
 };
@@ -1307,6 +1506,28 @@ struct MeshIllustrationResultB0
     std::vector<std::string> warnings{};
 };
 
+struct MeshIllustrationInputC0
+{
+    std::string schema = "geometry.mesh_illustration.input.c0";
+    std::vector<MeshIllustrationMesh> meshes{};
+    MeshIllustrationView view{};
+    std::optional<MeshIllustrationPrepareOptions> prepare{};
+    std::optional<MeshIllustrationStyleA0> style{};
+    std::optional<MeshIllustrationSvgOptions> svg{};
+    std::optional<IllustrationClipping> clipping{};
+    std::optional<IllustrationCurveOptionsC0> curves{};
+};
+
+struct MeshIllustrationResultC0
+{
+    std::string schema = "geometry.mesh_illustration.result.c0";
+    bool empty{};
+    std::string svg{};
+    MeshIllustrationRenderStats stats{};
+    FragmentMetadata fragment{};
+    std::vector<std::string> warnings{};
+};
+
 struct IllustrationGeometryAttachment
 {
     std::string attachment = "illustration_geometry";
@@ -1314,8 +1535,6 @@ struct IllustrationGeometryAttachment
     std::uint32_t byte_length{};
     std::string sha256{};
 };
-
-using IllustrationPoint2 = std::vector<double>;
 
 struct IllustrationGeometryBounds
 {
@@ -1442,6 +1661,84 @@ struct MeshIllustrationGeometryResultB0
     std::vector<std::string> warnings{};
 };
 
+struct IllustrationGeometryAttachmentC0
+{
+    std::string attachment = "illustration_geometry";
+    std::string schema = "geometry.mesh_illustration.geometry.c0";
+    std::uint32_t byte_length{};
+    std::string sha256{};
+};
+
+struct IllustrationRingC0
+{
+    std::vector<IllustrationPoint2> points{};
+    std::optional<std::vector<IllustrationPathSegmentC0>> segs{};
+};
+
+struct IllustrationRegionC0
+{
+    IllustrationRingC0 outer{};
+    std::optional<std::vector<IllustrationRingC0>> holes{};
+};
+
+struct IllustrationGeometryLayerC0
+{
+    std::vector<IllustrationRegionC0> regions{};
+    std::string fill{};
+    double opacity{};
+};
+
+struct IllustrationGeometryPathC0
+{
+    std::vector<IllustrationPoint2> points{};
+    std::vector<IllustrationPathSegmentC0> segs{};
+    std::string color{};
+    double width{};
+};
+
+struct IllustrationGeometrySurfaceC0
+{
+    IllustrationSurfaceKind kind{};
+    std::vector<IllustrationGeometryLayerC0> layers{};
+};
+
+struct MeshIllustrationGeometryC0
+{
+    std::string schema = "geometry.mesh_illustration.geometry.c0";
+    std::string length_unit = "millimeter";
+    bool empty{};
+    MeshIllustrationView view{};
+    std::optional<IllustrationGeometryBounds> bounds{};
+    std::vector<IllustrationGeometrySurfaceC0> surfaces{};
+    std::vector<IllustrationGeometryPathC0> paths{};
+    IllustrationGeometryPresentation presentation{};
+    MeshIllustrationRenderStats stats{};
+    FragmentMetadata fragment{};
+    std::vector<std::string> warnings{};
+};
+
+struct MeshIllustrationGeometryInputC0
+{
+    std::string schema = "geometry.mesh_illustration_geometry.input.c0";
+    std::string length_unit = "millimeter";
+    std::vector<MeshIllustrationMesh> meshes{};
+    MeshIllustrationView view{};
+    std::optional<MeshIllustrationPrepareOptions> prepare{};
+    std::optional<MeshIllustrationStyleA0> style{};
+    std::optional<IllustrationClipping> clipping{};
+    std::optional<IllustrationCurveOptionsC0> curves{};
+};
+
+struct MeshIllustrationGeometryResultC0
+{
+    std::string schema = "geometry.mesh_illustration_geometry.result.c0";
+    bool empty{};
+    IllustrationGeometryAttachmentC0 geometry{};
+    MeshIllustrationRenderStats stats{};
+    FragmentMetadata fragment{};
+    std::vector<std::string> warnings{};
+};
+
 struct ModelBoundsSource
 {
     ModelFormat format{};
@@ -1471,6 +1768,15 @@ struct ModelBoundsResultA0
     ModelBoundsSource source{};
     ModelBoundsValues bounds{};
     ModelBoundsTimings timings{};
+};
+
+struct ModelHlrProjectionResultC0
+{
+    std::string schema = "geometry.model_hlr_projection.result.c0";
+    std::string units = "mm";
+    HlrProjectionSource source{};
+    std::vector<HlrProjectedViewC0> views{};
+    HlrProjectionTimings timings{};
 };
 
 struct AnalyticSourceSummaryA0
@@ -1548,6 +1854,32 @@ struct ModelIllustrationGeometryResultB0
 struct ModelIllustrationResultB0
 {
     std::string schema = "geometry.model_illustration.result.b0";
+    bool empty{};
+    std::string svg{};
+    std::optional<ModelIllustrationBounds3MmA0> bounds_mm{};
+    ModelIllustrationSourceSummaryA0 source{};
+    MeshIllustrationRenderStats stats{};
+    ModelIllustrationTimingsA0 timings{};
+    FragmentMetadata fragment{};
+    std::vector<std::string> warnings{};
+};
+
+struct ModelIllustrationGeometryResultC0
+{
+    std::string schema = "geometry.model_illustration_geometry.result.c0";
+    bool empty{};
+    IllustrationGeometryAttachmentC0 geometry{};
+    std::optional<ModelIllustrationBounds3MmA0> bounds_mm{};
+    ModelIllustrationSourceSummaryA0 source{};
+    MeshIllustrationRenderStats stats{};
+    ModelIllustrationTimingsA0 timings{};
+    FragmentMetadata fragment{};
+    std::vector<std::string> warnings{};
+};
+
+struct ModelIllustrationResultC0
+{
+    std::string schema = "geometry.model_illustration.result.c0";
     bool empty{};
     std::string svg{};
     std::optional<ModelIllustrationBounds3MmA0> bounds_mm{};
@@ -2110,6 +2442,27 @@ struct OperationSuccessB0
 
 using OperationOutcomeB0 = std::variant<OperationSuccessB0, OperationFailureB0>;
 
+struct OperationFailureC0
+{
+    std::string operation{};
+    bool ok = false;
+    std::vector<DiagnosticA0> diagnostics{};
+};
+
+using OperationResultValueC0 =
+    std::variant<ModelIllustrationGeometryResultC0, ModelIllustrationResultC0,
+                 MeshIllustrationGeometryResultC0, MeshIllustrationResultC0, HlrProjectionResultC0,
+                 ModelHlrProjectionResultC0>;
+
+struct OperationSuccessC0
+{
+    std::string operation{};
+    bool ok = true;
+    OperationResultValueC0 result{};
+};
+
+using OperationOutcomeC0 = std::variant<OperationSuccessC0, OperationFailureC0>;
+
 bool decode_json(const unsigned char* data, std::size_t size, DiagnosticA0* value,
                  ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
 bool encode_json(const DiagnosticA0& value, std::string* json, ContractError* error = nullptr);
@@ -2167,6 +2520,10 @@ bool decode_json(const unsigned char* data, std::size_t size, IpcRequestB0* valu
                  ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
 bool encode_json(const IpcRequestB0& value, std::string* json, ContractError* error = nullptr);
 
+bool decode_json(const unsigned char* data, std::size_t size, IpcRequestC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const IpcRequestC0& value, std::string* json, ContractError* error = nullptr);
+
 bool decode_json(const unsigned char* data, std::size_t size, HlrProjectionResultB0* value,
                  ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
 bool encode_json(const HlrProjectionResultB0& value, std::string* json,
@@ -2175,6 +2532,16 @@ bool encode_json(const HlrProjectionResultB0& value, std::string* json,
 bool decode_json(const unsigned char* data, std::size_t size, MeshHlrProjectionRequestB0* value,
                  ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
 bool encode_json(const MeshHlrProjectionRequestB0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size, HlrProjectionResultC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const HlrProjectionResultC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size, MeshHlrProjectionRequestC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const MeshHlrProjectionRequestC0& value, std::string* json,
                  ContractError* error = nullptr);
 
 bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationInputA0* value,
@@ -2205,6 +2572,21 @@ bool encode_json(const MeshIllustrationRequestB0& value, std::string* json,
 bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationResultB0* value,
                  ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
 bool encode_json(const MeshIllustrationResultB0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationInputC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const MeshIllustrationInputC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationRequestC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const MeshIllustrationRequestC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationResultC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const MeshIllustrationResultC0& value, std::string* json,
                  ContractError* error = nullptr);
 
 bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationGeometryA0* value,
@@ -2253,6 +2635,29 @@ bool decode_json(const unsigned char* data, std::size_t size,
 bool encode_json(const MeshIllustrationGeometryResultB0& value, std::string* json,
                  ContractError* error = nullptr);
 
+bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationGeometryC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const MeshIllustrationGeometryC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size,
+                 MeshIllustrationGeometryInputC0* value, ContractError* error = nullptr,
+                 std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const MeshIllustrationGeometryInputC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size,
+                 MeshIllustrationGeometryRequestC0* value, ContractError* error = nullptr,
+                 std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const MeshIllustrationGeometryRequestC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size,
+                 MeshIllustrationGeometryResultC0* value, ContractError* error = nullptr,
+                 std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const MeshIllustrationGeometryResultC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
 bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationRequestA0* value,
                  ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
 bool encode_json(const MeshIllustrationRequestA0& value, std::string* json,
@@ -2266,6 +2671,16 @@ bool encode_json(const ModelBoundsOptionsA0& value, std::string* json,
 bool decode_json(const unsigned char* data, std::size_t size, ModelBoundsResultA0* value,
                  ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
 bool encode_json(const ModelBoundsResultA0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size, ModelHlrProjectionRequestC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const ModelHlrProjectionRequestC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size, ModelHlrProjectionResultC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const ModelHlrProjectionResultC0& value, std::string* json,
                  ContractError* error = nullptr);
 
 bool decode_json(const unsigned char* data, std::size_t size,
@@ -2312,6 +2727,28 @@ bool decode_json(const unsigned char* data, std::size_t size, ModelIllustrationR
 bool encode_json(const ModelIllustrationResultB0& value, std::string* json,
                  ContractError* error = nullptr);
 
+bool decode_json(const unsigned char* data, std::size_t size,
+                 ModelIllustrationGeometryRequestC0* value, ContractError* error = nullptr,
+                 std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const ModelIllustrationGeometryRequestC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size,
+                 ModelIllustrationGeometryResultC0* value, ContractError* error = nullptr,
+                 std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const ModelIllustrationGeometryResultC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size, ModelIllustrationRequestC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const ModelIllustrationRequestC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size, ModelIllustrationResultC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const ModelIllustrationResultC0& value, std::string* json,
+                 ContractError* error = nullptr);
+
 bool decode_json(const unsigned char* data, std::size_t size, MeshCollectionA0* value,
                  ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
 bool encode_json(const MeshCollectionA0& value, std::string* json, ContractError* error = nullptr);
@@ -2334,6 +2771,11 @@ bool encode_json(const OperationOutcomeA0& value, std::string* json,
 bool decode_json(const unsigned char* data, std::size_t size, OperationOutcomeB0* value,
                  ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
 bool encode_json(const OperationOutcomeB0& value, std::string* json,
+                 ContractError* error = nullptr);
+
+bool decode_json(const unsigned char* data, std::size_t size, OperationOutcomeC0* value,
+                 ContractError* error = nullptr, std::size_t max_json_bytes = 32U * 1024U * 1024U);
+bool encode_json(const OperationOutcomeC0& value, std::string* json,
                  ContractError* error = nullptr);
 
 bool decode_json(const unsigned char* data, std::size_t size,

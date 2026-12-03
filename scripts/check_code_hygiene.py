@@ -62,7 +62,7 @@ PROTOTYPE_FUNCTION_LENGTH_EXEMPTIONS = {
 }
 
 ALLOWED_DIST_ROOT_FILES = {".gitkeep", "README.md"}
-ALLOWED_DIST_ROOT_DIRS = {"native", "npm", "wasm"}
+ALLOWED_DIST_ROOT_DIRS = {"native", "npm", "packages", "wasm"}
 
 
 @dataclass(slots=True)

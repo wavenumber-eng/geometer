@@ -12,8 +12,9 @@ from ._generated.contracts.models import (
     MeshIllustrationInputB0,
     MeshIllustrationRequestB0,
     MeshIllustrationResultB0,
-    OperationFailureB0,
     OperationFailureA0,
+    OperationFailureB0,
+    OperationFailureC0,
 )
 from ._ipc_a0 import Attachment
 from ._illustration_input import _mesh_attachment
@@ -62,7 +63,7 @@ def mesh_illustration(
         tuple(attachments),
         timeout=timeout,
     )
-    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0)):
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
         raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
     if response.attachments or not isinstance(response.outcome.result, MeshIllustrationResultB0):
         client._terminate()

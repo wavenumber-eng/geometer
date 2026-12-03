@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>Geometer Contract Reference</title>
   <link rel="stylesheet" href="../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="index">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="index">
 <main>
 <header>
   <p class="page-type">Generated contract reference</p>
@@ -27,7 +27,7 @@
 </nav>
 <aside class="callout"><strong>Generated reference.</strong> Authored TypeSpec owns promoted structure; this site is a deterministic navigation and review artifact.</aside>
 <section>
-  <h2>Contract roots <span class="tag">69</span></h2>
+  <h2>Contract roots <span class="tag">86</span></h2>
   <div class="grid"><article class="panel">
   <h3><a href="contracts/geometry-common-diagnostic-a0.html"><code>geometry.common.diagnostic.a0</code></a></h3>
   <p>A strict cross-transport diagnostic; message text is informative rather than identity.</p>
@@ -94,6 +94,11 @@
   <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
 </article>
 <article class="panel">
+  <h3><a href="contracts/geometer-ipc-request-c0.html"><code>geometer.ipc.request.c0</code></a></h3>
+  <p></p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
   <h3><a href="contracts/geometry-hlr-projection-result-b0.html"><code>geometry.hlr_projection.result.b0</code></a></h3>
   <p></p>
   <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
@@ -101,6 +106,16 @@
 <article class="panel">
   <h3><a href="contracts/geometry-mesh-hlr-projection-request-b0.html"><code>geometry.mesh_hlr_projection.request.b0</code></a></h3>
   <p>Fast-only HLR request over the governed colored mesh collection.</p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-hlr-projection-result-c0.html"><code>geometry.hlr_projection.result.c0</code></a></h3>
+  <p></p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-mesh-hlr-projection-request-c0.html"><code>geometry.mesh_hlr_projection.request.c0</code></a></h3>
+  <p>Fast HLR request over a colored mesh collection with clipping and default circular-arc fitting.</p>
   <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
 </article>
 <article class="panel">
@@ -131,6 +146,21 @@
 <article class="panel">
   <h3><a href="contracts/geometry-mesh-illustration-result-b0.html"><code>geometry.mesh_illustration.result.b0</code></a></h3>
   <p>B0 SVG illustration result with explicit fragment emptiness and identity.</p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-mesh-illustration-input-c0.html"><code>geometry.mesh_illustration.input.c0</code></a></h3>
+  <p>Serializable direct-value C0 illustration input.</p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-mesh-illustration-request-c0.html"><code>geometry.mesh_illustration.request.c0</code></a></h3>
+  <p>Attachment-backed C0 mesh illustration request.</p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-mesh-illustration-result-c0.html"><code>geometry.mesh_illustration.result.c0</code></a></h3>
+  <p>C0 SVG illustration result with arc-fitted paths by default and explicit fragment identity.</p>
   <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
 </article>
 <article class="panel">
@@ -181,6 +211,26 @@ stats.commands counts logical draws, not SVG elements after line chaining.</p>
   <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
 </article>
 <article class="panel">
+  <h3><a href="contracts/geometry-mesh-illustration-geometry-c0.html"><code>geometry.mesh_illustration.geometry.c0</code></a></h3>
+  <p>Renderer-neutral C0 geometry with chained arc-fitted paths and outer/hole regions.</p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-mesh-illustration-geometry-input-c0.html"><code>geometry.mesh_illustration_geometry.input.c0</code></a></h3>
+  <p>Direct-value C0 geometry input.</p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-mesh-illustration-geometry-request-c0.html"><code>geometry.mesh_illustration_geometry.request.c0</code></a></h3>
+  <p>Attachment-backed C0 geometry request.</p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-mesh-illustration-geometry-result-c0.html"><code>geometry.mesh_illustration_geometry.result.c0</code></a></h3>
+  <p>C0 metadata for the renderer-neutral geometry attachment.</p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
   <h3><a href="contracts/geometry-mesh-illustration-request-a0.html"><code>geometry.mesh_illustration.request.a0</code></a></h3>
   <p>Native one-shot illustration settings. Meshes arrive in the required
 mesh_collection attachment governed by geometry.mesh_collection.a0.
@@ -202,6 +252,16 @@ visibility from arbitrary supplied segments. Maximum 1,000,000 segments.</p>
   <h3><a href="contracts/geometry-model-bounds-a0.html"><code>geometry.model_bounds.a0</code></a></h3>
   <p>Successful model-bounds result matching the compatible public JSON shape.</p>
   <p><span class="tag">model</span> <span class="status">promoted</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-model-hlr-projection-request-c0.html"><code>geometry.model_hlr_projection.request.c0</code></a></h3>
+  <p>STEP HLR projection request emitting arc-fitted outline and detail geometry by default.</p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-model-hlr-projection-result-c0.html"><code>geometry.model_hlr_projection.result.c0</code></a></h3>
+  <p></p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
 </article>
 <article class="panel">
   <h3><a href="contracts/geometry-model-illustration-geometry-request-a0.html"><code>geometry.model_illustration_geometry.request.a0</code></a></h3>
@@ -244,6 +304,26 @@ visibility from arbitrary supplied segments. Maximum 1,000,000 segments.</p>
   <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
 </article>
 <article class="panel">
+  <h3><a href="contracts/geometry-model-illustration-geometry-request-c0.html"><code>geometry.model_illustration_geometry.request.c0</code></a></h3>
+  <p></p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-model-illustration-geometry-result-c0.html"><code>geometry.model_illustration_geometry.result.c0</code></a></h3>
+  <p></p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-model-illustration-request-c0.html"><code>geometry.model_illustration.request.c0</code></a></h3>
+  <p></p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometry-model-illustration-result-c0.html"><code>geometry.model_illustration.result.c0</code></a></h3>
+  <p></p>
+  <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
   <h3><a href="contracts/geometry-mesh-collection-a0.html"><code>geometry.mesh_collection.a0</code></a></h3>
   <p>Shared colored indexed meshes. Coordinates and matrix translations are millimeters.</p>
   <p><span class="tag">model</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
@@ -265,6 +345,11 @@ visibility from arbitrary supplied segments. Maximum 1,000,000 segments.</p>
 </article>
 <article class="panel">
   <h3><a href="contracts/geometer-operation-outcome-b0.html"><code>geometer.operation.outcome.b0</code></a></h3>
+  <p></p>
+  <p><span class="tag">union</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
+</article>
+<article class="panel">
+  <h3><a href="contracts/geometer-operation-outcome-c0.html"><code>geometer.operation.outcome.c0</code></a></h3>
   <p></p>
   <p><span class="tag">union</span> <span class="status">pilot_candidate</span></p><p>See interface support policy; promotion is not maturity</p>
 </article>
@@ -390,19 +475,25 @@ visibility from arbitrary supplied segments. Maximum 1,000,000 segments.</p>
 </article></div>
 </section>
 <section>
-  <h2>Operations <span class="tag">25</span></h2>
+  <h2>Operations <span class="tag">31</span></h2>
   <table><thead><tr><th>Identity</th><th>Request</th><th>Result</th><th>Lifecycle</th></tr></thead><tbody><tr><td><a href="operations/geometry-mesh-hlr-projection-a0.html"><code>geometry.mesh_hlr_projection.a0</code></a></td><td>geometry.hlr_projection.options.a0</td><td>geometry.hlr_projection.result.a0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-mesh-hlr-projection-b0.html"><code>geometry.mesh_hlr_projection.b0</code></a></td><td>geometry.mesh_hlr_projection.request.b0</td><td>geometry.hlr_projection.result.b0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
+<tr><td><a href="operations/geometry-mesh-hlr-projection-c0.html"><code>geometry.mesh_hlr_projection.c0</code></a></td><td>geometry.mesh_hlr_projection.request.c0</td><td>geometry.hlr_projection.result.c0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-mesh-illustration-geometry-a0.html"><code>geometry.mesh_illustration_geometry.a0</code></a></td><td>geometry.mesh_illustration_geometry.request.a0</td><td>geometry.mesh_illustration_geometry.result.a0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-mesh-illustration-geometry-b0.html"><code>geometry.mesh_illustration_geometry.b0</code></a></td><td>geometry.mesh_illustration_geometry.request.b0</td><td>geometry.mesh_illustration_geometry.result.b0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
+<tr><td><a href="operations/geometry-mesh-illustration-geometry-c0.html"><code>geometry.mesh_illustration_geometry.c0</code></a></td><td>geometry.mesh_illustration_geometry.request.c0</td><td>geometry.mesh_illustration_geometry.result.c0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-mesh-illustration-a0.html"><code>geometry.mesh_illustration.a0</code></a></td><td>geometry.mesh_illustration.request.a0</td><td>geometry.mesh_illustration.result.a0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-mesh-illustration-b0.html"><code>geometry.mesh_illustration.b0</code></a></td><td>geometry.mesh_illustration.request.b0</td><td>geometry.mesh_illustration.result.b0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
+<tr><td><a href="operations/geometry-mesh-illustration-c0.html"><code>geometry.mesh_illustration.c0</code></a></td><td>geometry.mesh_illustration.request.c0</td><td>geometry.mesh_illustration.result.c0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-model-bounds-a0.html"><code>geometry.model_bounds.a0</code></a></td><td>geometry.model_bounds.options.a0</td><td>geometry.model_bounds.a0</td><td>promoted; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-model-hlr-projection-a0.html"><code>geometry.model_hlr_projection.a0</code></a></td><td>geometry.hlr_projection.options.a0</td><td>geometry.hlr_projection.result.a0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
+<tr><td><a href="operations/geometry-model-hlr-projection-c0.html"><code>geometry.model_hlr_projection.c0</code></a></td><td>geometry.model_hlr_projection.request.c0</td><td>geometry.model_hlr_projection.result.c0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-model-illustration-geometry-a0.html"><code>geometry.model_illustration_geometry.a0</code></a></td><td>geometry.model_illustration_geometry.request.a0</td><td>geometry.model_illustration_geometry.result.a0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-model-illustration-geometry-b0.html"><code>geometry.model_illustration_geometry.b0</code></a></td><td>geometry.model_illustration_geometry.request.b0</td><td>geometry.model_illustration_geometry.result.b0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
+<tr><td><a href="operations/geometry-model-illustration-geometry-c0.html"><code>geometry.model_illustration_geometry.c0</code></a></td><td>geometry.model_illustration_geometry.request.c0</td><td>geometry.model_illustration_geometry.result.c0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-model-illustration-a0.html"><code>geometry.model_illustration.a0</code></a></td><td>geometry.model_illustration.request.a0</td><td>geometry.model_illustration.result.a0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-model-illustration-b0.html"><code>geometry.model_illustration.b0</code></a></td><td>geometry.model_illustration.request.b0</td><td>geometry.model_illustration.result.b0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
+<tr><td><a href="operations/geometry-model-illustration-c0.html"><code>geometry.model_illustration.c0</code></a></td><td>geometry.model_illustration.request.c0</td><td>geometry.model_illustration.result.c0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-model-tessellation-a0.html"><code>geometry.model_tessellation.a0</code></a></td><td>geometry.model_tessellation.request.a0</td><td>geometry.model_tessellation.result.a0</td><td>pilot_candidate; See interface support policy; promotion is not maturity</td></tr>
 <tr><td><a href="operations/geometry-step-topology-analyze-recovery-a0.html"><code>geometry.step_topology.analyze_recovery.a0</code></a></td><td>geometry.step_topology.analyze_recovery.request.a0</td><td>geometry.step_topology.analyze_recovery.result.a0</td><td>experimental_candidate; experimental_not_production_ready</td></tr>
 <tr><td><a href="operations/geometry-step-topology-apply-hierarchy-a0.html"><code>geometry.step_topology.apply_hierarchy.a0</code></a></td><td>geometry.step_topology.apply_hierarchy.request.a0</td><td>geometry.step_topology.apply_hierarchy.result.a0</td><td>experimental_candidate; experimental_not_production_ready</td></tr>
@@ -419,7 +510,7 @@ visibility from arbitrary supplied segments. Maximum 1,000,000 segments.</p>
 </section>
 <section>
   <h2>Generated inputs</h2>
-  <div class="panel"><p>Catalog <code>wn.geometer.contract_catalog:a0</code></p><p>SHA-256 <code>c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032</code></p><p><a href="../../../contracts/geometer/generated/wn_geometer_contract_catalog.a0.json">Normalized catalog JSON</a></p></div>
+  <div class="panel"><p>Catalog <code>wn.geometer.contract_catalog:a0</code></p><p>SHA-256 <code>916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6</code></p><p><a href="../../../contracts/geometer/generated/wn_geometer_contract_catalog.a0.json">Normalized catalog JSON</a></p></div>
 </section>
 </main>
 </body>

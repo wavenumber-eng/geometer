@@ -4,18 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>HLR Projection A0 — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/design/hlr-projection-a0.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="hlr-projection-a0">HLR Projection A0</h1></header>
 <h2 id="boundary">Boundary</h2>
 <p><code>geometry.hlr_projection.options.a0</code> and
-<code>geometry.hlr_projection.result.a0</code> are the canonical additive contracts shared
-by the model and indexed-mesh projection operations. Both operations default to
-Fast detail and Fast Mesh Shadow when their algorithm selectors are omitted.
+<code>geometry.hlr_projection.result.a0</code> define the shared additive baseline for the
+model and indexed-mesh projection operations. B0 adds half-space clipping and
+fragment digests for composed meshes; C0 (<code>model_hlr_projection.c0</code>,
+<code>mesh_hlr_projection.c0</code>) adds circular-arc and cubic Bézier curve fitting plus
+chained <code>paths</code>. All projection operations default to Fast detail and Fast Mesh
+Shadow when their algorithm selectors are omitted.
 The retired OCCT selectors <code>poly</code>, <code>exact</code>, and <code>hlr-close</code> are rejected.</p>
 <p>The existing <code>geometry.projection.options.b0</code> and <code>geometry.projection.b0</code>
 identities, focused C ABI functions, CLI commands, and Python helpers remain
@@ -186,14 +189,14 @@ project_fast_hlr_detail(prepared, side_view, options, &amp;side_lines, nullptr, 
 <code>FastHlrPreparedMesh</code> is an in-process value, not a serialized or cross-process
 contract. The operation transports use the indexed-mesh A0 packet for input
 and prepare within the receiving process.</p>
-<h2 id="governed-operation-transports">Governed operation transports</h2>
+<h2 id="operation-transports">Operation transports</h2>
 <p>Both HLR operations are advertised through the generic C ABI catalog and are
 available in native IPC and browser/Node WASM. Generated TypeScript clients
 provide <code>modelHlrProjection</code> and <code>meshHlrProjection</code>; Python provides
 <code>GeometerClient.model_hlr_projection</code> and <code>mesh_hlr_projection</code>; Rust provides
-the matching methods on <code>GeometerClient</code>. The mesh methods accept the governed
-indexed-mesh packet, and the Python and TypeScript facades also accept their
-language-native <code>IndexedTriangleMeshA0</code> value.</p>
+the matching methods on <code>GeometerClient</code> (plus <code>*_c0</code> for curves and chained paths).
+The mesh methods accept the indexed-mesh A0 packet, and the Python and TypeScript
+facades also accept their language-native <code>IndexedTriangleMeshA0</code> value.</p>
 <p>Both operations default to Fast detail and Fast Mesh Shadow.
 Typed IPC clients materialize the existing
 <code>output_detail=true</code> default on the wire to distinguish HLR's presence-only
@@ -221,7 +224,8 @@ const fromMesh = await client.meshHlrProjectionA0({
 </code></pre>
 <p>The dedicated Worker and persistent TypeScript IPC clients use the same
 <code>modelHlrProjection</code> and explicit <code>meshHlrProjectionA0</code> compatibility method
-names. Unqualified <code>meshHlrProjection</code> is the canonical B0 operation.</p>
+names. Unqualified <code>meshHlrProjection</code> targets B0; use <code>geometry.mesh_hlr_projection.c0</code>
+(or Rust's <code>mesh_hlr_projection_c0</code>) for chained paths and curve fitting.</p>
 <h3 id="python-executable-ipc">Python executable IPC</h3>
 <pre><code class="language-python">from pathlib import Path
 
@@ -395,7 +399,7 @@ and source/model units for direct indexed-mesh preparation.</p>
 <td><code>include_hidden</code></td>
 <td style="text-align:right"><code>false</code></td>
 <td>—</td>
-<td>Direct C++ projection can return hidden fragments separately. The governed A0 model and mesh operations append requested hidden fragments to <code>modes.detail.segments</code> because A0 has no separate hidden layer.</td>
+<td>Direct C++ projection can return hidden fragments separately. The A0 model and mesh operations append requested hidden fragments to <code>modes.detail.segments</code> because A0 has no separate hidden layer.</td>
 </tr>
 <tr>
 <td><code>suppress_coplanar_seams</code></td>
@@ -465,14 +469,14 @@ the existing JSON, CLI, Python, and C ABI lanes continue to accept:</p>
 <li><code>fast_mesh_shadow</code> for <code>outline_algorithm=fast-mesh-shadow</code>.</li>
 </ul>
 <p>Unknown fields are rejected by strict generated A0 codecs;
-compatibility-reader behavior remains governed by its existing lane.</p>
+compatibility-reader behavior follows its existing lane.</p>
 <h2 id="migration-guide">Migration guide</h2>
 <p>No existing caller must migrate to keep its current behavior. The focused
 <code>step-project-hlr</code>, <code>model-project-hlr</code>, Python <code>project_step_hlr</code>/
 <code>project_model_hlr</code>, and focused C ABI entry points retain their defaults and
 legacy result identity.</p>
-<p>Use the governed A0 operations when a caller needs a cross-language typed
-contract, indexed-mesh input, or canonical Fast options. Select Fast explicitly
+<p>Use the typed A0/B0/C0 operations when a caller needs a cross-language
+contract, indexed-mesh input, or Fast options. Select Fast explicitly
 for STEP with <code>projection_algorithm=&quot;fast&quot;</code>; do not depend on it becoming a
 default. For indexed mesh, omit the selectors to accept the mesh operation's
 Fast-only defaults, or send <code>fast</code> plus explicit Fast selectors. Use the direct
@@ -548,15 +552,17 @@ phase timings, geometry digests, counts, percentile summaries, and runtime
 ratios. Reports remain ignored local evidence because timings are machine- and
 load-dependent; the harness and fixture manifest are the reproducible record.</p>
 <h2 id="known-a0-limitations">Known A0 limitations</h2>
-<p>Fast vector HLR is orthographic and segment-based. It performs only
-visibility-safe exact-collinear joins; general curve fitting, perspective
-guarantees, multithreaded WASM visibility, and a serialized reusable prepared
-model are post-A0 work. The evaluated browser raster-HLR prototype is not part
-of the production A0 package.</p>
+<p>A0 Fast vector HLR is orthographic and segment-based, performing only
+visibility-safe exact-collinear joins. Circular-arc and cubic Bézier curve
+fitting are available in the C0 HLR operations (<code>model_hlr_projection.c0</code>,
+<code>mesh_hlr_projection.c0</code>); perspective guarantees, multithreaded WASM
+visibility, and a serialized reusable prepared model remain future work.
+The evaluated browser raster-HLR prototype is not part of the production A0
+package.</p>
 <h2 id="typescript-convenience-composition">TypeScript convenience composition</h2>
 <p><code>@wavenumber/geometer/illustrated-hlr</code> composes the indexed-mesh operation with
 the production A0 illustration renderer. <code>illustrateMeshWithFastHlrA0</code> is the
-one-shot SVG path; <code>createFastHlrIllustratorA0</code> returns both the governed HLR
+one-shot SVG path; <code>createFastHlrIllustratorA0</code> returns both the HLR
 result and a reusable, disposable illustrator. Its explicit A0 suffix prevents
 new callers from confusing this compatibility composition with correlated B0
 mesh HLR and clipping. Input positions and transforms are millimeters in this

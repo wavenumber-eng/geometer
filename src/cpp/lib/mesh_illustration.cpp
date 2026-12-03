@@ -27,7 +27,7 @@ prepare_validated(const Input& input, const contracts::HlrProjectionResultA0* hl
 PreparedIllustration prepare_illustration(const IllustrationInputView& view,
                                           const contracts::HlrProjectionResultA0* hlr,
                                           std::size_t max_candidate_comparisons,
-                                          std::size_t max_drawing_commands)
+                                          std::size_t max_drawing_commands, bool allow_hlr_arcs)
 {
     PreparedIllustration result;
     result.scene = prepare_scene(view);
@@ -35,7 +35,7 @@ PreparedIllustration prepare_illustration(const IllustrationInputView& view,
     WorkBudget budget(max_candidate_comparisons, max_drawing_commands);
     result.commands = render_commands(result.scene, result.style, budget);
     if (hlr)
-        append_hlr(view, *hlr, result.scene, result.style, result.commands, budget);
+        append_hlr(view, *hlr, result.scene, result.style, result.commands, budget, allow_hlr_arcs);
     return result;
 }
 

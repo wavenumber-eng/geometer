@@ -662,6 +662,56 @@ bool decode_IpcRequestB0(const rapidjson::Value&, IpcRequestB0*, const std::stri
                          ContractError*);
 bool write_IpcRequestB0(rapidjson::Writer<rapidjson::StringBuffer>&, const IpcRequestB0&,
                         ContractError*);
+bool decode_IllustrationLineModeC0(const rapidjson::Value&, IllustrationLineModeC0*,
+                                   const std::string&, ContractError*);
+bool write_IllustrationLineModeC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                  const IllustrationLineModeC0&, ContractError*);
+bool decode_ModelIllustrationLineworkOptionsC0(const rapidjson::Value&,
+                                               ModelIllustrationLineworkOptionsC0*,
+                                               const std::string&, ContractError*);
+bool write_ModelIllustrationLineworkOptionsC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                              const ModelIllustrationLineworkOptionsC0&,
+                                              ContractError*);
+bool decode_ModelIllustrationGeometryRequestC0(const rapidjson::Value&,
+                                               ModelIllustrationGeometryRequestC0*,
+                                               const std::string&, ContractError*);
+bool write_ModelIllustrationGeometryRequestC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                              const ModelIllustrationGeometryRequestC0&,
+                                              ContractError*);
+bool decode_ModelIllustrationRequestC0(const rapidjson::Value&, ModelIllustrationRequestC0*,
+                                       const std::string&, ContractError*);
+bool write_ModelIllustrationRequestC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                      const ModelIllustrationRequestC0&, ContractError*);
+bool decode_IllustrationCurveOptionsC0(const rapidjson::Value&, IllustrationCurveOptionsC0*,
+                                       const std::string&, ContractError*);
+bool write_IllustrationCurveOptionsC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                      const IllustrationCurveOptionsC0&, ContractError*);
+bool decode_MeshIllustrationGeometryRequestC0(const rapidjson::Value&,
+                                              MeshIllustrationGeometryRequestC0*,
+                                              const std::string&, ContractError*);
+bool write_MeshIllustrationGeometryRequestC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                             const MeshIllustrationGeometryRequestC0&,
+                                             ContractError*);
+bool decode_MeshIllustrationRequestC0(const rapidjson::Value&, MeshIllustrationRequestC0*,
+                                      const std::string&, ContractError*);
+bool write_MeshIllustrationRequestC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                     const MeshIllustrationRequestC0&, ContractError*);
+bool decode_MeshHlrProjectionRequestC0(const rapidjson::Value&, MeshHlrProjectionRequestC0*,
+                                       const std::string&, ContractError*);
+bool write_MeshHlrProjectionRequestC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                      const MeshHlrProjectionRequestC0&, ContractError*);
+bool decode_ModelHlrProjectionRequestC0(const rapidjson::Value&, ModelHlrProjectionRequestC0*,
+                                        const std::string&, ContractError*);
+bool write_ModelHlrProjectionRequestC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                       const ModelHlrProjectionRequestC0&, ContractError*);
+bool decode_IpcRequestValueC0(const rapidjson::Value&, IpcRequestValueC0*, const std::string&,
+                              ContractError*);
+bool write_IpcRequestValueC0(rapidjson::Writer<rapidjson::StringBuffer>&, const IpcRequestValueC0&,
+                             ContractError*);
+bool decode_IpcRequestC0(const rapidjson::Value&, IpcRequestC0*, const std::string&,
+                         ContractError*);
+bool write_IpcRequestC0(rapidjson::Writer<rapidjson::StringBuffer>&, const IpcRequestC0&,
+                        ContractError*);
 bool decode_MeshCollectionHlrSource(const rapidjson::Value&, MeshCollectionHlrSource*,
                                     const std::string&, ContractError*);
 bool write_MeshCollectionHlrSource(rapidjson::Writer<rapidjson::StringBuffer>&,
@@ -670,6 +720,61 @@ bool decode_HlrProjectionResultB0(const rapidjson::Value&, HlrProjectionResultB0
                                   const std::string&, ContractError*);
 bool write_HlrProjectionResultB0(rapidjson::Writer<rapidjson::StringBuffer>&,
                                  const HlrProjectionResultB0&, ContractError*);
+bool decode_IllustrationPoint2(const rapidjson::Value&, IllustrationPoint2*, const std::string&,
+                               ContractError*);
+bool write_IllustrationPoint2(rapidjson::Writer<rapidjson::StringBuffer>&,
+                              const IllustrationPoint2&, ContractError*);
+bool decode_IllustrationPathSegmentLineC0(const rapidjson::Value&, IllustrationPathSegmentLineC0*,
+                                          const std::string&, ContractError*);
+bool write_IllustrationPathSegmentLineC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                         const IllustrationPathSegmentLineC0&, ContractError*);
+bool decode_IllustrationArcDirectionC0(const rapidjson::Value&, IllustrationArcDirectionC0*,
+                                       const std::string&, ContractError*);
+bool write_IllustrationArcDirectionC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                      const IllustrationArcDirectionC0&, ContractError*);
+bool decode_IllustrationPathSegmentCircularArcByRadiusC0(
+    const rapidjson::Value&, IllustrationPathSegmentCircularArcByRadiusC0*, const std::string&,
+    ContractError*);
+bool write_IllustrationPathSegmentCircularArcByRadiusC0(
+    rapidjson::Writer<rapidjson::StringBuffer>&,
+    const IllustrationPathSegmentCircularArcByRadiusC0&, ContractError*);
+bool decode_IllustrationPathSegmentBezierC0(const rapidjson::Value&,
+                                            IllustrationPathSegmentBezierC0*, const std::string&,
+                                            ContractError*);
+bool write_IllustrationPathSegmentBezierC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                           const IllustrationPathSegmentBezierC0&, ContractError*);
+bool decode_IllustrationPathSegmentC0(const rapidjson::Value&, IllustrationPathSegmentC0*,
+                                      const std::string&, ContractError*);
+bool write_IllustrationPathSegmentC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                     const IllustrationPathSegmentC0&, ContractError*);
+bool decode_HlrProjectedPathC0(const rapidjson::Value&, HlrProjectedPathC0*, const std::string&,
+                               ContractError*);
+bool write_HlrProjectedPathC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                              const HlrProjectedPathC0&, ContractError*);
+bool decode_ProjectedBezierC0(const rapidjson::Value&, ProjectedBezierC0*, const std::string&,
+                              ContractError*);
+bool write_ProjectedBezierC0(rapidjson::Writer<rapidjson::StringBuffer>&, const ProjectedBezierC0&,
+                             ContractError*);
+bool decode_ProjectedGeometryC0(const rapidjson::Value&, ProjectedGeometryC0*, const std::string&,
+                                ContractError*);
+bool write_ProjectedGeometryC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                               const ProjectedGeometryC0&, ContractError*);
+bool decode_HlrProjectionModesC0(const rapidjson::Value&, HlrProjectionModesC0*, const std::string&,
+                                 ContractError*);
+bool write_HlrProjectionModesC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                const HlrProjectionModesC0&, ContractError*);
+bool decode_HlrProjectedViewC0(const rapidjson::Value&, HlrProjectedViewC0*, const std::string&,
+                               ContractError*);
+bool write_HlrProjectedViewC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                              const HlrProjectedViewC0&, ContractError*);
+bool decode_MeshCollectionHlrSourceC0(const rapidjson::Value&, MeshCollectionHlrSourceC0*,
+                                      const std::string&, ContractError*);
+bool write_MeshCollectionHlrSourceC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                     const MeshCollectionHlrSourceC0&, ContractError*);
+bool decode_HlrProjectionResultC0(const rapidjson::Value&, HlrProjectionResultC0*,
+                                  const std::string&, ContractError*);
+bool write_HlrProjectionResultC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                 const HlrProjectionResultC0&, ContractError*);
 bool decode_MeshIllustrationMesh(const rapidjson::Value&, MeshIllustrationMesh*, const std::string&,
                                  ContractError*);
 bool write_MeshIllustrationMesh(rapidjson::Writer<rapidjson::StringBuffer>&,
@@ -694,14 +799,18 @@ bool decode_MeshIllustrationResultB0(const rapidjson::Value&, MeshIllustrationRe
                                      const std::string&, ContractError*);
 bool write_MeshIllustrationResultB0(rapidjson::Writer<rapidjson::StringBuffer>&,
                                     const MeshIllustrationResultB0&, ContractError*);
+bool decode_MeshIllustrationInputC0(const rapidjson::Value&, MeshIllustrationInputC0*,
+                                    const std::string&, ContractError*);
+bool write_MeshIllustrationInputC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                   const MeshIllustrationInputC0&, ContractError*);
+bool decode_MeshIllustrationResultC0(const rapidjson::Value&, MeshIllustrationResultC0*,
+                                     const std::string&, ContractError*);
+bool write_MeshIllustrationResultC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                    const MeshIllustrationResultC0&, ContractError*);
 bool decode_IllustrationGeometryAttachment(const rapidjson::Value&, IllustrationGeometryAttachment*,
                                            const std::string&, ContractError*);
 bool write_IllustrationGeometryAttachment(rapidjson::Writer<rapidjson::StringBuffer>&,
                                           const IllustrationGeometryAttachment&, ContractError*);
-bool decode_IllustrationPoint2(const rapidjson::Value&, IllustrationPoint2*, const std::string&,
-                               ContractError*);
-bool write_IllustrationPoint2(rapidjson::Writer<rapidjson::StringBuffer>&,
-                              const IllustrationPoint2&, ContractError*);
 bool decode_IllustrationGeometryBounds(const rapidjson::Value&, IllustrationGeometryBounds*,
                                        const std::string&, ContractError*);
 bool write_IllustrationGeometryBounds(rapidjson::Writer<rapidjson::StringBuffer>&,
@@ -768,6 +877,47 @@ bool decode_MeshIllustrationGeometryResultB0(const rapidjson::Value&,
 bool write_MeshIllustrationGeometryResultB0(rapidjson::Writer<rapidjson::StringBuffer>&,
                                             const MeshIllustrationGeometryResultB0&,
                                             ContractError*);
+bool decode_IllustrationGeometryAttachmentC0(const rapidjson::Value&,
+                                             IllustrationGeometryAttachmentC0*, const std::string&,
+                                             ContractError*);
+bool write_IllustrationGeometryAttachmentC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                            const IllustrationGeometryAttachmentC0&,
+                                            ContractError*);
+bool decode_IllustrationRingC0(const rapidjson::Value&, IllustrationRingC0*, const std::string&,
+                               ContractError*);
+bool write_IllustrationRingC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                              const IllustrationRingC0&, ContractError*);
+bool decode_IllustrationRegionC0(const rapidjson::Value&, IllustrationRegionC0*, const std::string&,
+                                 ContractError*);
+bool write_IllustrationRegionC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                const IllustrationRegionC0&, ContractError*);
+bool decode_IllustrationGeometryLayerC0(const rapidjson::Value&, IllustrationGeometryLayerC0*,
+                                        const std::string&, ContractError*);
+bool write_IllustrationGeometryLayerC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                       const IllustrationGeometryLayerC0&, ContractError*);
+bool decode_IllustrationGeometryPathC0(const rapidjson::Value&, IllustrationGeometryPathC0*,
+                                       const std::string&, ContractError*);
+bool write_IllustrationGeometryPathC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                      const IllustrationGeometryPathC0&, ContractError*);
+bool decode_IllustrationGeometrySurfaceC0(const rapidjson::Value&, IllustrationGeometrySurfaceC0*,
+                                          const std::string&, ContractError*);
+bool write_IllustrationGeometrySurfaceC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                         const IllustrationGeometrySurfaceC0&, ContractError*);
+bool decode_MeshIllustrationGeometryC0(const rapidjson::Value&, MeshIllustrationGeometryC0*,
+                                       const std::string&, ContractError*);
+bool write_MeshIllustrationGeometryC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                      const MeshIllustrationGeometryC0&, ContractError*);
+bool decode_MeshIllustrationGeometryInputC0(const rapidjson::Value&,
+                                            MeshIllustrationGeometryInputC0*, const std::string&,
+                                            ContractError*);
+bool write_MeshIllustrationGeometryInputC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                           const MeshIllustrationGeometryInputC0&, ContractError*);
+bool decode_MeshIllustrationGeometryResultC0(const rapidjson::Value&,
+                                             MeshIllustrationGeometryResultC0*, const std::string&,
+                                             ContractError*);
+bool write_MeshIllustrationGeometryResultC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                            const MeshIllustrationGeometryResultC0&,
+                                            ContractError*);
 bool decode_ModelBoundsSource(const rapidjson::Value&, ModelBoundsSource*, const std::string&,
                               ContractError*);
 bool write_ModelBoundsSource(rapidjson::Writer<rapidjson::StringBuffer>&, const ModelBoundsSource&,
@@ -786,6 +936,10 @@ bool decode_ModelBoundsResultA0(const rapidjson::Value&, ModelBoundsResultA0*, c
                                 ContractError*);
 bool write_ModelBoundsResultA0(rapidjson::Writer<rapidjson::StringBuffer>&,
                                const ModelBoundsResultA0&, ContractError*);
+bool decode_ModelHlrProjectionResultC0(const rapidjson::Value&, ModelHlrProjectionResultC0*,
+                                       const std::string&, ContractError*);
+bool write_ModelHlrProjectionResultC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                      const ModelHlrProjectionResultC0&, ContractError*);
 bool decode_AnalyticSourceSummaryA0(const rapidjson::Value&, AnalyticSourceSummaryA0*,
                                     const std::string&, ContractError*);
 bool write_AnalyticSourceSummaryA0(rapidjson::Writer<rapidjson::StringBuffer>&,
@@ -832,6 +986,16 @@ bool decode_ModelIllustrationResultB0(const rapidjson::Value&, ModelIllustration
                                       const std::string&, ContractError*);
 bool write_ModelIllustrationResultB0(rapidjson::Writer<rapidjson::StringBuffer>&,
                                      const ModelIllustrationResultB0&, ContractError*);
+bool decode_ModelIllustrationGeometryResultC0(const rapidjson::Value&,
+                                              ModelIllustrationGeometryResultC0*,
+                                              const std::string&, ContractError*);
+bool write_ModelIllustrationGeometryResultC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                             const ModelIllustrationGeometryResultC0&,
+                                             ContractError*);
+bool decode_ModelIllustrationResultC0(const rapidjson::Value&, ModelIllustrationResultC0*,
+                                      const std::string&, ContractError*);
+bool write_ModelIllustrationResultC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                     const ModelIllustrationResultC0&, ContractError*);
 bool decode_MeshCollectionA0(const rapidjson::Value&, MeshCollectionA0*, const std::string&,
                              ContractError*);
 bool write_MeshCollectionA0(rapidjson::Writer<rapidjson::StringBuffer>&, const MeshCollectionA0&,
@@ -1109,6 +1273,22 @@ bool decode_OperationOutcomeB0(const rapidjson::Value&, OperationOutcomeB0*, con
                                ContractError*);
 bool write_OperationOutcomeB0(rapidjson::Writer<rapidjson::StringBuffer>&,
                               const OperationOutcomeB0&, ContractError*);
+bool decode_OperationFailureC0(const rapidjson::Value&, OperationFailureC0*, const std::string&,
+                               ContractError*);
+bool write_OperationFailureC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                              const OperationFailureC0&, ContractError*);
+bool decode_OperationResultValueC0(const rapidjson::Value&, OperationResultValueC0*,
+                                   const std::string&, ContractError*);
+bool write_OperationResultValueC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                                  const OperationResultValueC0&, ContractError*);
+bool decode_OperationSuccessC0(const rapidjson::Value&, OperationSuccessC0*, const std::string&,
+                               ContractError*);
+bool write_OperationSuccessC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                              const OperationSuccessC0&, ContractError*);
+bool decode_OperationOutcomeC0(const rapidjson::Value&, OperationOutcomeC0*, const std::string&,
+                               ContractError*);
+bool write_OperationOutcomeC0(rapidjson::Writer<rapidjson::StringBuffer>&,
+                              const OperationOutcomeC0&, ContractError*);
 
 constexpr std::size_t kMaxJsonBytes = 32U * 1024U * 1024U;
 
@@ -13396,6 +13576,1472 @@ bool write_IpcRequestB0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
     return true;
 }
 
+bool decode_IllustrationLineModeC0(const rapidjson::Value& value, IllustrationLineModeC0* out,
+                                   const std::string& path, ContractError* error)
+{
+    if (!value.IsString())
+        return fail(error, "geometer.contract.type_mismatch", path, "Expected a string enum.");
+    const std::string text(value.GetString(), value.GetStringLength());
+    if (text == "lines")
+    {
+        *out = IllustrationLineModeC0::lines;
+        return true;
+    }
+    if (text == "arcs")
+    {
+        *out = IllustrationLineModeC0::arcs;
+        return true;
+    }
+    if (text == "curves")
+    {
+        *out = IllustrationLineModeC0::curves;
+        return true;
+    }
+    return fail(error, "geometer.contract.enum_mismatch", path, "Unknown enum value.");
+}
+
+bool write_IllustrationLineModeC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                  const IllustrationLineModeC0& value, ContractError* error)
+{
+    switch (value)
+    {
+    case IllustrationLineModeC0::lines:
+        writer.String("lines");
+        return true;
+    case IllustrationLineModeC0::arcs:
+        writer.String("arcs");
+        return true;
+    case IllustrationLineModeC0::curves:
+        writer.String("curves");
+        return true;
+    }
+    return fail(error, "geometer.contract.enum_mismatch", "", "Unknown enum value.");
+}
+
+bool decode_ModelIllustrationLineworkOptionsC0(const rapidjson::Value& value,
+                                               ModelIllustrationLineworkOptionsC0* out,
+                                               const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"fast", "outline_width_mm", "detail_width_mm", "line_mode",
+                                        "arc_tolerance_mm"};
+    if (!validate_object(value, names, 5U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("fast");
+        if (member != value.MemberEnd())
+        {
+            FastHlrOptionsA0 decoded{};
+            if (!decode_FastHlrOptionsA0(member->value, &decoded, child_path(path, "fast"), error))
+                return false;
+            out->fast = std::move(decoded);
+        }
+        else
+            out->fast.reset();
+    }
+    {
+        const auto member = value.FindMember("outline_width_mm");
+        if (member != value.MemberEnd())
+        {
+            double decoded{};
+            if (!decode_double(member->value, &decoded, child_path(path, "outline_width_mm"), error,
+                               0, 1000, true, false))
+                return false;
+            out->outline_width_mm = std::move(decoded);
+        }
+        else
+            out->outline_width_mm.reset();
+    }
+    {
+        const auto member = value.FindMember("detail_width_mm");
+        if (member != value.MemberEnd())
+        {
+            double decoded{};
+            if (!decode_double(member->value, &decoded, child_path(path, "detail_width_mm"), error,
+                               0, 1000, true, false))
+                return false;
+            out->detail_width_mm = std::move(decoded);
+        }
+        else
+            out->detail_width_mm.reset();
+    }
+    {
+        const auto member = value.FindMember("line_mode");
+        if (member != value.MemberEnd())
+        {
+            IllustrationLineModeC0 decoded{};
+            if (!decode_IllustrationLineModeC0(member->value, &decoded,
+                                               child_path(path, "line_mode"), error))
+                return false;
+            out->line_mode = std::move(decoded);
+        }
+        else
+            out->line_mode.reset();
+    }
+    {
+        const auto member = value.FindMember("arc_tolerance_mm");
+        if (member != value.MemberEnd())
+        {
+            double decoded{};
+            if (!decode_double(member->value, &decoded, child_path(path, "arc_tolerance_mm"), error,
+                               0.000001, 1, false, false))
+                return false;
+            out->arc_tolerance_mm = std::move(decoded);
+        }
+        else
+            out->arc_tolerance_mm.reset();
+    }
+    return true;
+}
+
+bool write_ModelIllustrationLineworkOptionsC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                              const ModelIllustrationLineworkOptionsC0& value,
+                                              ContractError* error)
+{
+    writer.StartObject();
+    if (value.fast.has_value())
+    {
+        writer.Key("fast");
+        if (!write_FastHlrOptionsA0(writer, *value.fast, error))
+            return false;
+    }
+    if (value.outline_width_mm.has_value())
+    {
+        writer.Key("outline_width_mm");
+        if (!write_double(writer, *value.outline_width_mm, error, 0, 1000, true, false))
+            return false;
+    }
+    if (value.detail_width_mm.has_value())
+    {
+        writer.Key("detail_width_mm");
+        if (!write_double(writer, *value.detail_width_mm, error, 0, 1000, true, false))
+            return false;
+    }
+    if (value.line_mode.has_value())
+    {
+        writer.Key("line_mode");
+        if (!write_IllustrationLineModeC0(writer, *value.line_mode, error))
+            return false;
+    }
+    if (value.arc_tolerance_mm.has_value())
+    {
+        writer.Key("arc_tolerance_mm");
+        if (!write_double(writer, *value.arc_tolerance_mm, error, 0.000001, 1, false, false))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_ModelIllustrationGeometryRequestC0(const rapidjson::Value& value,
+                                               ModelIllustrationGeometryRequestC0* out,
+                                               const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"schema",   "source", "view",        "prepare",
+                                        "linework", "style",  "work_limits", "clipping"};
+    if (!validate_object(value, names, 8U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.model_illustration_geometry.request.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("source");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "source"),
+                        "Required field is missing.");
+        if (!decode_ModelIllustrationSourceA0(member->value, &out->source,
+                                              child_path(path, "source"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("view");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "view"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationView(member->value, &out->view, child_path(path, "view"),
+                                         error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("prepare");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationPrepareOptions decoded{};
+            if (!decode_MeshIllustrationPrepareOptions(member->value, &decoded,
+                                                       child_path(path, "prepare"), error))
+                return false;
+            out->prepare = std::move(decoded);
+        }
+        else
+            out->prepare.reset();
+    }
+    {
+        const auto member = value.FindMember("linework");
+        if (member != value.MemberEnd())
+        {
+            ModelIllustrationLineworkOptionsC0 decoded{};
+            if (!decode_ModelIllustrationLineworkOptionsC0(member->value, &decoded,
+                                                           child_path(path, "linework"), error))
+                return false;
+            out->linework = std::move(decoded);
+        }
+        else
+            out->linework.reset();
+    }
+    {
+        const auto member = value.FindMember("style");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationStyleA0 decoded{};
+            if (!decode_MeshIllustrationStyleA0(member->value, &decoded, child_path(path, "style"),
+                                                error))
+                return false;
+            out->style = std::move(decoded);
+        }
+        else
+            out->style.reset();
+    }
+    {
+        const auto member = value.FindMember("work_limits");
+        if (member != value.MemberEnd())
+        {
+            ModelIllustrationWorkLimitsA0 decoded{};
+            if (!decode_ModelIllustrationWorkLimitsA0(member->value, &decoded,
+                                                      child_path(path, "work_limits"), error))
+                return false;
+            out->work_limits = std::move(decoded);
+        }
+        else
+            out->work_limits.reset();
+    }
+    {
+        const auto member = value.FindMember("clipping");
+        if (member != value.MemberEnd())
+        {
+            IllustrationClipping decoded{};
+            if (!decode_IllustrationClipping(member->value, &decoded, child_path(path, "clipping"),
+                                             error))
+                return false;
+            out->clipping = std::move(decoded);
+        }
+        else
+            out->clipping.reset();
+    }
+    return true;
+}
+
+bool write_ModelIllustrationGeometryRequestC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                              const ModelIllustrationGeometryRequestC0& value,
+                                              ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error,
+                              "geometry.model_illustration_geometry.request.c0"))
+        return false;
+    writer.Key("source");
+    if (!write_ModelIllustrationSourceA0(writer, value.source, error))
+        return false;
+    writer.Key("view");
+    if (!write_MeshIllustrationView(writer, value.view, error))
+        return false;
+    if (value.prepare.has_value())
+    {
+        writer.Key("prepare");
+        if (!write_MeshIllustrationPrepareOptions(writer, *value.prepare, error))
+            return false;
+    }
+    if (value.linework.has_value())
+    {
+        writer.Key("linework");
+        if (!write_ModelIllustrationLineworkOptionsC0(writer, *value.linework, error))
+            return false;
+    }
+    if (value.style.has_value())
+    {
+        writer.Key("style");
+        if (!write_MeshIllustrationStyleA0(writer, *value.style, error))
+            return false;
+    }
+    if (value.work_limits.has_value())
+    {
+        writer.Key("work_limits");
+        if (!write_ModelIllustrationWorkLimitsA0(writer, *value.work_limits, error))
+            return false;
+    }
+    if (value.clipping.has_value())
+    {
+        writer.Key("clipping");
+        if (!write_IllustrationClipping(writer, *value.clipping, error))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_ModelIllustrationRequestC0(const rapidjson::Value& value,
+                                       ModelIllustrationRequestC0* out, const std::string& path,
+                                       ContractError* error)
+{
+    static const char* const names[] = {"schema", "source", "view",        "prepare", "linework",
+                                        "style",  "svg",    "work_limits", "clipping"};
+    if (!validate_object(value, names, 9U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.model_illustration.request.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("source");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "source"),
+                        "Required field is missing.");
+        if (!decode_ModelIllustrationSourceA0(member->value, &out->source,
+                                              child_path(path, "source"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("view");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "view"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationView(member->value, &out->view, child_path(path, "view"),
+                                         error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("prepare");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationPrepareOptions decoded{};
+            if (!decode_MeshIllustrationPrepareOptions(member->value, &decoded,
+                                                       child_path(path, "prepare"), error))
+                return false;
+            out->prepare = std::move(decoded);
+        }
+        else
+            out->prepare.reset();
+    }
+    {
+        const auto member = value.FindMember("linework");
+        if (member != value.MemberEnd())
+        {
+            ModelIllustrationLineworkOptionsC0 decoded{};
+            if (!decode_ModelIllustrationLineworkOptionsC0(member->value, &decoded,
+                                                           child_path(path, "linework"), error))
+                return false;
+            out->linework = std::move(decoded);
+        }
+        else
+            out->linework.reset();
+    }
+    {
+        const auto member = value.FindMember("style");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationStyleA0 decoded{};
+            if (!decode_MeshIllustrationStyleA0(member->value, &decoded, child_path(path, "style"),
+                                                error))
+                return false;
+            out->style = std::move(decoded);
+        }
+        else
+            out->style.reset();
+    }
+    {
+        const auto member = value.FindMember("svg");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationSvgOptions decoded{};
+            if (!decode_MeshIllustrationSvgOptions(member->value, &decoded, child_path(path, "svg"),
+                                                   error))
+                return false;
+            out->svg = std::move(decoded);
+        }
+        else
+            out->svg.reset();
+    }
+    {
+        const auto member = value.FindMember("work_limits");
+        if (member != value.MemberEnd())
+        {
+            ModelIllustrationWorkLimitsA0 decoded{};
+            if (!decode_ModelIllustrationWorkLimitsA0(member->value, &decoded,
+                                                      child_path(path, "work_limits"), error))
+                return false;
+            out->work_limits = std::move(decoded);
+        }
+        else
+            out->work_limits.reset();
+    }
+    {
+        const auto member = value.FindMember("clipping");
+        if (member != value.MemberEnd())
+        {
+            IllustrationClipping decoded{};
+            if (!decode_IllustrationClipping(member->value, &decoded, child_path(path, "clipping"),
+                                             error))
+                return false;
+            out->clipping = std::move(decoded);
+        }
+        else
+            out->clipping.reset();
+    }
+    return true;
+}
+
+bool write_ModelIllustrationRequestC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                      const ModelIllustrationRequestC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error,
+                              "geometry.model_illustration.request.c0"))
+        return false;
+    writer.Key("source");
+    if (!write_ModelIllustrationSourceA0(writer, value.source, error))
+        return false;
+    writer.Key("view");
+    if (!write_MeshIllustrationView(writer, value.view, error))
+        return false;
+    if (value.prepare.has_value())
+    {
+        writer.Key("prepare");
+        if (!write_MeshIllustrationPrepareOptions(writer, *value.prepare, error))
+            return false;
+    }
+    if (value.linework.has_value())
+    {
+        writer.Key("linework");
+        if (!write_ModelIllustrationLineworkOptionsC0(writer, *value.linework, error))
+            return false;
+    }
+    if (value.style.has_value())
+    {
+        writer.Key("style");
+        if (!write_MeshIllustrationStyleA0(writer, *value.style, error))
+            return false;
+    }
+    if (value.svg.has_value())
+    {
+        writer.Key("svg");
+        if (!write_MeshIllustrationSvgOptions(writer, *value.svg, error))
+            return false;
+    }
+    if (value.work_limits.has_value())
+    {
+        writer.Key("work_limits");
+        if (!write_ModelIllustrationWorkLimitsA0(writer, *value.work_limits, error))
+            return false;
+    }
+    if (value.clipping.has_value())
+    {
+        writer.Key("clipping");
+        if (!write_IllustrationClipping(writer, *value.clipping, error))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_IllustrationCurveOptionsC0(const rapidjson::Value& value,
+                                       IllustrationCurveOptionsC0* out, const std::string& path,
+                                       ContractError* error)
+{
+    static const char* const names[] = {"line_mode", "arc_tolerance_mm"};
+    if (!validate_object(value, names, 2U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("line_mode");
+        if (member != value.MemberEnd())
+        {
+            IllustrationLineModeC0 decoded{};
+            if (!decode_IllustrationLineModeC0(member->value, &decoded,
+                                               child_path(path, "line_mode"), error))
+                return false;
+            out->line_mode = std::move(decoded);
+        }
+        else
+            out->line_mode.reset();
+    }
+    {
+        const auto member = value.FindMember("arc_tolerance_mm");
+        if (member != value.MemberEnd())
+        {
+            double decoded{};
+            if (!decode_double(member->value, &decoded, child_path(path, "arc_tolerance_mm"), error,
+                               0.000001, 1, false, false))
+                return false;
+            out->arc_tolerance_mm = std::move(decoded);
+        }
+        else
+            out->arc_tolerance_mm.reset();
+    }
+    return true;
+}
+
+bool write_IllustrationCurveOptionsC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                      const IllustrationCurveOptionsC0& value, ContractError* error)
+{
+    writer.StartObject();
+    if (value.line_mode.has_value())
+    {
+        writer.Key("line_mode");
+        if (!write_IllustrationLineModeC0(writer, *value.line_mode, error))
+            return false;
+    }
+    if (value.arc_tolerance_mm.has_value())
+    {
+        writer.Key("arc_tolerance_mm");
+        if (!write_double(writer, *value.arc_tolerance_mm, error, 0.000001, 1, false, false))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_MeshIllustrationGeometryRequestC0(const rapidjson::Value& value,
+                                              MeshIllustrationGeometryRequestC0* out,
+                                              const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"schema", "view", "prepare", "style", "clipping", "curves"};
+    if (!validate_object(value, names, 6U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.mesh_illustration_geometry.request.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("view");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "view"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationView(member->value, &out->view, child_path(path, "view"),
+                                         error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("prepare");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationPrepareOptions decoded{};
+            if (!decode_MeshIllustrationPrepareOptions(member->value, &decoded,
+                                                       child_path(path, "prepare"), error))
+                return false;
+            out->prepare = std::move(decoded);
+        }
+        else
+            out->prepare.reset();
+    }
+    {
+        const auto member = value.FindMember("style");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationStyleA0 decoded{};
+            if (!decode_MeshIllustrationStyleA0(member->value, &decoded, child_path(path, "style"),
+                                                error))
+                return false;
+            out->style = std::move(decoded);
+        }
+        else
+            out->style.reset();
+    }
+    {
+        const auto member = value.FindMember("clipping");
+        if (member != value.MemberEnd())
+        {
+            IllustrationClipping decoded{};
+            if (!decode_IllustrationClipping(member->value, &decoded, child_path(path, "clipping"),
+                                             error))
+                return false;
+            out->clipping = std::move(decoded);
+        }
+        else
+            out->clipping.reset();
+    }
+    {
+        const auto member = value.FindMember("curves");
+        if (member != value.MemberEnd())
+        {
+            IllustrationCurveOptionsC0 decoded{};
+            if (!decode_IllustrationCurveOptionsC0(member->value, &decoded,
+                                                   child_path(path, "curves"), error))
+                return false;
+            out->curves = std::move(decoded);
+        }
+        else
+            out->curves.reset();
+    }
+    return true;
+}
+
+bool write_MeshIllustrationGeometryRequestC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                             const MeshIllustrationGeometryRequestC0& value,
+                                             ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error,
+                              "geometry.mesh_illustration_geometry.request.c0"))
+        return false;
+    writer.Key("view");
+    if (!write_MeshIllustrationView(writer, value.view, error))
+        return false;
+    if (value.prepare.has_value())
+    {
+        writer.Key("prepare");
+        if (!write_MeshIllustrationPrepareOptions(writer, *value.prepare, error))
+            return false;
+    }
+    if (value.style.has_value())
+    {
+        writer.Key("style");
+        if (!write_MeshIllustrationStyleA0(writer, *value.style, error))
+            return false;
+    }
+    if (value.clipping.has_value())
+    {
+        writer.Key("clipping");
+        if (!write_IllustrationClipping(writer, *value.clipping, error))
+            return false;
+    }
+    if (value.curves.has_value())
+    {
+        writer.Key("curves");
+        if (!write_IllustrationCurveOptionsC0(writer, *value.curves, error))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_MeshIllustrationRequestC0(const rapidjson::Value& value, MeshIllustrationRequestC0* out,
+                                      const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"schema", "view",     "prepare", "style",
+                                        "svg",    "clipping", "curves"};
+    if (!validate_object(value, names, 7U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.mesh_illustration.request.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("view");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "view"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationView(member->value, &out->view, child_path(path, "view"),
+                                         error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("prepare");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationPrepareOptions decoded{};
+            if (!decode_MeshIllustrationPrepareOptions(member->value, &decoded,
+                                                       child_path(path, "prepare"), error))
+                return false;
+            out->prepare = std::move(decoded);
+        }
+        else
+            out->prepare.reset();
+    }
+    {
+        const auto member = value.FindMember("style");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationStyleA0 decoded{};
+            if (!decode_MeshIllustrationStyleA0(member->value, &decoded, child_path(path, "style"),
+                                                error))
+                return false;
+            out->style = std::move(decoded);
+        }
+        else
+            out->style.reset();
+    }
+    {
+        const auto member = value.FindMember("svg");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationSvgOptions decoded{};
+            if (!decode_MeshIllustrationSvgOptions(member->value, &decoded, child_path(path, "svg"),
+                                                   error))
+                return false;
+            out->svg = std::move(decoded);
+        }
+        else
+            out->svg.reset();
+    }
+    {
+        const auto member = value.FindMember("clipping");
+        if (member != value.MemberEnd())
+        {
+            IllustrationClipping decoded{};
+            if (!decode_IllustrationClipping(member->value, &decoded, child_path(path, "clipping"),
+                                             error))
+                return false;
+            out->clipping = std::move(decoded);
+        }
+        else
+            out->clipping.reset();
+    }
+    {
+        const auto member = value.FindMember("curves");
+        if (member != value.MemberEnd())
+        {
+            IllustrationCurveOptionsC0 decoded{};
+            if (!decode_IllustrationCurveOptionsC0(member->value, &decoded,
+                                                   child_path(path, "curves"), error))
+                return false;
+            out->curves = std::move(decoded);
+        }
+        else
+            out->curves.reset();
+    }
+    return true;
+}
+
+bool write_MeshIllustrationRequestC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                     const MeshIllustrationRequestC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error, "geometry.mesh_illustration.request.c0"))
+        return false;
+    writer.Key("view");
+    if (!write_MeshIllustrationView(writer, value.view, error))
+        return false;
+    if (value.prepare.has_value())
+    {
+        writer.Key("prepare");
+        if (!write_MeshIllustrationPrepareOptions(writer, *value.prepare, error))
+            return false;
+    }
+    if (value.style.has_value())
+    {
+        writer.Key("style");
+        if (!write_MeshIllustrationStyleA0(writer, *value.style, error))
+            return false;
+    }
+    if (value.svg.has_value())
+    {
+        writer.Key("svg");
+        if (!write_MeshIllustrationSvgOptions(writer, *value.svg, error))
+            return false;
+    }
+    if (value.clipping.has_value())
+    {
+        writer.Key("clipping");
+        if (!write_IllustrationClipping(writer, *value.clipping, error))
+            return false;
+    }
+    if (value.curves.has_value())
+    {
+        writer.Key("curves");
+        if (!write_IllustrationCurveOptionsC0(writer, *value.curves, error))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_MeshHlrProjectionRequestC0(const rapidjson::Value& value,
+                                       MeshHlrProjectionRequestC0* out, const std::string& path,
+                                       ContractError* error)
+{
+    static const char* const names[] = {
+        "schema",          "views",        "output_outline", "output_detail", "output_bbox",
+        "model_transform", "round_digits", "fast",           "clipping",      "curves"};
+    if (!validate_object(value, names, 10U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.mesh_hlr_projection.request.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("views");
+        if (member != value.MemberEnd())
+        {
+            std::vector<HlrViewSpec> decoded{};
+            if (!decode_array(member->value, &decoded, child_path(path, "views"), error, 0U, 64U,
+                              decode_HlrViewSpec))
+                return false;
+            out->views = std::move(decoded);
+        }
+        else
+            out->views.reset();
+    }
+    {
+        const auto member = value.FindMember("output_outline");
+        if (member != value.MemberEnd())
+        {
+            bool decoded{};
+            if (!decode_boolean(member->value, &decoded, child_path(path, "output_outline"), error))
+                return false;
+            out->output_outline = std::move(decoded);
+        }
+        else
+            out->output_outline.reset();
+    }
+    {
+        const auto member = value.FindMember("output_detail");
+        if (member != value.MemberEnd())
+        {
+            bool decoded{};
+            if (!decode_boolean(member->value, &decoded, child_path(path, "output_detail"), error))
+                return false;
+            out->output_detail = std::move(decoded);
+        }
+        else
+            out->output_detail.reset();
+    }
+    {
+        const auto member = value.FindMember("output_bbox");
+        if (member != value.MemberEnd())
+        {
+            bool decoded{};
+            if (!decode_boolean(member->value, &decoded, child_path(path, "output_bbox"), error))
+                return false;
+            out->output_bbox = std::move(decoded);
+        }
+        else
+            out->output_bbox.reset();
+    }
+    {
+        const auto member = value.FindMember("model_transform");
+        if (member != value.MemberEnd())
+        {
+            HlrMatrix4x4 decoded{};
+            if (!decode_HlrMatrix4x4(member->value, &decoded, child_path(path, "model_transform"),
+                                     error))
+                return false;
+            out->model_transform = std::move(decoded);
+        }
+        else
+            out->model_transform.reset();
+    }
+    {
+        const auto member = value.FindMember("round_digits");
+        if (member != value.MemberEnd())
+        {
+            std::uint32_t decoded{};
+            if (!decode_uint32(member->value, &decoded, child_path(path, "round_digits"), error,
+                               0ULL, 9ULL))
+                return false;
+            out->round_digits = std::move(decoded);
+        }
+        else
+            out->round_digits.reset();
+    }
+    {
+        const auto member = value.FindMember("fast");
+        if (member != value.MemberEnd())
+        {
+            FastHlrOptionsA0 decoded{};
+            if (!decode_FastHlrOptionsA0(member->value, &decoded, child_path(path, "fast"), error))
+                return false;
+            out->fast = std::move(decoded);
+        }
+        else
+            out->fast.reset();
+    }
+    {
+        const auto member = value.FindMember("clipping");
+        if (member != value.MemberEnd())
+        {
+            IllustrationClipping decoded{};
+            if (!decode_IllustrationClipping(member->value, &decoded, child_path(path, "clipping"),
+                                             error))
+                return false;
+            out->clipping = std::move(decoded);
+        }
+        else
+            out->clipping.reset();
+    }
+    {
+        const auto member = value.FindMember("curves");
+        if (member != value.MemberEnd())
+        {
+            IllustrationCurveOptionsC0 decoded{};
+            if (!decode_IllustrationCurveOptionsC0(member->value, &decoded,
+                                                   child_path(path, "curves"), error))
+                return false;
+            out->curves = std::move(decoded);
+        }
+        else
+            out->curves.reset();
+    }
+    return true;
+}
+
+bool write_MeshHlrProjectionRequestC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                      const MeshHlrProjectionRequestC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error,
+                              "geometry.mesh_hlr_projection.request.c0"))
+        return false;
+    if (value.views.has_value())
+    {
+        writer.Key("views");
+        if (!write_array(writer, *value.views, error, 0U, 64U, write_HlrViewSpec))
+            return false;
+    }
+    if (value.output_outline.has_value())
+    {
+        writer.Key("output_outline");
+        if (!(writer.Bool(*value.output_outline), true))
+            return false;
+    }
+    if (value.output_detail.has_value())
+    {
+        writer.Key("output_detail");
+        if (!(writer.Bool(*value.output_detail), true))
+            return false;
+    }
+    if (value.output_bbox.has_value())
+    {
+        writer.Key("output_bbox");
+        if (!(writer.Bool(*value.output_bbox), true))
+            return false;
+    }
+    if (value.model_transform.has_value())
+    {
+        writer.Key("model_transform");
+        if (!write_HlrMatrix4x4(writer, *value.model_transform, error))
+            return false;
+    }
+    if (value.round_digits.has_value())
+    {
+        writer.Key("round_digits");
+        if (!write_uint32(writer, *value.round_digits, error, 0ULL, 9ULL))
+            return false;
+    }
+    if (value.fast.has_value())
+    {
+        writer.Key("fast");
+        if (!write_FastHlrOptionsA0(writer, *value.fast, error))
+            return false;
+    }
+    if (value.clipping.has_value())
+    {
+        writer.Key("clipping");
+        if (!write_IllustrationClipping(writer, *value.clipping, error))
+            return false;
+    }
+    if (value.curves.has_value())
+    {
+        writer.Key("curves");
+        if (!write_IllustrationCurveOptionsC0(writer, *value.curves, error))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_ModelHlrProjectionRequestC0(const rapidjson::Value& value,
+                                        ModelHlrProjectionRequestC0* out, const std::string& path,
+                                        ContractError* error)
+{
+    static const char* const names[] = {"schema",
+                                        "views",
+                                        "output_outline",
+                                        "output_detail",
+                                        "output_bbox",
+                                        "model_transform",
+                                        "strip_root_placement",
+                                        "round_digits",
+                                        "projection_algorithm",
+                                        "mesh_linear_deflection",
+                                        "mesh_angular_deflection",
+                                        "mesh_relative",
+                                        "mesh_deflection_mode",
+                                        "mesh_deflection_coefficient",
+                                        "outline_algorithm",
+                                        "fast",
+                                        "curves"};
+    if (!validate_object(value, names, 17U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.model_hlr_projection.request.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("views");
+        if (member != value.MemberEnd())
+        {
+            std::vector<HlrViewSpec> decoded{};
+            if (!decode_array(member->value, &decoded, child_path(path, "views"), error, 0U, 64U,
+                              decode_HlrViewSpec))
+                return false;
+            out->views = std::move(decoded);
+        }
+        else
+            out->views.reset();
+    }
+    {
+        const auto member = value.FindMember("output_outline");
+        if (member != value.MemberEnd())
+        {
+            bool decoded{};
+            if (!decode_boolean(member->value, &decoded, child_path(path, "output_outline"), error))
+                return false;
+            out->output_outline = std::move(decoded);
+        }
+        else
+            out->output_outline.reset();
+    }
+    {
+        const auto member = value.FindMember("output_detail");
+        if (member != value.MemberEnd())
+        {
+            bool decoded{};
+            if (!decode_boolean(member->value, &decoded, child_path(path, "output_detail"), error))
+                return false;
+            out->output_detail = std::move(decoded);
+        }
+        else
+            out->output_detail.reset();
+    }
+    {
+        const auto member = value.FindMember("output_bbox");
+        if (member != value.MemberEnd())
+        {
+            bool decoded{};
+            if (!decode_boolean(member->value, &decoded, child_path(path, "output_bbox"), error))
+                return false;
+            out->output_bbox = std::move(decoded);
+        }
+        else
+            out->output_bbox.reset();
+    }
+    {
+        const auto member = value.FindMember("model_transform");
+        if (member != value.MemberEnd())
+        {
+            HlrMatrix4x4 decoded{};
+            if (!decode_HlrMatrix4x4(member->value, &decoded, child_path(path, "model_transform"),
+                                     error))
+                return false;
+            out->model_transform = std::move(decoded);
+        }
+        else
+            out->model_transform.reset();
+    }
+    {
+        const auto member = value.FindMember("strip_root_placement");
+        if (member != value.MemberEnd())
+        {
+            bool decoded{};
+            if (!decode_boolean(member->value, &decoded, child_path(path, "strip_root_placement"),
+                                error))
+                return false;
+            out->strip_root_placement = std::move(decoded);
+        }
+        else
+            out->strip_root_placement.reset();
+    }
+    {
+        const auto member = value.FindMember("round_digits");
+        if (member != value.MemberEnd())
+        {
+            std::uint32_t decoded{};
+            if (!decode_uint32(member->value, &decoded, child_path(path, "round_digits"), error,
+                               0ULL, 9ULL))
+                return false;
+            out->round_digits = std::move(decoded);
+        }
+        else
+            out->round_digits.reset();
+    }
+    {
+        const auto member = value.FindMember("projection_algorithm");
+        if (member != value.MemberEnd())
+        {
+            HlrProjectionAlgorithm decoded{};
+            if (!decode_HlrProjectionAlgorithm(member->value, &decoded,
+                                               child_path(path, "projection_algorithm"), error))
+                return false;
+            out->projection_algorithm = std::move(decoded);
+        }
+        else
+            out->projection_algorithm.reset();
+    }
+    {
+        const auto member = value.FindMember("mesh_linear_deflection");
+        if (member != value.MemberEnd())
+        {
+            double decoded{};
+            if (!decode_double(member->value, &decoded, child_path(path, "mesh_linear_deflection"),
+                               error, 0, std::numeric_limits<double>::infinity(), false, false))
+                return false;
+            out->mesh_linear_deflection = std::move(decoded);
+        }
+        else
+            out->mesh_linear_deflection.reset();
+    }
+    {
+        const auto member = value.FindMember("mesh_angular_deflection");
+        if (member != value.MemberEnd())
+        {
+            double decoded{};
+            if (!decode_double(member->value, &decoded, child_path(path, "mesh_angular_deflection"),
+                               error, 0, 3.141592653589793, false, false))
+                return false;
+            out->mesh_angular_deflection = std::move(decoded);
+        }
+        else
+            out->mesh_angular_deflection.reset();
+    }
+    {
+        const auto member = value.FindMember("mesh_relative");
+        if (member != value.MemberEnd())
+        {
+            bool decoded{};
+            if (!decode_boolean(member->value, &decoded, child_path(path, "mesh_relative"), error))
+                return false;
+            out->mesh_relative = std::move(decoded);
+        }
+        else
+            out->mesh_relative.reset();
+    }
+    {
+        const auto member = value.FindMember("mesh_deflection_mode");
+        if (member != value.MemberEnd())
+        {
+            HlrMeshDeflectionMode decoded{};
+            if (!decode_HlrMeshDeflectionMode(member->value, &decoded,
+                                              child_path(path, "mesh_deflection_mode"), error))
+                return false;
+            out->mesh_deflection_mode = std::move(decoded);
+        }
+        else
+            out->mesh_deflection_mode.reset();
+    }
+    {
+        const auto member = value.FindMember("mesh_deflection_coefficient");
+        if (member != value.MemberEnd())
+        {
+            double decoded{};
+            if (!decode_double(member->value, &decoded,
+                               child_path(path, "mesh_deflection_coefficient"), error, 0,
+                               std::numeric_limits<double>::infinity(), false, false))
+                return false;
+            out->mesh_deflection_coefficient = std::move(decoded);
+        }
+        else
+            out->mesh_deflection_coefficient.reset();
+    }
+    {
+        const auto member = value.FindMember("outline_algorithm");
+        if (member != value.MemberEnd())
+        {
+            HlrOutlineAlgorithm decoded{};
+            if (!decode_HlrOutlineAlgorithm(member->value, &decoded,
+                                            child_path(path, "outline_algorithm"), error))
+                return false;
+            out->outline_algorithm = std::move(decoded);
+        }
+        else
+            out->outline_algorithm.reset();
+    }
+    {
+        const auto member = value.FindMember("fast");
+        if (member != value.MemberEnd())
+        {
+            FastHlrOptionsA0 decoded{};
+            if (!decode_FastHlrOptionsA0(member->value, &decoded, child_path(path, "fast"), error))
+                return false;
+            out->fast = std::move(decoded);
+        }
+        else
+            out->fast.reset();
+    }
+    {
+        const auto member = value.FindMember("curves");
+        if (member != value.MemberEnd())
+        {
+            IllustrationCurveOptionsC0 decoded{};
+            if (!decode_IllustrationCurveOptionsC0(member->value, &decoded,
+                                                   child_path(path, "curves"), error))
+                return false;
+            out->curves = std::move(decoded);
+        }
+        else
+            out->curves.reset();
+    }
+    return true;
+}
+
+bool write_ModelHlrProjectionRequestC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                       const ModelHlrProjectionRequestC0& value,
+                                       ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error,
+                              "geometry.model_hlr_projection.request.c0"))
+        return false;
+    if (value.views.has_value())
+    {
+        writer.Key("views");
+        if (!write_array(writer, *value.views, error, 0U, 64U, write_HlrViewSpec))
+            return false;
+    }
+    if (value.output_outline.has_value())
+    {
+        writer.Key("output_outline");
+        if (!(writer.Bool(*value.output_outline), true))
+            return false;
+    }
+    if (value.output_detail.has_value())
+    {
+        writer.Key("output_detail");
+        if (!(writer.Bool(*value.output_detail), true))
+            return false;
+    }
+    if (value.output_bbox.has_value())
+    {
+        writer.Key("output_bbox");
+        if (!(writer.Bool(*value.output_bbox), true))
+            return false;
+    }
+    if (value.model_transform.has_value())
+    {
+        writer.Key("model_transform");
+        if (!write_HlrMatrix4x4(writer, *value.model_transform, error))
+            return false;
+    }
+    if (value.strip_root_placement.has_value())
+    {
+        writer.Key("strip_root_placement");
+        if (!(writer.Bool(*value.strip_root_placement), true))
+            return false;
+    }
+    if (value.round_digits.has_value())
+    {
+        writer.Key("round_digits");
+        if (!write_uint32(writer, *value.round_digits, error, 0ULL, 9ULL))
+            return false;
+    }
+    if (value.projection_algorithm.has_value())
+    {
+        writer.Key("projection_algorithm");
+        if (!write_HlrProjectionAlgorithm(writer, *value.projection_algorithm, error))
+            return false;
+    }
+    if (value.mesh_linear_deflection.has_value())
+    {
+        writer.Key("mesh_linear_deflection");
+        if (!write_double(writer, *value.mesh_linear_deflection, error, 0,
+                          std::numeric_limits<double>::infinity(), false, false))
+            return false;
+    }
+    if (value.mesh_angular_deflection.has_value())
+    {
+        writer.Key("mesh_angular_deflection");
+        if (!write_double(writer, *value.mesh_angular_deflection, error, 0, 3.141592653589793,
+                          false, false))
+            return false;
+    }
+    if (value.mesh_relative.has_value())
+    {
+        writer.Key("mesh_relative");
+        if (!(writer.Bool(*value.mesh_relative), true))
+            return false;
+    }
+    if (value.mesh_deflection_mode.has_value())
+    {
+        writer.Key("mesh_deflection_mode");
+        if (!write_HlrMeshDeflectionMode(writer, *value.mesh_deflection_mode, error))
+            return false;
+    }
+    if (value.mesh_deflection_coefficient.has_value())
+    {
+        writer.Key("mesh_deflection_coefficient");
+        if (!write_double(writer, *value.mesh_deflection_coefficient, error, 0,
+                          std::numeric_limits<double>::infinity(), false, false))
+            return false;
+    }
+    if (value.outline_algorithm.has_value())
+    {
+        writer.Key("outline_algorithm");
+        if (!write_HlrOutlineAlgorithm(writer, *value.outline_algorithm, error))
+            return false;
+    }
+    if (value.fast.has_value())
+    {
+        writer.Key("fast");
+        if (!write_FastHlrOptionsA0(writer, *value.fast, error))
+            return false;
+    }
+    if (value.curves.has_value())
+    {
+        writer.Key("curves");
+        if (!write_IllustrationCurveOptionsC0(writer, *value.curves, error))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_IpcRequestValueC0(const rapidjson::Value& value, IpcRequestValueC0* out,
+                              const std::string& path, ContractError* error)
+{
+    {
+        ModelIllustrationGeometryRequestC0 candidate{};
+        ContractError ignored;
+        if (decode_ModelIllustrationGeometryRequestC0(value, &candidate, path, &ignored))
+        {
+            *out = IpcRequestValueC0(std::in_place_index<0>, std::move(candidate));
+            return true;
+        }
+    }
+    {
+        ModelIllustrationRequestC0 candidate{};
+        ContractError ignored;
+        if (decode_ModelIllustrationRequestC0(value, &candidate, path, &ignored))
+        {
+            *out = IpcRequestValueC0(std::in_place_index<1>, std::move(candidate));
+            return true;
+        }
+    }
+    {
+        MeshIllustrationGeometryRequestC0 candidate{};
+        ContractError ignored;
+        if (decode_MeshIllustrationGeometryRequestC0(value, &candidate, path, &ignored))
+        {
+            *out = IpcRequestValueC0(std::in_place_index<2>, std::move(candidate));
+            return true;
+        }
+    }
+    {
+        MeshIllustrationRequestC0 candidate{};
+        ContractError ignored;
+        if (decode_MeshIllustrationRequestC0(value, &candidate, path, &ignored))
+        {
+            *out = IpcRequestValueC0(std::in_place_index<3>, std::move(candidate));
+            return true;
+        }
+    }
+    {
+        MeshHlrProjectionRequestC0 candidate{};
+        ContractError ignored;
+        if (decode_MeshHlrProjectionRequestC0(value, &candidate, path, &ignored))
+        {
+            *out = IpcRequestValueC0(std::in_place_index<4>, std::move(candidate));
+            return true;
+        }
+    }
+    {
+        ModelHlrProjectionRequestC0 candidate{};
+        ContractError ignored;
+        if (decode_ModelHlrProjectionRequestC0(value, &candidate, path, &ignored))
+        {
+            *out = IpcRequestValueC0(std::in_place_index<5>, std::move(candidate));
+            return true;
+        }
+    }
+    return fail(error, "geometer.contract.union_mismatch", path,
+                "Value does not match a union variant.");
+}
+
+bool write_IpcRequestValueC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                             const IpcRequestValueC0& value, ContractError* error)
+{
+    switch (value.index())
+    {
+    case 0:
+        return write_ModelIllustrationGeometryRequestC0(writer, std::get<0>(value), error);
+    case 1:
+        return write_ModelIllustrationRequestC0(writer, std::get<1>(value), error);
+    case 2:
+        return write_MeshIllustrationGeometryRequestC0(writer, std::get<2>(value), error);
+    case 3:
+        return write_MeshIllustrationRequestC0(writer, std::get<3>(value), error);
+    case 4:
+        return write_MeshHlrProjectionRequestC0(writer, std::get<4>(value), error);
+    case 5:
+        return write_ModelHlrProjectionRequestC0(writer, std::get<5>(value), error);
+    default:
+        return fail(error, "geometer.contract.union_mismatch", "", "Unknown union variant.");
+    }
+}
+
+bool decode_IpcRequestC0(const rapidjson::Value& value, IpcRequestC0* out, const std::string& path,
+                         ContractError* error)
+{
+    static const char* const names[] = {"operation", "request"};
+    if (!validate_object(value, names, 2U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("operation");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "operation"),
+                        "Required field is missing.");
+        if (!decode_string(member->value, &out->operation, child_path(path, "operation"), error, 1U,
+                           128U))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("request");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "request"),
+                        "Required field is missing.");
+        if (!decode_IpcRequestValueC0(member->value, &out->request, child_path(path, "request"),
+                                      error))
+            return false;
+    }
+    return true;
+}
+
+bool write_IpcRequestC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                        const IpcRequestC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("operation");
+    if (!write_string(writer, value.operation, error, 1U, 128U))
+        return false;
+    writer.Key("request");
+    if (!write_IpcRequestValueC0(writer, value.request, error))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
 bool decode_MeshCollectionHlrSource(const rapidjson::Value& value, MeshCollectionHlrSource* out,
                                     const std::string& path, ContractError* error)
 {
@@ -13526,6 +15172,706 @@ bool write_HlrProjectionResultB0(rapidjson::Writer<rapidjson::StringBuffer>& wri
         return false;
     writer.Key("views");
     if (!write_array(writer, value.views, error, 0U, 64U, write_HlrProjectedView))
+        return false;
+    writer.Key("timings");
+    if (!write_HlrProjectionTimings(writer, value.timings, error))
+        return false;
+    writer.Key("fragment");
+    if (!write_FragmentMetadata(writer, value.fragment, error))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_IllustrationPoint2(const rapidjson::Value& value, IllustrationPoint2* out,
+                               const std::string& path, ContractError* error)
+{
+    if (!value.IsArray() || value.Size() < 2U || value.Size() > 2U)
+        return fail(error, "geometer.contract.array_size", path,
+                    "Array length is outside its contract bounds.");
+    out->clear();
+    out->reserve(value.Size());
+    for (rapidjson::SizeType i = 0; i < value.Size(); ++i)
+    {
+        double item_value{};
+        if (!decode_double(value[i], &item_value, path + "/" + std::to_string(i), error,
+                           -std::numeric_limits<double>::infinity(),
+                           std::numeric_limits<double>::infinity(), false, false))
+            return false;
+        out->push_back(std::move(item_value));
+    }
+    return true;
+}
+
+bool write_IllustrationPoint2(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                              const IllustrationPoint2& value, ContractError* error)
+{
+    if (value.size() < 2U || value.size() > 2U)
+        return fail(error, "geometer.contract.array_size", "",
+                    "Array length is outside its contract bounds.");
+    writer.StartArray();
+    for (const auto& item_value : value)
+        if (!write_double(writer, item_value, error, -std::numeric_limits<double>::infinity(),
+                          std::numeric_limits<double>::infinity(), false, false))
+            return false;
+    writer.EndArray();
+    return true;
+}
+
+bool decode_IllustrationPathSegmentLineC0(const rapidjson::Value& value,
+                                          IllustrationPathSegmentLineC0* out,
+                                          const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"kind"};
+    if (!validate_object(value, names, 1U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("kind");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "kind"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->kind, child_path(path, "kind"), error,
+                                   "line"))
+            return false;
+    }
+    return true;
+}
+
+bool write_IllustrationPathSegmentLineC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                         const IllustrationPathSegmentLineC0& value,
+                                         ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("kind");
+    if (!write_literal_string(writer, value.kind, error, "line"))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_IllustrationArcDirectionC0(const rapidjson::Value& value,
+                                       IllustrationArcDirectionC0* out, const std::string& path,
+                                       ContractError* error)
+{
+    if (!value.IsString())
+        return fail(error, "geometer.contract.type_mismatch", path, "Expected a string enum.");
+    const std::string text(value.GetString(), value.GetStringLength());
+    if (text == "cw")
+    {
+        *out = IllustrationArcDirectionC0::cw;
+        return true;
+    }
+    if (text == "ccw")
+    {
+        *out = IllustrationArcDirectionC0::ccw;
+        return true;
+    }
+    return fail(error, "geometer.contract.enum_mismatch", path, "Unknown enum value.");
+}
+
+bool write_IllustrationArcDirectionC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                      const IllustrationArcDirectionC0& value, ContractError* error)
+{
+    switch (value)
+    {
+    case IllustrationArcDirectionC0::cw:
+        writer.String("cw");
+        return true;
+    case IllustrationArcDirectionC0::ccw:
+        writer.String("ccw");
+        return true;
+    }
+    return fail(error, "geometer.contract.enum_mismatch", "", "Unknown enum value.");
+}
+
+bool decode_IllustrationPathSegmentCircularArcByRadiusC0(
+    const rapidjson::Value& value, IllustrationPathSegmentCircularArcByRadiusC0* out,
+    const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"kind", "radius", "direction", "major_arc"};
+    if (!validate_object(value, names, 4U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("kind");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "kind"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->kind, child_path(path, "kind"), error,
+                                   "circular_arc_by_radius"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("radius");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "radius"),
+                        "Required field is missing.");
+        if (!decode_double(member->value, &out->radius, child_path(path, "radius"), error, 0,
+                           std::numeric_limits<double>::infinity(), true, false))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("direction");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "direction"),
+                        "Required field is missing.");
+        if (!decode_IllustrationArcDirectionC0(member->value, &out->direction,
+                                               child_path(path, "direction"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("major_arc");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "major_arc"),
+                        "Required field is missing.");
+        if (!decode_boolean(member->value, &out->major_arc, child_path(path, "major_arc"), error))
+            return false;
+    }
+    return true;
+}
+
+bool write_IllustrationPathSegmentCircularArcByRadiusC0(
+    rapidjson::Writer<rapidjson::StringBuffer>& writer,
+    const IllustrationPathSegmentCircularArcByRadiusC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("kind");
+    if (!write_literal_string(writer, value.kind, error, "circular_arc_by_radius"))
+        return false;
+    writer.Key("radius");
+    if (!write_double(writer, value.radius, error, 0, std::numeric_limits<double>::infinity(), true,
+                      false))
+        return false;
+    writer.Key("direction");
+    if (!write_IllustrationArcDirectionC0(writer, value.direction, error))
+        return false;
+    writer.Key("major_arc");
+    if (!(writer.Bool(value.major_arc), true))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_IllustrationPathSegmentBezierC0(const rapidjson::Value& value,
+                                            IllustrationPathSegmentBezierC0* out,
+                                            const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"kind", "control_points"};
+    if (!validate_object(value, names, 2U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("kind");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "kind"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->kind, child_path(path, "kind"), error,
+                                   "bezier"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("control_points");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field",
+                        child_path(path, "control_points"), "Required field is missing.");
+        if (!decode_array(member->value, &out->control_points, child_path(path, "control_points"),
+                          error, 1U, 2U, decode_IllustrationPoint2))
+            return false;
+    }
+    return true;
+}
+
+bool write_IllustrationPathSegmentBezierC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                           const IllustrationPathSegmentBezierC0& value,
+                                           ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("kind");
+    if (!write_literal_string(writer, value.kind, error, "bezier"))
+        return false;
+    writer.Key("control_points");
+    if (!write_array(writer, value.control_points, error, 1U, 2U, write_IllustrationPoint2))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_IllustrationPathSegmentC0(const rapidjson::Value& value, IllustrationPathSegmentC0* out,
+                                      const std::string& path, ContractError* error)
+{
+    int matches = 0;
+    IllustrationPathSegmentC0 selected{};
+    {
+        IllustrationPathSegmentLineC0 candidate{};
+        ContractError ignored;
+        if (decode_IllustrationPathSegmentLineC0(value, &candidate, path, &ignored))
+        {
+            ++matches;
+            selected = IllustrationPathSegmentC0(std::in_place_index<0>, std::move(candidate));
+        }
+    }
+    {
+        IllustrationPathSegmentCircularArcByRadiusC0 candidate{};
+        ContractError ignored;
+        if (decode_IllustrationPathSegmentCircularArcByRadiusC0(value, &candidate, path, &ignored))
+        {
+            ++matches;
+            selected = IllustrationPathSegmentC0(std::in_place_index<1>, std::move(candidate));
+        }
+    }
+    {
+        IllustrationPathSegmentBezierC0 candidate{};
+        ContractError ignored;
+        if (decode_IllustrationPathSegmentBezierC0(value, &candidate, path, &ignored))
+        {
+            ++matches;
+            selected = IllustrationPathSegmentC0(std::in_place_index<2>, std::move(candidate));
+        }
+    }
+    if (matches != 1)
+        return fail(error, "geometer.contract.union_mismatch", path,
+                    "Expected exactly one union variant.");
+    *out = std::move(selected);
+    return true;
+}
+
+bool write_IllustrationPathSegmentC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                     const IllustrationPathSegmentC0& value, ContractError* error)
+{
+    switch (value.index())
+    {
+    case 0:
+        return write_IllustrationPathSegmentLineC0(writer, std::get<0>(value), error);
+    case 1:
+        return write_IllustrationPathSegmentCircularArcByRadiusC0(writer, std::get<1>(value),
+                                                                  error);
+    case 2:
+        return write_IllustrationPathSegmentBezierC0(writer, std::get<2>(value), error);
+    default:
+        return fail(error, "geometer.contract.union_mismatch", "", "Unknown union variant.");
+    }
+}
+
+bool decode_HlrProjectedPathC0(const rapidjson::Value& value, HlrProjectedPathC0* out,
+                               const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"points", "segs"};
+    if (!validate_object(value, names, 2U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("points");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "points"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->points, child_path(path, "points"), error, 2U,
+                          6000000U, decode_IllustrationPoint2))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("segs");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "segs"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->segs, child_path(path, "segs"), error, 1U, 6000000U,
+                          decode_IllustrationPathSegmentC0))
+            return false;
+    }
+    return true;
+}
+
+bool write_HlrProjectedPathC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                              const HlrProjectedPathC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("points");
+    if (!write_array(writer, value.points, error, 2U, 6000000U, write_IllustrationPoint2))
+        return false;
+    writer.Key("segs");
+    if (!write_array(writer, value.segs, error, 1U, 6000000U, write_IllustrationPathSegmentC0))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_ProjectedBezierC0(const rapidjson::Value& value, ProjectedBezierC0* out,
+                              const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"start", "control_points", "end"};
+    if (!validate_object(value, names, 3U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("start");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "start"),
+                        "Required field is missing.");
+        if (!decode_IllustrationPoint2(member->value, &out->start, child_path(path, "start"),
+                                       error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("control_points");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field",
+                        child_path(path, "control_points"), "Required field is missing.");
+        if (!decode_array(member->value, &out->control_points, child_path(path, "control_points"),
+                          error, 1U, 2U, decode_IllustrationPoint2))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("end");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "end"),
+                        "Required field is missing.");
+        if (!decode_IllustrationPoint2(member->value, &out->end, child_path(path, "end"), error))
+            return false;
+    }
+    return true;
+}
+
+bool write_ProjectedBezierC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                             const ProjectedBezierC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("start");
+    if (!write_IllustrationPoint2(writer, value.start, error))
+        return false;
+    writer.Key("control_points");
+    if (!write_array(writer, value.control_points, error, 1U, 2U, write_IllustrationPoint2))
+        return false;
+    writer.Key("end");
+    if (!write_IllustrationPoint2(writer, value.end, error))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_ProjectedGeometryC0(const rapidjson::Value& value, ProjectedGeometryC0* out,
+                                const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"segments", "arcs", "beziers", "paths", "bounds"};
+    if (!validate_object(value, names, 5U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("segments");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "segments"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->segments, child_path(path, "segments"), error, 0U,
+                          4000000U, decode_ProjectedSegment))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("arcs");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "arcs"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->arcs, child_path(path, "arcs"), error, 0U, 4000000U,
+                          decode_ProjectedArc))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("beziers");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "beziers"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->beziers, child_path(path, "beziers"), error, 0U,
+                          4000000U, decode_ProjectedBezierC0))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("paths");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "paths"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->paths, child_path(path, "paths"), error, 0U,
+                          2000000U, decode_HlrProjectedPathC0))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("bounds");
+        if (member != value.MemberEnd())
+        {
+            ProjectionBounds decoded{};
+            if (!decode_ProjectionBounds(member->value, &decoded, child_path(path, "bounds"),
+                                         error))
+                return false;
+            out->bounds = std::move(decoded);
+        }
+        else
+            out->bounds.reset();
+    }
+    return true;
+}
+
+bool write_ProjectedGeometryC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                               const ProjectedGeometryC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("segments");
+    if (!write_array(writer, value.segments, error, 0U, 4000000U, write_ProjectedSegment))
+        return false;
+    writer.Key("arcs");
+    if (!write_array(writer, value.arcs, error, 0U, 4000000U, write_ProjectedArc))
+        return false;
+    writer.Key("beziers");
+    if (!write_array(writer, value.beziers, error, 0U, 4000000U, write_ProjectedBezierC0))
+        return false;
+    writer.Key("paths");
+    if (!write_array(writer, value.paths, error, 0U, 2000000U, write_HlrProjectedPathC0))
+        return false;
+    if (value.bounds.has_value())
+    {
+        writer.Key("bounds");
+        if (!write_ProjectionBounds(writer, *value.bounds, error))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_HlrProjectionModesC0(const rapidjson::Value& value, HlrProjectionModesC0* out,
+                                 const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"outline", "detail", "bbox"};
+    if (!validate_object(value, names, 3U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("outline");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "outline"),
+                        "Required field is missing.");
+        if (!decode_ProjectedGeometryC0(member->value, &out->outline, child_path(path, "outline"),
+                                        error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("detail");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "detail"),
+                        "Required field is missing.");
+        if (!decode_ProjectedGeometryC0(member->value, &out->detail, child_path(path, "detail"),
+                                        error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("bbox");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "bbox"),
+                        "Required field is missing.");
+        if (!decode_ProjectedGeometryC0(member->value, &out->bbox, child_path(path, "bbox"), error))
+            return false;
+    }
+    return true;
+}
+
+bool write_HlrProjectionModesC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                const HlrProjectionModesC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("outline");
+    if (!write_ProjectedGeometryC0(writer, value.outline, error))
+        return false;
+    writer.Key("detail");
+    if (!write_ProjectedGeometryC0(writer, value.detail, error))
+        return false;
+    writer.Key("bbox");
+    if (!write_ProjectedGeometryC0(writer, value.bbox, error))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_HlrProjectedViewC0(const rapidjson::Value& value, HlrProjectedViewC0* out,
+                               const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"id", "direction", "up", "modes"};
+    if (!validate_object(value, names, 4U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("id");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "id"),
+                        "Required field is missing.");
+        if (!decode_string(member->value, &out->id, child_path(path, "id"), error, 1U, 128U))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("direction");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "direction"),
+                        "Required field is missing.");
+        if (!decode_HlrVector3(member->value, &out->direction, child_path(path, "direction"),
+                               error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("up");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "up"),
+                        "Required field is missing.");
+        if (!decode_HlrVector3(member->value, &out->up, child_path(path, "up"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("modes");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "modes"),
+                        "Required field is missing.");
+        if (!decode_HlrProjectionModesC0(member->value, &out->modes, child_path(path, "modes"),
+                                         error))
+            return false;
+    }
+    return true;
+}
+
+bool write_HlrProjectedViewC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                              const HlrProjectedViewC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("id");
+    if (!write_string(writer, value.id, error, 1U, 128U))
+        return false;
+    writer.Key("direction");
+    if (!write_HlrVector3(writer, value.direction, error))
+        return false;
+    writer.Key("up");
+    if (!write_HlrVector3(writer, value.up, error))
+        return false;
+    writer.Key("modes");
+    if (!write_HlrProjectionModesC0(writer, value.modes, error))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_MeshCollectionHlrSourceC0(const rapidjson::Value& value, MeshCollectionHlrSourceC0* out,
+                                      const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"kind", "hash"};
+    if (!validate_object(value, names, 2U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("kind");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "kind"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->kind, child_path(path, "kind"), error,
+                                   "mesh_collection"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("hash");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "hash"),
+                        "Required field is missing.");
+        if (!decode_string(member->value, &out->hash, child_path(path, "hash"), error, 64U, 64U))
+            return false;
+    }
+    return true;
+}
+
+bool write_MeshCollectionHlrSourceC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                     const MeshCollectionHlrSourceC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("kind");
+    if (!write_literal_string(writer, value.kind, error, "mesh_collection"))
+        return false;
+    writer.Key("hash");
+    if (!write_string(writer, value.hash, error, 64U, 64U))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_HlrProjectionResultC0(const rapidjson::Value& value, HlrProjectionResultC0* out,
+                                  const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"schema", "units",   "empty",   "source",
+                                        "views",  "timings", "fragment"};
+    if (!validate_object(value, names, 7U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.hlr_projection.result.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("units");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "units"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->units, child_path(path, "units"), error,
+                                   "mm"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("empty");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "empty"),
+                        "Required field is missing.");
+        if (!decode_boolean(member->value, &out->empty, child_path(path, "empty"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("source");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "source"),
+                        "Required field is missing.");
+        if (!decode_MeshCollectionHlrSourceC0(member->value, &out->source,
+                                              child_path(path, "source"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("views");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "views"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->views, child_path(path, "views"), error, 0U, 64U,
+                          decode_HlrProjectedViewC0))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("timings");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "timings"),
+                        "Required field is missing.");
+        if (!decode_HlrProjectionTimings(member->value, &out->timings, child_path(path, "timings"),
+                                         error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("fragment");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "fragment"),
+                        "Required field is missing.");
+        if (!decode_FragmentMetadata(member->value, &out->fragment, child_path(path, "fragment"),
+                                     error))
+            return false;
+    }
+    return true;
+}
+
+bool write_HlrProjectionResultC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                 const HlrProjectionResultC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error, "geometry.hlr_projection.result.c0"))
+        return false;
+    writer.Key("units");
+    if (!write_literal_string(writer, value.units, error, "mm"))
+        return false;
+    writer.Key("empty");
+    if (!(writer.Bool(value.empty), true))
+        return false;
+    writer.Key("source");
+    if (!write_MeshCollectionHlrSourceC0(writer, value.source, error))
+        return false;
+    writer.Key("views");
+    if (!write_array(writer, value.views, error, 0U, 64U, write_HlrProjectedViewC0))
         return false;
     writer.Key("timings");
     if (!write_HlrProjectionTimings(writer, value.timings, error))
@@ -14198,6 +16544,243 @@ bool write_MeshIllustrationResultB0(rapidjson::Writer<rapidjson::StringBuffer>& 
     return true;
 }
 
+bool decode_MeshIllustrationInputC0(const rapidjson::Value& value, MeshIllustrationInputC0* out,
+                                    const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"schema", "meshes", "view",     "prepare",
+                                        "style",  "svg",    "clipping", "curves"};
+    if (!validate_object(value, names, 8U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.mesh_illustration.input.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("meshes");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "meshes"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->meshes, child_path(path, "meshes"), error, 1U,
+                          65536U, decode_MeshIllustrationMesh))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("view");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "view"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationView(member->value, &out->view, child_path(path, "view"),
+                                         error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("prepare");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationPrepareOptions decoded{};
+            if (!decode_MeshIllustrationPrepareOptions(member->value, &decoded,
+                                                       child_path(path, "prepare"), error))
+                return false;
+            out->prepare = std::move(decoded);
+        }
+        else
+            out->prepare.reset();
+    }
+    {
+        const auto member = value.FindMember("style");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationStyleA0 decoded{};
+            if (!decode_MeshIllustrationStyleA0(member->value, &decoded, child_path(path, "style"),
+                                                error))
+                return false;
+            out->style = std::move(decoded);
+        }
+        else
+            out->style.reset();
+    }
+    {
+        const auto member = value.FindMember("svg");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationSvgOptions decoded{};
+            if (!decode_MeshIllustrationSvgOptions(member->value, &decoded, child_path(path, "svg"),
+                                                   error))
+                return false;
+            out->svg = std::move(decoded);
+        }
+        else
+            out->svg.reset();
+    }
+    {
+        const auto member = value.FindMember("clipping");
+        if (member != value.MemberEnd())
+        {
+            IllustrationClipping decoded{};
+            if (!decode_IllustrationClipping(member->value, &decoded, child_path(path, "clipping"),
+                                             error))
+                return false;
+            out->clipping = std::move(decoded);
+        }
+        else
+            out->clipping.reset();
+    }
+    {
+        const auto member = value.FindMember("curves");
+        if (member != value.MemberEnd())
+        {
+            IllustrationCurveOptionsC0 decoded{};
+            if (!decode_IllustrationCurveOptionsC0(member->value, &decoded,
+                                                   child_path(path, "curves"), error))
+                return false;
+            out->curves = std::move(decoded);
+        }
+        else
+            out->curves.reset();
+    }
+    return true;
+}
+
+bool write_MeshIllustrationInputC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                   const MeshIllustrationInputC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error, "geometry.mesh_illustration.input.c0"))
+        return false;
+    writer.Key("meshes");
+    if (!write_array(writer, value.meshes, error, 1U, 65536U, write_MeshIllustrationMesh))
+        return false;
+    writer.Key("view");
+    if (!write_MeshIllustrationView(writer, value.view, error))
+        return false;
+    if (value.prepare.has_value())
+    {
+        writer.Key("prepare");
+        if (!write_MeshIllustrationPrepareOptions(writer, *value.prepare, error))
+            return false;
+    }
+    if (value.style.has_value())
+    {
+        writer.Key("style");
+        if (!write_MeshIllustrationStyleA0(writer, *value.style, error))
+            return false;
+    }
+    if (value.svg.has_value())
+    {
+        writer.Key("svg");
+        if (!write_MeshIllustrationSvgOptions(writer, *value.svg, error))
+            return false;
+    }
+    if (value.clipping.has_value())
+    {
+        writer.Key("clipping");
+        if (!write_IllustrationClipping(writer, *value.clipping, error))
+            return false;
+    }
+    if (value.curves.has_value())
+    {
+        writer.Key("curves");
+        if (!write_IllustrationCurveOptionsC0(writer, *value.curves, error))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_MeshIllustrationResultC0(const rapidjson::Value& value, MeshIllustrationResultC0* out,
+                                     const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"schema", "empty", "svg", "stats", "fragment", "warnings"};
+    if (!validate_object(value, names, 6U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.mesh_illustration.result.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("empty");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "empty"),
+                        "Required field is missing.");
+        if (!decode_boolean(member->value, &out->empty, child_path(path, "empty"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("svg");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "svg"),
+                        "Required field is missing.");
+        if (!decode_string(member->value, &out->svg, child_path(path, "svg"), error, 0U,
+                           std::numeric_limits<std::size_t>::max()))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("stats");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "stats"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationRenderStats(member->value, &out->stats,
+                                                child_path(path, "stats"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("fragment");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "fragment"),
+                        "Required field is missing.");
+        if (!decode_FragmentMetadata(member->value, &out->fragment, child_path(path, "fragment"),
+                                     error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("warnings");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "warnings"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->warnings, child_path(path, "warnings"), error, 0U,
+                          256U, decode_string_item))
+            return false;
+    }
+    return true;
+}
+
+bool write_MeshIllustrationResultC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                    const MeshIllustrationResultC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error, "geometry.mesh_illustration.result.c0"))
+        return false;
+    writer.Key("empty");
+    if (!(writer.Bool(value.empty), true))
+        return false;
+    writer.Key("svg");
+    if (!write_string(writer, value.svg, error, 0U, std::numeric_limits<std::size_t>::max()))
+        return false;
+    writer.Key("stats");
+    if (!write_MeshIllustrationRenderStats(writer, value.stats, error))
+        return false;
+    writer.Key("fragment");
+    if (!write_FragmentMetadata(writer, value.fragment, error))
+        return false;
+    writer.Key("warnings");
+    if (!write_array(writer, value.warnings, error, 0U, 256U, write_string_item))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
 bool decode_IllustrationGeometryAttachment(const rapidjson::Value& value,
                                            IllustrationGeometryAttachment* out,
                                            const std::string& path, ContractError* error)
@@ -14263,41 +16846,6 @@ bool write_IllustrationGeometryAttachment(rapidjson::Writer<rapidjson::StringBuf
     if (!write_string(writer, value.sha256, error, 64U, 64U))
         return false;
     writer.EndObject();
-    return true;
-}
-
-bool decode_IllustrationPoint2(const rapidjson::Value& value, IllustrationPoint2* out,
-                               const std::string& path, ContractError* error)
-{
-    if (!value.IsArray() || value.Size() < 2U || value.Size() > 2U)
-        return fail(error, "geometer.contract.array_size", path,
-                    "Array length is outside its contract bounds.");
-    out->clear();
-    out->reserve(value.Size());
-    for (rapidjson::SizeType i = 0; i < value.Size(); ++i)
-    {
-        double item_value{};
-        if (!decode_double(value[i], &item_value, path + "/" + std::to_string(i), error,
-                           -std::numeric_limits<double>::infinity(),
-                           std::numeric_limits<double>::infinity(), false, false))
-            return false;
-        out->push_back(std::move(item_value));
-    }
-    return true;
-}
-
-bool write_IllustrationPoint2(rapidjson::Writer<rapidjson::StringBuffer>& writer,
-                              const IllustrationPoint2& value, ContractError* error)
-{
-    if (value.size() < 2U || value.size() > 2U)
-        return fail(error, "geometer.contract.array_size", "",
-                    "Array length is outside its contract bounds.");
-    writer.StartArray();
-    for (const auto& item_value : value)
-        if (!write_double(writer, item_value, error, -std::numeric_limits<double>::infinity(),
-                          std::numeric_limits<double>::infinity(), false, false))
-            return false;
-    writer.EndArray();
     return true;
 }
 
@@ -15428,6 +17976,730 @@ bool write_MeshIllustrationGeometryResultB0(rapidjson::Writer<rapidjson::StringB
     return true;
 }
 
+bool decode_IllustrationGeometryAttachmentC0(const rapidjson::Value& value,
+                                             IllustrationGeometryAttachmentC0* out,
+                                             const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"attachment", "schema", "byte_length", "sha256"};
+    if (!validate_object(value, names, 4U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("attachment");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "attachment"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->attachment, child_path(path, "attachment"),
+                                   error, "illustration_geometry"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.mesh_illustration.geometry.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("byte_length");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "byte_length"),
+                        "Required field is missing.");
+        if (!decode_uint32(member->value, &out->byte_length, child_path(path, "byte_length"), error,
+                           1ULL, 268435456ULL))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("sha256");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "sha256"),
+                        "Required field is missing.");
+        if (!decode_string(member->value, &out->sha256, child_path(path, "sha256"), error, 64U,
+                           64U))
+            return false;
+    }
+    return true;
+}
+
+bool write_IllustrationGeometryAttachmentC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                            const IllustrationGeometryAttachmentC0& value,
+                                            ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("attachment");
+    if (!write_literal_string(writer, value.attachment, error, "illustration_geometry"))
+        return false;
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error,
+                              "geometry.mesh_illustration.geometry.c0"))
+        return false;
+    writer.Key("byte_length");
+    if (!write_uint32(writer, value.byte_length, error, 1ULL, 268435456ULL))
+        return false;
+    writer.Key("sha256");
+    if (!write_string(writer, value.sha256, error, 64U, 64U))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_IllustrationRingC0(const rapidjson::Value& value, IllustrationRingC0* out,
+                               const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"points", "segs"};
+    if (!validate_object(value, names, 2U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("points");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "points"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->points, child_path(path, "points"), error, 3U,
+                          6000000U, decode_IllustrationPoint2))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("segs");
+        if (member != value.MemberEnd())
+        {
+            std::vector<IllustrationPathSegmentC0> decoded{};
+            if (!decode_array(member->value, &decoded, child_path(path, "segs"), error, 3U,
+                              6000000U, decode_IllustrationPathSegmentC0))
+                return false;
+            out->segs = std::move(decoded);
+        }
+        else
+            out->segs.reset();
+    }
+    return true;
+}
+
+bool write_IllustrationRingC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                              const IllustrationRingC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("points");
+    if (!write_array(writer, value.points, error, 3U, 6000000U, write_IllustrationPoint2))
+        return false;
+    if (value.segs.has_value())
+    {
+        writer.Key("segs");
+        if (!write_array(writer, *value.segs, error, 3U, 6000000U, write_IllustrationPathSegmentC0))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_IllustrationRegionC0(const rapidjson::Value& value, IllustrationRegionC0* out,
+                                 const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"outer", "holes"};
+    if (!validate_object(value, names, 2U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("outer");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "outer"),
+                        "Required field is missing.");
+        if (!decode_IllustrationRingC0(member->value, &out->outer, child_path(path, "outer"),
+                                       error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("holes");
+        if (member != value.MemberEnd())
+        {
+            std::vector<IllustrationRingC0> decoded{};
+            if (!decode_array(member->value, &decoded, child_path(path, "holes"), error, 1U,
+                              2000000U, decode_IllustrationRingC0))
+                return false;
+            out->holes = std::move(decoded);
+        }
+        else
+            out->holes.reset();
+    }
+    return true;
+}
+
+bool write_IllustrationRegionC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                const IllustrationRegionC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("outer");
+    if (!write_IllustrationRingC0(writer, value.outer, error))
+        return false;
+    if (value.holes.has_value())
+    {
+        writer.Key("holes");
+        if (!write_array(writer, *value.holes, error, 1U, 2000000U, write_IllustrationRingC0))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_IllustrationGeometryLayerC0(const rapidjson::Value& value,
+                                        IllustrationGeometryLayerC0* out, const std::string& path,
+                                        ContractError* error)
+{
+    static const char* const names[] = {"regions", "fill", "opacity"};
+    if (!validate_object(value, names, 3U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("regions");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "regions"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->regions, child_path(path, "regions"), error, 1U,
+                          2000000U, decode_IllustrationRegionC0))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("fill");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "fill"),
+                        "Required field is missing.");
+        if (!decode_string(member->value, &out->fill, child_path(path, "fill"), error, 1U, 128U))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("opacity");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "opacity"),
+                        "Required field is missing.");
+        if (!decode_double(member->value, &out->opacity, child_path(path, "opacity"), error, 0, 1,
+                           false, false))
+            return false;
+    }
+    return true;
+}
+
+bool write_IllustrationGeometryLayerC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                       const IllustrationGeometryLayerC0& value,
+                                       ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("regions");
+    if (!write_array(writer, value.regions, error, 1U, 2000000U, write_IllustrationRegionC0))
+        return false;
+    writer.Key("fill");
+    if (!write_string(writer, value.fill, error, 1U, 128U))
+        return false;
+    writer.Key("opacity");
+    if (!write_double(writer, value.opacity, error, 0, 1, false, false))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_IllustrationGeometryPathC0(const rapidjson::Value& value,
+                                       IllustrationGeometryPathC0* out, const std::string& path,
+                                       ContractError* error)
+{
+    static const char* const names[] = {"points", "segs", "color", "width"};
+    if (!validate_object(value, names, 4U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("points");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "points"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->points, child_path(path, "points"), error, 2U,
+                          6000000U, decode_IllustrationPoint2))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("segs");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "segs"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->segs, child_path(path, "segs"), error, 1U, 6000000U,
+                          decode_IllustrationPathSegmentC0))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("color");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "color"),
+                        "Required field is missing.");
+        if (!decode_string(member->value, &out->color, child_path(path, "color"), error, 1U, 128U))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("width");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "width"),
+                        "Required field is missing.");
+        if (!decode_double(member->value, &out->width, child_path(path, "width"), error, 0,
+                           std::numeric_limits<double>::infinity(), false, false))
+            return false;
+    }
+    return true;
+}
+
+bool write_IllustrationGeometryPathC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                      const IllustrationGeometryPathC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("points");
+    if (!write_array(writer, value.points, error, 2U, 6000000U, write_IllustrationPoint2))
+        return false;
+    writer.Key("segs");
+    if (!write_array(writer, value.segs, error, 1U, 6000000U, write_IllustrationPathSegmentC0))
+        return false;
+    writer.Key("color");
+    if (!write_string(writer, value.color, error, 1U, 128U))
+        return false;
+    writer.Key("width");
+    if (!write_double(writer, value.width, error, 0, std::numeric_limits<double>::infinity(), false,
+                      false))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_IllustrationGeometrySurfaceC0(const rapidjson::Value& value,
+                                          IllustrationGeometrySurfaceC0* out,
+                                          const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"kind", "layers"};
+    if (!validate_object(value, names, 2U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("kind");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "kind"),
+                        "Required field is missing.");
+        if (!decode_IllustrationSurfaceKind(member->value, &out->kind, child_path(path, "kind"),
+                                            error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("layers");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "layers"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->layers, child_path(path, "layers"), error, 1U,
+                          2000000U, decode_IllustrationGeometryLayerC0))
+            return false;
+    }
+    return true;
+}
+
+bool write_IllustrationGeometrySurfaceC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                         const IllustrationGeometrySurfaceC0& value,
+                                         ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("kind");
+    if (!write_IllustrationSurfaceKind(writer, value.kind, error))
+        return false;
+    writer.Key("layers");
+    if (!write_array(writer, value.layers, error, 1U, 2000000U, write_IllustrationGeometryLayerC0))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_MeshIllustrationGeometryC0(const rapidjson::Value& value,
+                                       MeshIllustrationGeometryC0* out, const std::string& path,
+                                       ContractError* error)
+{
+    static const char* const names[] = {"schema", "length_unit", "empty",   "view",
+                                        "bounds", "surfaces",    "paths",   "presentation",
+                                        "stats",  "fragment",    "warnings"};
+    if (!validate_object(value, names, 11U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.mesh_illustration.geometry.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("length_unit");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "length_unit"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->length_unit,
+                                   child_path(path, "length_unit"), error, "millimeter"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("empty");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "empty"),
+                        "Required field is missing.");
+        if (!decode_boolean(member->value, &out->empty, child_path(path, "empty"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("view");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "view"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationView(member->value, &out->view, child_path(path, "view"),
+                                         error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("bounds");
+        if (member != value.MemberEnd())
+        {
+            IllustrationGeometryBounds decoded{};
+            if (!decode_IllustrationGeometryBounds(member->value, &decoded,
+                                                   child_path(path, "bounds"), error))
+                return false;
+            out->bounds = std::move(decoded);
+        }
+        else
+            out->bounds.reset();
+    }
+    {
+        const auto member = value.FindMember("surfaces");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "surfaces"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->surfaces, child_path(path, "surfaces"), error, 0U,
+                          2000000U, decode_IllustrationGeometrySurfaceC0))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("paths");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "paths"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->paths, child_path(path, "paths"), error, 0U,
+                          1000000U, decode_IllustrationGeometryPathC0))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("presentation");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "presentation"),
+                        "Required field is missing.");
+        if (!decode_IllustrationGeometryPresentation(member->value, &out->presentation,
+                                                     child_path(path, "presentation"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("stats");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "stats"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationRenderStats(member->value, &out->stats,
+                                                child_path(path, "stats"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("fragment");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "fragment"),
+                        "Required field is missing.");
+        if (!decode_FragmentMetadata(member->value, &out->fragment, child_path(path, "fragment"),
+                                     error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("warnings");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "warnings"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->warnings, child_path(path, "warnings"), error, 0U,
+                          256U, decode_string_item))
+            return false;
+    }
+    return true;
+}
+
+bool write_MeshIllustrationGeometryC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                      const MeshIllustrationGeometryC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error,
+                              "geometry.mesh_illustration.geometry.c0"))
+        return false;
+    writer.Key("length_unit");
+    if (!write_literal_string(writer, value.length_unit, error, "millimeter"))
+        return false;
+    writer.Key("empty");
+    if (!(writer.Bool(value.empty), true))
+        return false;
+    writer.Key("view");
+    if (!write_MeshIllustrationView(writer, value.view, error))
+        return false;
+    if (value.bounds.has_value())
+    {
+        writer.Key("bounds");
+        if (!write_IllustrationGeometryBounds(writer, *value.bounds, error))
+            return false;
+    }
+    writer.Key("surfaces");
+    if (!write_array(writer, value.surfaces, error, 0U, 2000000U,
+                     write_IllustrationGeometrySurfaceC0))
+        return false;
+    writer.Key("paths");
+    if (!write_array(writer, value.paths, error, 0U, 1000000U, write_IllustrationGeometryPathC0))
+        return false;
+    writer.Key("presentation");
+    if (!write_IllustrationGeometryPresentation(writer, value.presentation, error))
+        return false;
+    writer.Key("stats");
+    if (!write_MeshIllustrationRenderStats(writer, value.stats, error))
+        return false;
+    writer.Key("fragment");
+    if (!write_FragmentMetadata(writer, value.fragment, error))
+        return false;
+    writer.Key("warnings");
+    if (!write_array(writer, value.warnings, error, 0U, 256U, write_string_item))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_MeshIllustrationGeometryInputC0(const rapidjson::Value& value,
+                                            MeshIllustrationGeometryInputC0* out,
+                                            const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"schema",  "length_unit", "meshes",   "view",
+                                        "prepare", "style",       "clipping", "curves"};
+    if (!validate_object(value, names, 8U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.mesh_illustration_geometry.input.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("length_unit");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "length_unit"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->length_unit,
+                                   child_path(path, "length_unit"), error, "millimeter"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("meshes");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "meshes"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->meshes, child_path(path, "meshes"), error, 1U,
+                          65536U, decode_MeshIllustrationMesh))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("view");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "view"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationView(member->value, &out->view, child_path(path, "view"),
+                                         error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("prepare");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationPrepareOptions decoded{};
+            if (!decode_MeshIllustrationPrepareOptions(member->value, &decoded,
+                                                       child_path(path, "prepare"), error))
+                return false;
+            out->prepare = std::move(decoded);
+        }
+        else
+            out->prepare.reset();
+    }
+    {
+        const auto member = value.FindMember("style");
+        if (member != value.MemberEnd())
+        {
+            MeshIllustrationStyleA0 decoded{};
+            if (!decode_MeshIllustrationStyleA0(member->value, &decoded, child_path(path, "style"),
+                                                error))
+                return false;
+            out->style = std::move(decoded);
+        }
+        else
+            out->style.reset();
+    }
+    {
+        const auto member = value.FindMember("clipping");
+        if (member != value.MemberEnd())
+        {
+            IllustrationClipping decoded{};
+            if (!decode_IllustrationClipping(member->value, &decoded, child_path(path, "clipping"),
+                                             error))
+                return false;
+            out->clipping = std::move(decoded);
+        }
+        else
+            out->clipping.reset();
+    }
+    {
+        const auto member = value.FindMember("curves");
+        if (member != value.MemberEnd())
+        {
+            IllustrationCurveOptionsC0 decoded{};
+            if (!decode_IllustrationCurveOptionsC0(member->value, &decoded,
+                                                   child_path(path, "curves"), error))
+                return false;
+            out->curves = std::move(decoded);
+        }
+        else
+            out->curves.reset();
+    }
+    return true;
+}
+
+bool write_MeshIllustrationGeometryInputC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                           const MeshIllustrationGeometryInputC0& value,
+                                           ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error,
+                              "geometry.mesh_illustration_geometry.input.c0"))
+        return false;
+    writer.Key("length_unit");
+    if (!write_literal_string(writer, value.length_unit, error, "millimeter"))
+        return false;
+    writer.Key("meshes");
+    if (!write_array(writer, value.meshes, error, 1U, 65536U, write_MeshIllustrationMesh))
+        return false;
+    writer.Key("view");
+    if (!write_MeshIllustrationView(writer, value.view, error))
+        return false;
+    if (value.prepare.has_value())
+    {
+        writer.Key("prepare");
+        if (!write_MeshIllustrationPrepareOptions(writer, *value.prepare, error))
+            return false;
+    }
+    if (value.style.has_value())
+    {
+        writer.Key("style");
+        if (!write_MeshIllustrationStyleA0(writer, *value.style, error))
+            return false;
+    }
+    if (value.clipping.has_value())
+    {
+        writer.Key("clipping");
+        if (!write_IllustrationClipping(writer, *value.clipping, error))
+            return false;
+    }
+    if (value.curves.has_value())
+    {
+        writer.Key("curves");
+        if (!write_IllustrationCurveOptionsC0(writer, *value.curves, error))
+            return false;
+    }
+    writer.EndObject();
+    return true;
+}
+
+bool decode_MeshIllustrationGeometryResultC0(const rapidjson::Value& value,
+                                             MeshIllustrationGeometryResultC0* out,
+                                             const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"schema", "empty",    "geometry",
+                                        "stats",  "fragment", "warnings"};
+    if (!validate_object(value, names, 6U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.mesh_illustration_geometry.result.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("empty");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "empty"),
+                        "Required field is missing.");
+        if (!decode_boolean(member->value, &out->empty, child_path(path, "empty"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("geometry");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "geometry"),
+                        "Required field is missing.");
+        if (!decode_IllustrationGeometryAttachmentC0(member->value, &out->geometry,
+                                                     child_path(path, "geometry"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("stats");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "stats"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationRenderStats(member->value, &out->stats,
+                                                child_path(path, "stats"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("fragment");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "fragment"),
+                        "Required field is missing.");
+        if (!decode_FragmentMetadata(member->value, &out->fragment, child_path(path, "fragment"),
+                                     error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("warnings");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "warnings"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->warnings, child_path(path, "warnings"), error, 0U,
+                          256U, decode_string_item))
+            return false;
+    }
+    return true;
+}
+
+bool write_MeshIllustrationGeometryResultC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                            const MeshIllustrationGeometryResultC0& value,
+                                            ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error,
+                              "geometry.mesh_illustration_geometry.result.c0"))
+        return false;
+    writer.Key("empty");
+    if (!(writer.Bool(value.empty), true))
+        return false;
+    writer.Key("geometry");
+    if (!write_IllustrationGeometryAttachmentC0(writer, value.geometry, error))
+        return false;
+    writer.Key("stats");
+    if (!write_MeshIllustrationRenderStats(writer, value.stats, error))
+        return false;
+    writer.Key("fragment");
+    if (!write_FragmentMetadata(writer, value.fragment, error))
+        return false;
+    writer.Key("warnings");
+    if (!write_array(writer, value.warnings, error, 0U, 256U, write_string_item))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
 bool decode_ModelBoundsSource(const rapidjson::Value& value, ModelBoundsSource* out,
                               const std::string& path, ContractError* error)
 {
@@ -15679,6 +18951,85 @@ bool write_ModelBoundsResultA0(rapidjson::Writer<rapidjson::StringBuffer>& write
         return false;
     writer.Key("timings");
     if (!write_ModelBoundsTimings(writer, value.timings, error))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_ModelHlrProjectionResultC0(const rapidjson::Value& value,
+                                       ModelHlrProjectionResultC0* out, const std::string& path,
+                                       ContractError* error)
+{
+    static const char* const names[] = {"schema", "units", "source", "views", "timings"};
+    if (!validate_object(value, names, 5U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.model_hlr_projection.result.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("units");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "units"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->units, child_path(path, "units"), error,
+                                   "mm"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("source");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "source"),
+                        "Required field is missing.");
+        if (!decode_HlrProjectionSource(member->value, &out->source, child_path(path, "source"),
+                                        error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("views");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "views"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->views, child_path(path, "views"), error, 0U, 64U,
+                          decode_HlrProjectedViewC0))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("timings");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "timings"),
+                        "Required field is missing.");
+        if (!decode_HlrProjectionTimings(member->value, &out->timings, child_path(path, "timings"),
+                                         error))
+            return false;
+    }
+    return true;
+}
+
+bool write_ModelHlrProjectionResultC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                      const ModelHlrProjectionResultC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error,
+                              "geometry.model_hlr_projection.result.c0"))
+        return false;
+    writer.Key("units");
+    if (!write_literal_string(writer, value.units, error, "mm"))
+        return false;
+    writer.Key("source");
+    if (!write_HlrProjectionSource(writer, value.source, error))
+        return false;
+    writer.Key("views");
+    if (!write_array(writer, value.views, error, 0U, 64U, write_HlrProjectedViewC0))
+        return false;
+    writer.Key("timings");
+    if (!write_HlrProjectionTimings(writer, value.timings, error))
         return false;
     writer.EndObject();
     return true;
@@ -16478,6 +19829,273 @@ bool write_ModelIllustrationResultB0(rapidjson::Writer<rapidjson::StringBuffer>&
     writer.StartObject();
     writer.Key("schema");
     if (!write_literal_string(writer, value.schema, error, "geometry.model_illustration.result.b0"))
+        return false;
+    writer.Key("empty");
+    if (!(writer.Bool(value.empty), true))
+        return false;
+    writer.Key("svg");
+    if (!write_string(writer, value.svg, error, 0U, std::numeric_limits<std::size_t>::max()))
+        return false;
+    if (value.bounds_mm.has_value())
+    {
+        writer.Key("bounds_mm");
+        if (!write_ModelIllustrationBounds3MmA0(writer, *value.bounds_mm, error))
+            return false;
+    }
+    writer.Key("source");
+    if (!write_ModelIllustrationSourceSummaryA0(writer, value.source, error))
+        return false;
+    writer.Key("stats");
+    if (!write_MeshIllustrationRenderStats(writer, value.stats, error))
+        return false;
+    writer.Key("timings");
+    if (!write_ModelIllustrationTimingsA0(writer, value.timings, error))
+        return false;
+    writer.Key("fragment");
+    if (!write_FragmentMetadata(writer, value.fragment, error))
+        return false;
+    writer.Key("warnings");
+    if (!write_array(writer, value.warnings, error, 0U, 256U, write_string_item))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_ModelIllustrationGeometryResultC0(const rapidjson::Value& value,
+                                              ModelIllustrationGeometryResultC0* out,
+                                              const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"schema", "empty",   "geometry", "bounds_mm", "source",
+                                        "stats",  "timings", "fragment", "warnings"};
+    if (!validate_object(value, names, 9U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.model_illustration_geometry.result.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("empty");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "empty"),
+                        "Required field is missing.");
+        if (!decode_boolean(member->value, &out->empty, child_path(path, "empty"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("geometry");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "geometry"),
+                        "Required field is missing.");
+        if (!decode_IllustrationGeometryAttachmentC0(member->value, &out->geometry,
+                                                     child_path(path, "geometry"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("bounds_mm");
+        if (member != value.MemberEnd())
+        {
+            ModelIllustrationBounds3MmA0 decoded{};
+            if (!decode_ModelIllustrationBounds3MmA0(member->value, &decoded,
+                                                     child_path(path, "bounds_mm"), error))
+                return false;
+            out->bounds_mm = std::move(decoded);
+        }
+        else
+            out->bounds_mm.reset();
+    }
+    {
+        const auto member = value.FindMember("source");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "source"),
+                        "Required field is missing.");
+        if (!decode_ModelIllustrationSourceSummaryA0(member->value, &out->source,
+                                                     child_path(path, "source"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("stats");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "stats"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationRenderStats(member->value, &out->stats,
+                                                child_path(path, "stats"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("timings");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "timings"),
+                        "Required field is missing.");
+        if (!decode_ModelIllustrationTimingsA0(member->value, &out->timings,
+                                               child_path(path, "timings"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("fragment");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "fragment"),
+                        "Required field is missing.");
+        if (!decode_FragmentMetadata(member->value, &out->fragment, child_path(path, "fragment"),
+                                     error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("warnings");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "warnings"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->warnings, child_path(path, "warnings"), error, 0U,
+                          256U, decode_string_item))
+            return false;
+    }
+    return true;
+}
+
+bool write_ModelIllustrationGeometryResultC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                             const ModelIllustrationGeometryResultC0& value,
+                                             ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error,
+                              "geometry.model_illustration_geometry.result.c0"))
+        return false;
+    writer.Key("empty");
+    if (!(writer.Bool(value.empty), true))
+        return false;
+    writer.Key("geometry");
+    if (!write_IllustrationGeometryAttachmentC0(writer, value.geometry, error))
+        return false;
+    if (value.bounds_mm.has_value())
+    {
+        writer.Key("bounds_mm");
+        if (!write_ModelIllustrationBounds3MmA0(writer, *value.bounds_mm, error))
+            return false;
+    }
+    writer.Key("source");
+    if (!write_ModelIllustrationSourceSummaryA0(writer, value.source, error))
+        return false;
+    writer.Key("stats");
+    if (!write_MeshIllustrationRenderStats(writer, value.stats, error))
+        return false;
+    writer.Key("timings");
+    if (!write_ModelIllustrationTimingsA0(writer, value.timings, error))
+        return false;
+    writer.Key("fragment");
+    if (!write_FragmentMetadata(writer, value.fragment, error))
+        return false;
+    writer.Key("warnings");
+    if (!write_array(writer, value.warnings, error, 0U, 256U, write_string_item))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_ModelIllustrationResultC0(const rapidjson::Value& value, ModelIllustrationResultC0* out,
+                                      const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"schema", "empty",   "svg",      "bounds_mm", "source",
+                                        "stats",  "timings", "fragment", "warnings"};
+    if (!validate_object(value, names, 9U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("schema");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "schema"),
+                        "Required field is missing.");
+        if (!decode_literal_string(member->value, &out->schema, child_path(path, "schema"), error,
+                                   "geometry.model_illustration.result.c0"))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("empty");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "empty"),
+                        "Required field is missing.");
+        if (!decode_boolean(member->value, &out->empty, child_path(path, "empty"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("svg");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "svg"),
+                        "Required field is missing.");
+        if (!decode_string(member->value, &out->svg, child_path(path, "svg"), error, 0U,
+                           std::numeric_limits<std::size_t>::max()))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("bounds_mm");
+        if (member != value.MemberEnd())
+        {
+            ModelIllustrationBounds3MmA0 decoded{};
+            if (!decode_ModelIllustrationBounds3MmA0(member->value, &decoded,
+                                                     child_path(path, "bounds_mm"), error))
+                return false;
+            out->bounds_mm = std::move(decoded);
+        }
+        else
+            out->bounds_mm.reset();
+    }
+    {
+        const auto member = value.FindMember("source");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "source"),
+                        "Required field is missing.");
+        if (!decode_ModelIllustrationSourceSummaryA0(member->value, &out->source,
+                                                     child_path(path, "source"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("stats");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "stats"),
+                        "Required field is missing.");
+        if (!decode_MeshIllustrationRenderStats(member->value, &out->stats,
+                                                child_path(path, "stats"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("timings");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "timings"),
+                        "Required field is missing.");
+        if (!decode_ModelIllustrationTimingsA0(member->value, &out->timings,
+                                               child_path(path, "timings"), error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("fragment");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "fragment"),
+                        "Required field is missing.");
+        if (!decode_FragmentMetadata(member->value, &out->fragment, child_path(path, "fragment"),
+                                     error))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("warnings");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "warnings"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->warnings, child_path(path, "warnings"), error, 0U,
+                          256U, decode_string_item))
+            return false;
+    }
+    return true;
+}
+
+bool write_ModelIllustrationResultC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                     const ModelIllustrationResultC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("schema");
+    if (!write_literal_string(writer, value.schema, error, "geometry.model_illustration.result.c0"))
         return false;
     writer.Key("empty");
     if (!(writer.Bool(value.empty), true))
@@ -21578,6 +25196,243 @@ bool write_OperationOutcomeB0(rapidjson::Writer<rapidjson::StringBuffer>& writer
     }
 }
 
+bool decode_OperationFailureC0(const rapidjson::Value& value, OperationFailureC0* out,
+                               const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"operation", "ok", "diagnostics"};
+    if (!validate_object(value, names, 3U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("operation");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "operation"),
+                        "Required field is missing.");
+        if (!decode_string(member->value, &out->operation, child_path(path, "operation"), error, 1U,
+                           128U))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("ok");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "ok"),
+                        "Required field is missing.");
+        if (!decode_literal_boolean(member->value, &out->ok, child_path(path, "ok"), error, false))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("diagnostics");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "diagnostics"),
+                        "Required field is missing.");
+        if (!decode_array(member->value, &out->diagnostics, child_path(path, "diagnostics"), error,
+                          1U, std::numeric_limits<std::size_t>::max(), decode_DiagnosticA0))
+            return false;
+    }
+    return true;
+}
+
+bool write_OperationFailureC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                              const OperationFailureC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("operation");
+    if (!write_string(writer, value.operation, error, 1U, 128U))
+        return false;
+    writer.Key("ok");
+    if (!write_literal_boolean(writer, value.ok, error, false))
+        return false;
+    writer.Key("diagnostics");
+    if (!write_array(writer, value.diagnostics, error, 1U, std::numeric_limits<std::size_t>::max(),
+                     write_DiagnosticA0))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_OperationResultValueC0(const rapidjson::Value& value, OperationResultValueC0* out,
+                                   const std::string& path, ContractError* error)
+{
+    int matches = 0;
+    OperationResultValueC0 selected{};
+    {
+        ModelIllustrationGeometryResultC0 candidate{};
+        ContractError ignored;
+        if (decode_ModelIllustrationGeometryResultC0(value, &candidate, path, &ignored))
+        {
+            ++matches;
+            selected = OperationResultValueC0(std::in_place_index<0>, std::move(candidate));
+        }
+    }
+    {
+        ModelIllustrationResultC0 candidate{};
+        ContractError ignored;
+        if (decode_ModelIllustrationResultC0(value, &candidate, path, &ignored))
+        {
+            ++matches;
+            selected = OperationResultValueC0(std::in_place_index<1>, std::move(candidate));
+        }
+    }
+    {
+        MeshIllustrationGeometryResultC0 candidate{};
+        ContractError ignored;
+        if (decode_MeshIllustrationGeometryResultC0(value, &candidate, path, &ignored))
+        {
+            ++matches;
+            selected = OperationResultValueC0(std::in_place_index<2>, std::move(candidate));
+        }
+    }
+    {
+        MeshIllustrationResultC0 candidate{};
+        ContractError ignored;
+        if (decode_MeshIllustrationResultC0(value, &candidate, path, &ignored))
+        {
+            ++matches;
+            selected = OperationResultValueC0(std::in_place_index<3>, std::move(candidate));
+        }
+    }
+    {
+        HlrProjectionResultC0 candidate{};
+        ContractError ignored;
+        if (decode_HlrProjectionResultC0(value, &candidate, path, &ignored))
+        {
+            ++matches;
+            selected = OperationResultValueC0(std::in_place_index<4>, std::move(candidate));
+        }
+    }
+    {
+        ModelHlrProjectionResultC0 candidate{};
+        ContractError ignored;
+        if (decode_ModelHlrProjectionResultC0(value, &candidate, path, &ignored))
+        {
+            ++matches;
+            selected = OperationResultValueC0(std::in_place_index<5>, std::move(candidate));
+        }
+    }
+    if (matches != 1)
+        return fail(error, "geometer.contract.union_mismatch", path,
+                    "Expected exactly one union variant.");
+    *out = std::move(selected);
+    return true;
+}
+
+bool write_OperationResultValueC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                                  const OperationResultValueC0& value, ContractError* error)
+{
+    switch (value.index())
+    {
+    case 0:
+        return write_ModelIllustrationGeometryResultC0(writer, std::get<0>(value), error);
+    case 1:
+        return write_ModelIllustrationResultC0(writer, std::get<1>(value), error);
+    case 2:
+        return write_MeshIllustrationGeometryResultC0(writer, std::get<2>(value), error);
+    case 3:
+        return write_MeshIllustrationResultC0(writer, std::get<3>(value), error);
+    case 4:
+        return write_HlrProjectionResultC0(writer, std::get<4>(value), error);
+    case 5:
+        return write_ModelHlrProjectionResultC0(writer, std::get<5>(value), error);
+    default:
+        return fail(error, "geometer.contract.union_mismatch", "", "Unknown union variant.");
+    }
+}
+
+bool decode_OperationSuccessC0(const rapidjson::Value& value, OperationSuccessC0* out,
+                               const std::string& path, ContractError* error)
+{
+    static const char* const names[] = {"operation", "ok", "result"};
+    if (!validate_object(value, names, 3U, path, error))
+        return false;
+    {
+        const auto member = value.FindMember("operation");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "operation"),
+                        "Required field is missing.");
+        if (!decode_string(member->value, &out->operation, child_path(path, "operation"), error, 1U,
+                           128U))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("ok");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "ok"),
+                        "Required field is missing.");
+        if (!decode_literal_boolean(member->value, &out->ok, child_path(path, "ok"), error, true))
+            return false;
+    }
+    {
+        const auto member = value.FindMember("result");
+        if (member == value.MemberEnd())
+            return fail(error, "geometer.contract.missing_field", child_path(path, "result"),
+                        "Required field is missing.");
+        if (!decode_OperationResultValueC0(member->value, &out->result, child_path(path, "result"),
+                                           error))
+            return false;
+    }
+    return true;
+}
+
+bool write_OperationSuccessC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                              const OperationSuccessC0& value, ContractError* error)
+{
+    writer.StartObject();
+    writer.Key("operation");
+    if (!write_string(writer, value.operation, error, 1U, 128U))
+        return false;
+    writer.Key("ok");
+    if (!write_literal_boolean(writer, value.ok, error, true))
+        return false;
+    writer.Key("result");
+    if (!write_OperationResultValueC0(writer, value.result, error))
+        return false;
+    writer.EndObject();
+    return true;
+}
+
+bool decode_OperationOutcomeC0(const rapidjson::Value& value, OperationOutcomeC0* out,
+                               const std::string& path, ContractError* error)
+{
+    int matches = 0;
+    OperationOutcomeC0 selected{};
+    {
+        OperationSuccessC0 candidate{};
+        ContractError ignored;
+        if (decode_OperationSuccessC0(value, &candidate, path, &ignored))
+        {
+            ++matches;
+            selected = OperationOutcomeC0(std::in_place_index<0>, std::move(candidate));
+        }
+    }
+    {
+        OperationFailureC0 candidate{};
+        ContractError ignored;
+        if (decode_OperationFailureC0(value, &candidate, path, &ignored))
+        {
+            ++matches;
+            selected = OperationOutcomeC0(std::in_place_index<1>, std::move(candidate));
+        }
+    }
+    if (matches != 1)
+        return fail(error, "geometer.contract.union_mismatch", path,
+                    "Expected exactly one union variant.");
+    *out = std::move(selected);
+    return true;
+}
+
+bool write_OperationOutcomeC0(rapidjson::Writer<rapidjson::StringBuffer>& writer,
+                              const OperationOutcomeC0& value, ContractError* error)
+{
+    switch (value.index())
+    {
+    case 0:
+        return write_OperationSuccessC0(writer, std::get<0>(value), error);
+    case 1:
+        return write_OperationFailureC0(writer, std::get<1>(value), error);
+    default:
+        return fail(error, "geometer.contract.union_mismatch", "", "Unknown union variant.");
+    }
+}
+
 bool parse_document(const unsigned char* data, std::size_t size, std::size_t max_json_bytes,
                     rapidjson::Document* document, ContractError* error)
 {
@@ -21886,6 +25741,27 @@ bool encode_json(const IpcRequestB0& value, std::string* json, ContractError* er
     return encode_root<IpcRequestB0>(value, write_IpcRequestB0, json, error);
 }
 
+bool decode_json(const unsigned char* data, std::size_t size, IpcRequestC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    IpcRequestC0 decoded{};
+    if (!decode_IpcRequestC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const IpcRequestC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<IpcRequestC0>(value, write_IpcRequestC0, json, error);
+}
+
 bool decode_json(const unsigned char* data, std::size_t size, HlrProjectionResultB0* value,
                  ContractError* error, std::size_t max_json_bytes)
 {
@@ -21926,6 +25802,49 @@ bool decode_json(const unsigned char* data, std::size_t size, MeshHlrProjectionR
 bool encode_json(const MeshHlrProjectionRequestB0& value, std::string* json, ContractError* error)
 {
     return encode_root<MeshHlrProjectionRequestB0>(value, write_MeshHlrProjectionRequestB0, json,
+                                                   error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size, HlrProjectionResultC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    HlrProjectionResultC0 decoded{};
+    if (!decode_HlrProjectionResultC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const HlrProjectionResultC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<HlrProjectionResultC0>(value, write_HlrProjectionResultC0, json, error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size, MeshHlrProjectionRequestC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    MeshHlrProjectionRequestC0 decoded{};
+    if (!decode_MeshHlrProjectionRequestC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const MeshHlrProjectionRequestC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<MeshHlrProjectionRequestC0>(value, write_MeshHlrProjectionRequestC0, json,
                                                    error);
 }
 
@@ -22055,6 +25974,71 @@ bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationRe
 bool encode_json(const MeshIllustrationResultB0& value, std::string* json, ContractError* error)
 {
     return encode_root<MeshIllustrationResultB0>(value, write_MeshIllustrationResultB0, json,
+                                                 error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationInputC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    MeshIllustrationInputC0 decoded{};
+    if (!decode_MeshIllustrationInputC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const MeshIllustrationInputC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<MeshIllustrationInputC0>(value, write_MeshIllustrationInputC0, json, error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationRequestC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    MeshIllustrationRequestC0 decoded{};
+    if (!decode_MeshIllustrationRequestC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const MeshIllustrationRequestC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<MeshIllustrationRequestC0>(value, write_MeshIllustrationRequestC0, json,
+                                                  error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationResultC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    MeshIllustrationResultC0 decoded{};
+    if (!decode_MeshIllustrationResultC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const MeshIllustrationResultC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<MeshIllustrationResultC0>(value, write_MeshIllustrationResultC0, json,
                                                  error);
 }
 
@@ -22246,6 +26230,100 @@ bool encode_json(const MeshIllustrationGeometryResultB0& value, std::string* jso
         value, write_MeshIllustrationGeometryResultB0, json, error);
 }
 
+bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationGeometryC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    MeshIllustrationGeometryC0 decoded{};
+    if (!decode_MeshIllustrationGeometryC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const MeshIllustrationGeometryC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<MeshIllustrationGeometryC0>(value, write_MeshIllustrationGeometryC0, json,
+                                                   error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size,
+                 MeshIllustrationGeometryInputC0* value, ContractError* error,
+                 std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    MeshIllustrationGeometryInputC0 decoded{};
+    if (!decode_MeshIllustrationGeometryInputC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const MeshIllustrationGeometryInputC0& value, std::string* json,
+                 ContractError* error)
+{
+    return encode_root<MeshIllustrationGeometryInputC0>(
+        value, write_MeshIllustrationGeometryInputC0, json, error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size,
+                 MeshIllustrationGeometryRequestC0* value, ContractError* error,
+                 std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    MeshIllustrationGeometryRequestC0 decoded{};
+    if (!decode_MeshIllustrationGeometryRequestC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const MeshIllustrationGeometryRequestC0& value, std::string* json,
+                 ContractError* error)
+{
+    return encode_root<MeshIllustrationGeometryRequestC0>(
+        value, write_MeshIllustrationGeometryRequestC0, json, error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size,
+                 MeshIllustrationGeometryResultC0* value, ContractError* error,
+                 std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    MeshIllustrationGeometryResultC0 decoded{};
+    if (!decode_MeshIllustrationGeometryResultC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const MeshIllustrationGeometryResultC0& value, std::string* json,
+                 ContractError* error)
+{
+    return encode_root<MeshIllustrationGeometryResultC0>(
+        value, write_MeshIllustrationGeometryResultC0, json, error);
+}
+
 bool decode_json(const unsigned char* data, std::size_t size, MeshIllustrationRequestA0* value,
                  ContractError* error, std::size_t max_json_bytes)
 {
@@ -22308,6 +26386,50 @@ bool decode_json(const unsigned char* data, std::size_t size, ModelBoundsResultA
 bool encode_json(const ModelBoundsResultA0& value, std::string* json, ContractError* error)
 {
     return encode_root<ModelBoundsResultA0>(value, write_ModelBoundsResultA0, json, error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size, ModelHlrProjectionRequestC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    ModelHlrProjectionRequestC0 decoded{};
+    if (!decode_ModelHlrProjectionRequestC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const ModelHlrProjectionRequestC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<ModelHlrProjectionRequestC0>(value, write_ModelHlrProjectionRequestC0, json,
+                                                    error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size, ModelHlrProjectionResultC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    ModelHlrProjectionResultC0 decoded{};
+    if (!decode_ModelHlrProjectionResultC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const ModelHlrProjectionResultC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<ModelHlrProjectionResultC0>(value, write_ModelHlrProjectionResultC0, json,
+                                                   error);
 }
 
 bool decode_json(const unsigned char* data, std::size_t size,
@@ -22494,6 +26616,98 @@ bool encode_json(const ModelIllustrationResultB0& value, std::string* json, Cont
                                                   error);
 }
 
+bool decode_json(const unsigned char* data, std::size_t size,
+                 ModelIllustrationGeometryRequestC0* value, ContractError* error,
+                 std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    ModelIllustrationGeometryRequestC0 decoded{};
+    if (!decode_ModelIllustrationGeometryRequestC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const ModelIllustrationGeometryRequestC0& value, std::string* json,
+                 ContractError* error)
+{
+    return encode_root<ModelIllustrationGeometryRequestC0>(
+        value, write_ModelIllustrationGeometryRequestC0, json, error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size,
+                 ModelIllustrationGeometryResultC0* value, ContractError* error,
+                 std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    ModelIllustrationGeometryResultC0 decoded{};
+    if (!decode_ModelIllustrationGeometryResultC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const ModelIllustrationGeometryResultC0& value, std::string* json,
+                 ContractError* error)
+{
+    return encode_root<ModelIllustrationGeometryResultC0>(
+        value, write_ModelIllustrationGeometryResultC0, json, error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size, ModelIllustrationRequestC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    ModelIllustrationRequestC0 decoded{};
+    if (!decode_ModelIllustrationRequestC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const ModelIllustrationRequestC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<ModelIllustrationRequestC0>(value, write_ModelIllustrationRequestC0, json,
+                                                   error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size, ModelIllustrationResultC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    ModelIllustrationResultC0 decoded{};
+    if (!decode_ModelIllustrationResultC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const ModelIllustrationResultC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<ModelIllustrationResultC0>(value, write_ModelIllustrationResultC0, json,
+                                                  error);
+}
+
 bool decode_json(const unsigned char* data, std::size_t size, MeshCollectionA0* value,
                  ContractError* error, std::size_t max_json_bytes)
 {
@@ -22599,6 +26813,27 @@ bool decode_json(const unsigned char* data, std::size_t size, OperationOutcomeB0
 bool encode_json(const OperationOutcomeB0& value, std::string* json, ContractError* error)
 {
     return encode_root<OperationOutcomeB0>(value, write_OperationOutcomeB0, json, error);
+}
+
+bool decode_json(const unsigned char* data, std::size_t size, OperationOutcomeC0* value,
+                 ContractError* error, std::size_t max_json_bytes)
+{
+    if (value == nullptr)
+        return fail(error, "geometer.contract.invalid_argument", "",
+                    "Output value pointer is null.");
+    rapidjson::Document document;
+    if (!parse_document(data, size, max_json_bytes, &document, error))
+        return false;
+    OperationOutcomeC0 decoded{};
+    if (!decode_OperationOutcomeC0(document, &decoded, "", error))
+        return false;
+    *value = std::move(decoded);
+    return true;
+}
+
+bool encode_json(const OperationOutcomeC0& value, std::string* json, ContractError* error)
+{
+    return encode_root<OperationOutcomeC0>(value, write_OperationOutcomeC0, json, error);
 }
 
 bool decode_json(const unsigned char* data, std::size_t size,

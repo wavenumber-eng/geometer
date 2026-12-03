@@ -119,7 +119,11 @@ impl GeometerDirectClient {
             .await
             .map_err(|_| GeometerClientError::Static("direct executor response closed".to_owned()))?
             .map_err(GeometerClientError::Static)?;
-        let outcome = if crate::operation_validation::result_uses_b0(declaration) {
+        let outcome = if crate::operation_validation::result_uses_c0(declaration) {
+            crate::client::OperationOutcome::C0(contracts::decode_operation_outcome_c0_json(
+                &output.json,
+            )?)
+        } else if crate::operation_validation::result_uses_b0(declaration) {
             crate::client::OperationOutcome::B0(contracts::decode_operation_outcome_b0_json(
                 &output.json,
             )?)

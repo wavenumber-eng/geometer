@@ -32,6 +32,7 @@ PRODUCTION_VALIDATION_TARGETS = (
     "geometer_mesh_illustration_test",
     "geometer_illustration_clipping_test",
     "geometer_illustration_b0_operation_test",
+    "geometer_illustration_c0_operation_test",
     "geometer_operation_contract_test",
     "geometer_native_operation_execution_gate_test",
     "geometer_ipc_a0_frame_test",
@@ -91,6 +92,7 @@ def main() -> int:
         cmake_configure_command(
             build_dir,
             build_examples=not args.skip_examples,
+            build_experimental_tests=args.include_experimental_tests,
             dist_root=dist_root,
             occt_dir=occt_dir,
         ),
@@ -391,9 +393,11 @@ def cmake_configure_command(
     build_examples: bool,
     dist_root: Path,
     occt_dir: Path | None,
+    build_experimental_tests: bool = False,
 ) -> list[str]:
     command = ["cmake", "--preset", "default", "-B", str(build_dir)]
     command.append(f"-DGEOMETER_BUILD_EXAMPLES={'ON' if build_examples else 'OFF'}")
+    command.append(f"-DGEOMETER_BUILD_EXPERIMENTAL_TESTS={'ON' if build_experimental_tests else 'OFF'}")
     command.append(f"-DGEOMETER_DIST_ROOT={dist_root}")
     if occt_dir is not None:
         command.append(f"-DOpenCASCADE_DIR={occt_dir}")

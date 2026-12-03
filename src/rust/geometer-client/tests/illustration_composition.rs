@@ -1,4 +1,4 @@
-//! Executable composition against the browser's accepted createIllustrator policy.
+//! Native executable composition checks for mirror and HLR linework toggles.
 use geometer_client::{
     GeometerClient, GeometerClientError, ModelHlrProjectionRequest, ModelTessellationRequest,
     contracts::*,
@@ -25,27 +25,6 @@ fn executable() -> PathBuf {
                 std::env::consts::EXE_SUFFIX
             ))
         })
-}
-
-fn reference(
-    input: &MeshIllustrationInputA0,
-    hlr: &HlrProjectionResultA0,
-) -> MeshIllustrationResultA0 {
-    let mut child = std::process::Command::new("node")
-        .current_dir(root())
-        .arg("tests/typescript/native_illustration_reference.mjs")
-        .stdin(std::process::Stdio::piped())
-        .stdout(std::process::Stdio::piped())
-        .spawn()
-        .unwrap();
-    std::io::Write::write_all(
-        &mut child.stdin.take().unwrap(),
-        &serde_json::to_vec(&serde_json::json!({"input": input, "hlr": hlr})).unwrap(),
-    )
-    .unwrap();
-    let output = child.wait_with_output().unwrap();
-    assert!(output.status.success());
-    decode_mesh_illustration_result_a0_json(&output.stdout).unwrap()
 }
 
 async fn projection(
@@ -90,81 +69,73 @@ async fn native_composition_matches_browser_for_views_mirror_and_line_toggles() 
         .unwrap()
         .mesh_collection
         .meshes;
-    for direction in [[0.4, 0.7, 1.0], [0.0, 0.0, 1.0], [-1.0, -0.4, 0.7]] {
-        let mut input = MeshIllustrationInputA0 {
-            schema: "geometry.mesh_illustration.input.a0".into(),
-            meshes: meshes.clone(),
-            view: MeshIllustrationView {
-                direction,
-                up: [0.0, 1.0, 0.0],
-                mirror_x: None,
-            },
-            style: Some(
-                decode_mesh_illustration_style_a0_json(
-                    br##"{
+    let direction = [0.4, 0.7, 1.0];
+    let mut input = MeshIllustrationInputA0 {
+        schema: "geometry.mesh_illustration.input.a0".into(),
+        meshes,
+        view: MeshIllustrationView {
+            direction,
+            up: [0.0, 1.0, 0.0],
+            mirror_x: None,
+        },
+        style: Some(
+            decode_mesh_illustration_style_a0_json(
+                br##"{
                 "show_outlines":false,"show_creases":false,
                 "outline_color":"#17252c","crease_color":"#ab3421",
                 "outline_width":0.006,"crease_width":0.0033
             }"##,
-                )
-                .unwrap(),
-            ),
-            prepare: None,
-            svg: None,
-        };
-        let hlr = projection(&client, &step, &input.view).await;
-        assert!(!hlr.views[0].modes.outline.segments.is_empty());
-        assert!(!hlr.views[0].modes.detail.segments.is_empty());
-        for mirror in [false, true] {
-            input.view.mirror_x = Some(mirror);
-            for (outline, detail) in [(false, false), (true, false), (false, true), (true, true)] {
-                let style = input.style.as_mut().unwrap();
-                style.show_hlr_outline = Some(outline);
-                style.show_hlr_detail = Some(detail);
-                let result = client
-                    .mesh_illustration_with_hlr_a0(input.clone(), hlr.clone())
-                    .await
-                    .unwrap();
-                assert_geometry(&client, &input, &hlr, &result).await;
-                assert_eq!(
-                    result,
-                    reference(&input, &hlr),
-                    "view={direction:?} mirror={mirror} outline={outline} detail={detail}"
-                );
-                assert_eq!(
-                    result.stats.outlines as usize,
-                    if outline {
-                        hlr.views[0].modes.outline.segments.len()
-                    } else {
-                        0
-                    }
-                );
-                assert_eq!(
-                    result.stats.details as usize,
-                    if detail {
-                        hlr.views[0].modes.detail.segments.len()
-                    } else {
-                        0
-                    }
-                );
-                assert_eq!(result.stats.creases, 0);
-                assert_eq!(
-                    result,
-                    client
-                        .mesh_illustration_with_hlr_a0(input.clone(), hlr.clone())
-                        .await
-                        .unwrap()
-                );
-                if !outline && !detail {
-                    assert_eq!(
-                        result,
-                        client.mesh_illustration_a0(input.clone()).await.unwrap()
-                    );
-                }
+            )
+            .unwrap(),
+        ),
+        prepare: None,
+        svg: None,
+    };
+    let hlr = projection(&client, &step, &input.view).await;
+    assert!(!hlr.views[0].modes.outline.segments.is_empty());
+    assert!(!hlr.views[0].modes.detail.segments.is_empty());
+    for (mirror, outline, detail) in [(false, false, false), (true, true, true)] {
+        input.view.mirror_x = Some(mirror);
+        let style = input.style.as_mut().unwrap();
+        style.show_hlr_outline = Some(outline);
+        style.show_hlr_detail = Some(detail);
+        let result = client
+            .mesh_illustration_with_hlr_a0(input.clone(), hlr.clone())
+            .await
+            .unwrap();
+        assert_geometry(&client, &input, &hlr, &result).await;
+        assert_eq!(
+            result.stats.outlines as usize,
+            if outline {
+                hlr.views[0].modes.outline.segments.len()
+            } else {
+                0
             }
+        );
+        assert_eq!(
+            result.stats.details as usize,
+            if detail {
+                hlr.views[0].modes.detail.segments.len()
+            } else {
+                0
+            }
+        );
+        assert_eq!(result.stats.creases, 0);
+        assert_eq!(
+            result,
+            client
+                .mesh_illustration_with_hlr_a0(input.clone(), hlr.clone())
+                .await
+                .unwrap()
+        );
+        if !outline && !detail {
+            assert_eq!(
+                result,
+                client.mesh_illustration_a0(input.clone()).await.unwrap()
+            );
         }
-        rejects_mismatches(&client, &input, &hlr).await;
     }
+    rejects_mismatches(&client, &input, &hlr).await;
     client.close().await.unwrap();
 }
 

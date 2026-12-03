@@ -1,4 +1,5 @@
 #include "mesh_illustration_svg.h"
+#include "illustration_curves.h"
 
 #include <algorithm>
 #include <regex>
@@ -165,9 +166,11 @@ struct Svg
 };
 } // namespace
 
-std::string render_svg(const Scene& scene, const Style& style, const Commands& commands,
-                       const contracts::MeshIllustrationSvgOptions& options,
-                       const char* result_schema)
+namespace
+{
+std::string render_svg_impl(const Scene& scene, const Style& style, const Commands& commands,
+                            const contracts::MeshIllustrationSvgOptions& options,
+                            const char* result_schema, const CurveFitOptions* curves)
 {
     const double width = std::max(scene.bounds.max_x - scene.bounds.min_x, 1e-9);
     const double height = std::max(scene.bounds.max_y - scene.bounds.min_y, 1e-9);
@@ -184,18 +187,49 @@ std::string render_svg(const Scene& scene, const Style& style, const Commands& c
                    escape_xml(safe_illustration_color(style.background)) + "\"/>");
     for (const auto& surface : commands.surfaces)
         svg.surface(surface);
-    for (std::size_t index = 0; index < commands.lines.size();)
+    if (curves != nullptr || !commands.arcs.empty())
     {
-        const auto& line = commands.lines[index];
-        auto end = index + 1;
-        while (end < commands.lines.size() && commands.lines[end].color == line.color &&
-               std::abs(commands.lines[end].width - line.width) <= 1e-15)
-            ++end;
-        const auto path = chained_line_path(commands.lines, index, end,
-                                            [&](Vec2 point) { return svg.map(point); });
-        if (!path.empty())
-            svg.append("<path class=\"" + svg.line_class(line) + "\" d=\"" + path + "\"/>");
-        index = end;
+        const CurveFitOptions active = curves ? *curves : CurveFitOptions{false, false, 0.005};
+        auto paths = optimize_lines_to_paths(commands.lines, active);
+        append_arc_commands_to_paths(commands.arcs, &paths);
+        for (std::size_t index = 0; index < paths.size();)
+        {
+            const auto& first = paths[index];
+            Line style_probe;
+            style_probe.color = first.color;
+            style_probe.width = first.width;
+            std::string combined_d;
+            std::size_t end = index;
+            while (end < paths.size() && paths[end].color == first.color &&
+                   std::abs(paths[end].width - first.width) <= 1e-15)
+            {
+                const auto sub = svg_path_from_curve_path(
+                    paths[end], [&](Vec2 point) { return svg.map(point); }, svg.scale);
+                if (!sub.empty())
+                    append_bounded(combined_d, sub, kMaxSvgBytes);
+                ++end;
+            }
+            if (!combined_d.empty())
+                svg.append("<path class=\"" + svg.line_class(style_probe) + "\" d=\"" + combined_d +
+                           "\"/>");
+            index = end;
+        }
+    }
+    else
+    {
+        for (std::size_t index = 0; index < commands.lines.size();)
+        {
+            const auto& line = commands.lines[index];
+            auto end = index + 1;
+            while (end < commands.lines.size() && commands.lines[end].color == line.color &&
+                   std::abs(commands.lines[end].width - line.width) <= 1e-15)
+                ++end;
+            const auto path = chained_line_path(commands.lines, index, end,
+                                                [&](Vec2 point) { return svg.map(point); });
+            if (!path.empty())
+                svg.append("<path class=\"" + svg.line_class(line) + "\" d=\"" + path + "\"/>");
+            index = end;
+        }
     }
     std::string result = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " +
@@ -206,5 +240,20 @@ std::string render_svg(const Scene& scene, const Style& style, const Commands& c
     append_bounded(result, svg.body, kMaxSvgBytes);
     append_bounded(result, "</svg>\n", kMaxSvgBytes);
     return result;
+}
+} // namespace
+
+std::string render_svg(const Scene& scene, const Style& style, const Commands& commands,
+                       const contracts::MeshIllustrationSvgOptions& options,
+                       const char* result_schema)
+{
+    return render_svg_impl(scene, style, commands, options, result_schema, nullptr);
+}
+
+std::string render_svg_with_curves(const Scene& scene, const Style& style, const Commands& commands,
+                                   const contracts::MeshIllustrationSvgOptions& options,
+                                   const char* result_schema, const CurveFitOptions& curves)
+{
+    return render_svg_impl(scene, style, commands, options, result_schema, &curves);
 }
 } // namespace geometer::illustration_detail

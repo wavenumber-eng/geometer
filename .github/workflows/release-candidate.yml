@@ -238,7 +238,10 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: native-dist-${{ matrix.platform }}
-          path: out/release-candidate/${{ matrix.platform }}/native-${{ matrix.platform }}.zip
+          # The static-CRT helper archive exists only in the Windows lane.
+          path: |
+            out/release-candidate/${{ matrix.platform }}/native-${{ matrix.platform }}.zip
+            out/release-candidate/${{ matrix.platform }}/geometer-helper-*.zip
           if-no-files-found: error
           retention-days: 1
 
@@ -427,7 +430,7 @@ jobs:
             --tag "$RELEASE_TAG" \
             --source-revision "${{ needs.verify.outputs.source_revision }}"
 
-      - name: Attest the qualified static SDK archives
+      - name: Attest the qualified static SDK and helper archives
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           subject-path: out/qualified-release/geometer-*.zip

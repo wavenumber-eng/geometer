@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Literal, TypeAlias
 
-NORMALIZED_CATALOG_SHA256 = "c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032"
+NORMALIZED_CATALOG_SHA256 = "916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6"
 
 
 # Stable diagnostic category with distinct transport, contract, and operation domains.
@@ -1322,6 +1322,137 @@ class IpcRequestB0:
     request: IpcRequestValueB0
 
 
+# Linework approximation mode for C0 illustration and HLR operations.
+class IllustrationLineModeC0(str, Enum):
+    LINES = "lines"
+    ARCS = "arcs"
+    CURVES = "curves"
+
+
+# Linework options for C0 model illustration, defaulting to arc-fitted chained paths.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ModelIllustrationLineworkOptionsC0:
+    fast: FastHlrOptionsA0 | None = None
+    # Physical outline width applied after prepared source bounds are known.
+    outline_width_mm: float | None = None
+    # Physical detail width applied after prepared source bounds are known.
+    detail_width_mm: float | None = None
+    # Default "arcs" emits lines + circular arcs; "lines" emits chained straight polylines only; "curves" adds cubic Beziers for smooth non-circular spans.
+    line_mode: IllustrationLineModeC0 | None = None
+    # Maximum vertex deviation in millimeters when fitting circular arcs or cubic Beziers (default 0.005 mm = 5 um).
+    arc_tolerance_mm: float | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ModelIllustrationGeometryRequestC0:
+    schema: Literal["geometry.model_illustration_geometry.request.c0"]
+    source: ModelIllustrationSourceA0
+    view: MeshIllustrationView
+    prepare: MeshIllustrationPrepareOptions | None = None
+    linework: ModelIllustrationLineworkOptionsC0 | None = None
+    style: MeshIllustrationStyleA0 | None = None
+    work_limits: ModelIllustrationWorkLimitsA0 | None = None
+    clipping: IllustrationClipping | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ModelIllustrationRequestC0:
+    schema: Literal["geometry.model_illustration.request.c0"]
+    source: ModelIllustrationSourceA0
+    view: MeshIllustrationView
+    prepare: MeshIllustrationPrepareOptions | None = None
+    linework: ModelIllustrationLineworkOptionsC0 | None = None
+    style: MeshIllustrationStyleA0 | None = None
+    svg: MeshIllustrationSvgOptions | None = None
+    work_limits: ModelIllustrationWorkLimitsA0 | None = None
+    clipping: IllustrationClipping | None = None
+
+
+# Optional polyline-chaining and curve-fitting controls.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IllustrationCurveOptionsC0:
+    # Default "arcs" emits lines + circular arcs; "lines" emits chained straight polylines only; "curves" adds cubic Beziers for smooth non-circular spans.
+    line_mode: IllustrationLineModeC0 | None = None
+    # Maximum vertex deviation in millimeters when fitting circular arcs or cubic Beziers (default 0.005 mm = 5 um).
+    arc_tolerance_mm: float | None = None
+
+
+# Attachment-backed C0 geometry request.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MeshIllustrationGeometryRequestC0:
+    schema: Literal["geometry.mesh_illustration_geometry.request.c0"]
+    view: MeshIllustrationView
+    prepare: MeshIllustrationPrepareOptions | None = None
+    style: MeshIllustrationStyleA0 | None = None
+    clipping: IllustrationClipping | None = None
+    curves: IllustrationCurveOptionsC0 | None = None
+
+
+# Attachment-backed C0 mesh illustration request.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MeshIllustrationRequestC0:
+    schema: Literal["geometry.mesh_illustration.request.c0"]
+    view: MeshIllustrationView
+    prepare: MeshIllustrationPrepareOptions | None = None
+    style: MeshIllustrationStyleA0 | None = None
+    svg: MeshIllustrationSvgOptions | None = None
+    clipping: IllustrationClipping | None = None
+    curves: IllustrationCurveOptionsC0 | None = None
+
+
+# Fast HLR request over a colored mesh collection with clipping and default circular-arc fitting.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MeshHlrProjectionRequestC0:
+    schema: Literal["geometry.mesh_hlr_projection.request.c0"]
+    views: tuple[HlrViewSpec, ...] | None = None
+    output_outline: bool | None = None
+    output_detail: bool | None = None
+    output_bbox: bool | None = None
+    model_transform: HlrMatrix4x4 | None = None
+    round_digits: int | None = None
+    fast: FastHlrOptionsA0 | None = None
+    clipping: IllustrationClipping | None = None
+    curves: IllustrationCurveOptionsC0 | None = None
+
+
+# STEP HLR projection request emitting arc-fitted outline and detail geometry by default.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ModelHlrProjectionRequestC0:
+    schema: Literal["geometry.model_hlr_projection.request.c0"]
+    views: tuple[HlrViewSpec, ...] | None = None
+    output_outline: bool | None = None
+    output_detail: bool | None = None
+    output_bbox: bool | None = None
+    model_transform: HlrMatrix4x4 | None = None
+    strip_root_placement: bool | None = None
+    round_digits: int | None = None
+    projection_algorithm: HlrProjectionAlgorithm | None = None
+    mesh_linear_deflection: float | None = None
+    mesh_angular_deflection: float | None = None
+    mesh_relative: bool | None = None
+    mesh_deflection_mode: HlrMeshDeflectionMode | None = None
+    mesh_deflection_coefficient: float | None = None
+    outline_algorithm: HlrOutlineAlgorithm | None = None
+    fast: FastHlrOptionsA0 | None = None
+    curves: IllustrationCurveOptionsC0 | None = None
+
+
+IpcRequestValueC0: TypeAlias = (
+    ModelIllustrationGeometryRequestC0
+    | ModelIllustrationRequestC0
+    | MeshIllustrationGeometryRequestC0
+    | MeshIllustrationRequestC0
+    | MeshHlrProjectionRequestC0
+    | ModelHlrProjectionRequestC0
+)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IpcRequestC0:
+    operation: str
+    request: IpcRequestValueC0
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MeshCollectionHlrSource:
     kind: Literal["mesh_collection"]
@@ -1335,6 +1466,101 @@ class HlrProjectionResultB0:
     empty: bool
     source: MeshCollectionHlrSource
     views: tuple[HlrProjectedView, ...]
+    timings: HlrProjectionTimings
+    fragment: FragmentMetadata
+
+
+IllustrationPoint2: TypeAlias = tuple[float, float]
+
+
+# Straight segment connecting consecutive points of a path or ring.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IllustrationPathSegmentLineC0:
+    kind: Literal["line"]
+
+
+# Directed traversal in the +Y-up projected view plane.
+class IllustrationArcDirectionC0(str, Enum):
+    CW = "cw"
+    CCW = "ccw"
+
+
+# Endpoint/radius-authored circular arc connecting consecutive points of a path or ring.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IllustrationPathSegmentCircularArcByRadiusC0:
+    kind: Literal["circular_arc_by_radius"]
+    radius: float
+    direction: IllustrationArcDirectionC0
+    major_arc: bool
+
+
+# Quadratic (1 control point) or cubic (2 control points) Bezier segment aligned with GeomPathSegmentBezier.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IllustrationPathSegmentBezierC0:
+    kind: Literal["bezier"]
+    control_points: tuple[IllustrationPoint2, ...]
+
+
+# Segment union aligned with canonical GeomPathSegment2D in projected millimeters.
+IllustrationPathSegmentC0: TypeAlias = (
+    IllustrationPathSegmentLineC0 | IllustrationPathSegmentCircularArcByRadiusC0 | IllustrationPathSegmentBezierC0
+)
+
+
+# Chained open or closed projected path aligned with GeomPath2D in projected millimeters.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class HlrProjectedPathC0:
+    points: tuple[IllustrationPoint2, ...]
+    segs: tuple[IllustrationPathSegmentC0, ...]
+
+
+# Flat quadratic or cubic Bezier curve expressed in the view-plane XY frame.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ProjectedBezierC0:
+    start: IllustrationPoint2
+    control_points: tuple[IllustrationPoint2, ...]
+    end: IllustrationPoint2
+
+
+# Projected geometry carrying flat segments/arcs/beziers, chained open/closed paths, and bounds.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ProjectedGeometryC0:
+    segments: tuple[ProjectedSegment, ...]
+    arcs: tuple[ProjectedArc, ...]
+    beziers: tuple[ProjectedBezierC0, ...]
+    paths: tuple[HlrProjectedPathC0, ...]
+    # Omitted when this output layer is empty.
+    bounds: ProjectionBounds | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class HlrProjectionModesC0:
+    outline: ProjectedGeometryC0
+    detail: ProjectedGeometryC0
+    bbox: ProjectedGeometryC0
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class HlrProjectedViewC0:
+    id: str
+    direction: HlrVector3
+    up: HlrVector3
+    modes: HlrProjectionModesC0
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MeshCollectionHlrSourceC0:
+    kind: Literal["mesh_collection"]
+    hash: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class HlrProjectionResultC0:
+    schema: Literal["geometry.hlr_projection.result.c0"]
+    units: Literal["mm"]
+    empty: bool
+    source: MeshCollectionHlrSourceC0
+    views: tuple[HlrProjectedViewC0, ...]
     timings: HlrProjectionTimings
     fragment: FragmentMetadata
 
@@ -1405,15 +1631,36 @@ class MeshIllustrationResultB0:
     warnings: tuple[str, ...]
 
 
+# Serializable direct-value C0 illustration input.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MeshIllustrationInputC0:
+    schema: Literal["geometry.mesh_illustration.input.c0"]
+    meshes: tuple[MeshIllustrationMesh, ...]
+    view: MeshIllustrationView
+    prepare: MeshIllustrationPrepareOptions | None = None
+    style: MeshIllustrationStyleA0 | None = None
+    svg: MeshIllustrationSvgOptions | None = None
+    clipping: IllustrationClipping | None = None
+    curves: IllustrationCurveOptionsC0 | None = None
+
+
+# C0 SVG illustration result with arc-fitted paths by default and explicit fragment identity.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MeshIllustrationResultC0:
+    schema: Literal["geometry.mesh_illustration.result.c0"]
+    empty: bool
+    svg: str
+    stats: MeshIllustrationRenderStats
+    fragment: FragmentMetadata
+    warnings: tuple[str, ...]
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IllustrationGeometryAttachment:
     attachment: Literal["illustration_geometry"]
     schema: Literal["geometry.mesh_illustration.geometry.a0"]
     byte_length: int
     sha256: str
-
-
-IllustrationPoint2: TypeAlias = tuple[float, float]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -1553,6 +1800,93 @@ class MeshIllustrationGeometryResultB0:
     warnings: tuple[str, ...]
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IllustrationGeometryAttachmentC0:
+    attachment: Literal["illustration_geometry"]
+    schema: Literal["geometry.mesh_illustration.geometry.c0"]
+    byte_length: int
+    sha256: str
+
+
+# Closed ring in projected millimeters. When segs is omitted, every edge i -> (i+1)%n is a straight line.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IllustrationRingC0:
+    points: tuple[IllustrationPoint2, ...]
+    segs: tuple[IllustrationPathSegmentC0, ...] | None = None
+
+
+# Filled planar region with CCW outer ring and optional CW hole rings.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IllustrationRegionC0:
+    outer: IllustrationRingC0
+    holes: tuple[IllustrationRingC0, ...] | None = None
+
+
+# One painted layer within a surface, carrying resolved outer/hole regions.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IllustrationGeometryLayerC0:
+    regions: tuple[IllustrationRegionC0, ...]
+    # Sanitized CSS color. Color alpha and numeric layer opacity multiply.
+    fill: str
+    opacity: float
+
+
+# Chained open or closed path drawn after all surfaces, in array order. Aligned with GeomPath2D: points.length == segs.length + 1 (closed loops repeat start at end).
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IllustrationGeometryPathC0:
+    points: tuple[IllustrationPoint2, ...]
+    segs: tuple[IllustrationPathSegmentC0, ...]
+    color: str
+    width: float
+
+
+# Array order is paint order, including ordered underpaint/inlay layers.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IllustrationGeometrySurfaceC0:
+    kind: IllustrationSurfaceKind
+    layers: tuple[IllustrationGeometryLayerC0, ...]
+
+
+# Renderer-neutral C0 geometry with chained arc-fitted paths and outer/hole regions.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MeshIllustrationGeometryC0:
+    schema: Literal["geometry.mesh_illustration.geometry.c0"]
+    length_unit: Literal["millimeter"]
+    empty: bool
+    view: MeshIllustrationView
+    bounds: IllustrationGeometryBounds | None = None
+    surfaces: tuple[IllustrationGeometrySurfaceC0, ...]
+    paths: tuple[IllustrationGeometryPathC0, ...]
+    presentation: IllustrationGeometryPresentation
+    stats: MeshIllustrationRenderStats
+    fragment: FragmentMetadata
+    warnings: tuple[str, ...]
+
+
+# Direct-value C0 geometry input.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MeshIllustrationGeometryInputC0:
+    schema: Literal["geometry.mesh_illustration_geometry.input.c0"]
+    length_unit: Literal["millimeter"]
+    meshes: tuple[MeshIllustrationMesh, ...]
+    view: MeshIllustrationView
+    prepare: MeshIllustrationPrepareOptions | None = None
+    style: MeshIllustrationStyleA0 | None = None
+    clipping: IllustrationClipping | None = None
+    curves: IllustrationCurveOptionsC0 | None = None
+
+
+# C0 metadata for the renderer-neutral geometry attachment.
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MeshIllustrationGeometryResultC0:
+    schema: Literal["geometry.mesh_illustration_geometry.result.c0"]
+    empty: bool
+    geometry: IllustrationGeometryAttachmentC0
+    stats: MeshIllustrationRenderStats
+    fragment: FragmentMetadata
+    warnings: tuple[str, ...]
+
+
 # Source identity included in a successful model-bounds result.
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelBoundsSource:
@@ -1588,6 +1922,15 @@ class ModelBoundsResultA0:
     source: ModelBoundsSource
     bounds: ModelBoundsValues
     timings: ModelBoundsTimings
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ModelHlrProjectionResultC0:
+    schema: Literal["geometry.model_hlr_projection.result.c0"]
+    units: Literal["mm"]
+    source: HlrProjectionSource
+    views: tuple[HlrProjectedViewC0, ...]
+    timings: HlrProjectionTimings
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -1670,6 +2013,32 @@ class ModelIllustrationGeometryResultB0:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelIllustrationResultB0:
     schema: Literal["geometry.model_illustration.result.b0"]
+    empty: bool
+    svg: str
+    bounds_mm: ModelIllustrationBounds3MmA0 | None = None
+    source: ModelIllustrationSourceSummaryA0
+    stats: MeshIllustrationRenderStats
+    timings: ModelIllustrationTimingsA0
+    fragment: FragmentMetadata
+    warnings: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ModelIllustrationGeometryResultC0:
+    schema: Literal["geometry.model_illustration_geometry.result.c0"]
+    empty: bool
+    geometry: IllustrationGeometryAttachmentC0
+    bounds_mm: ModelIllustrationBounds3MmA0 | None = None
+    source: ModelIllustrationSourceSummaryA0
+    stats: MeshIllustrationRenderStats
+    timings: ModelIllustrationTimingsA0
+    fragment: FragmentMetadata
+    warnings: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ModelIllustrationResultC0:
+    schema: Literal["geometry.model_illustration.result.c0"]
     empty: bool
     svg: str
     bounds_mm: ModelIllustrationBounds3MmA0 | None = None
@@ -2252,6 +2621,33 @@ class OperationSuccessB0:
 
 OperationOutcomeB0: TypeAlias = OperationSuccessB0 | OperationFailureB0
 
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class OperationFailureC0:
+    operation: str
+    ok: Literal[False]
+    diagnostics: tuple[DiagnosticA0, ...]
+
+
+OperationResultValueC0: TypeAlias = (
+    ModelIllustrationGeometryResultC0
+    | ModelIllustrationResultC0
+    | MeshIllustrationGeometryResultC0
+    | MeshIllustrationResultC0
+    | HlrProjectionResultC0
+    | ModelHlrProjectionResultC0
+)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class OperationSuccessC0:
+    operation: str
+    ok: Literal[True]
+    result: OperationResultValueC0
+
+
+OperationOutcomeC0: TypeAlias = OperationSuccessC0 | OperationFailureC0
+
 MODEL_TYPES = {
     "Wavenumber.Geometer.Contracts.Common.DiagnosticA0": DiagnosticA0,
     "Wavenumber.Geometer.Contracts.Common.PackedAttachmentProjectionA0": PackedAttachmentProjectionA0,
@@ -2294,9 +2690,18 @@ MODEL_TYPES = {
     "Wavenumber.Geometer.Contracts.IpcA0.IpcShutdownAckA0": IpcShutdownAckA0,
     "Wavenumber.Geometer.Contracts.IpcA0.IpcWelcomeA0": IpcWelcomeA0,
     "Wavenumber.Geometer.Contracts.IpcB0.IpcRequestB0": IpcRequestB0,
+    "Wavenumber.Geometer.Contracts.IpcC0.IpcRequestC0": IpcRequestC0,
     "Wavenumber.Geometer.Contracts.MeshHlrProjectionB0.HlrProjectionResultB0": HlrProjectionResultB0,
     "Wavenumber.Geometer.Contracts.MeshHlrProjectionB0.MeshCollectionHlrSource": MeshCollectionHlrSource,
     "Wavenumber.Geometer.Contracts.MeshHlrProjectionB0.MeshHlrProjectionRequestB0": MeshHlrProjectionRequestB0,
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectedPathC0": HlrProjectedPathC0,
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectedViewC0": HlrProjectedViewC0,
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectionModesC0": HlrProjectionModesC0,
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.HlrProjectionResultC0": HlrProjectionResultC0,
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.MeshCollectionHlrSourceC0": MeshCollectionHlrSourceC0,
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.MeshHlrProjectionRequestC0": MeshHlrProjectionRequestC0,
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.ProjectedBezierC0": ProjectedBezierC0,
+    "Wavenumber.Geometer.Contracts.MeshHlrProjectionC0.ProjectedGeometryC0": ProjectedGeometryC0,
     "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationInputA0": MeshIllustrationInputA0,
     "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationMaterial": MeshIllustrationMaterial,
     "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationMesh": MeshIllustrationMesh,
@@ -2309,6 +2714,9 @@ MODEL_TYPES = {
     "Wavenumber.Geometer.Contracts.MeshIllustrationB0.MeshIllustrationInputB0": MeshIllustrationInputB0,
     "Wavenumber.Geometer.Contracts.MeshIllustrationB0.MeshIllustrationRequestB0": MeshIllustrationRequestB0,
     "Wavenumber.Geometer.Contracts.MeshIllustrationB0.MeshIllustrationResultB0": MeshIllustrationResultB0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationInputC0": MeshIllustrationInputC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationRequestC0": MeshIllustrationRequestC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationC0.MeshIllustrationResultC0": MeshIllustrationResultC0,
     "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationGeometryAttachment": IllustrationGeometryAttachment,
     "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationGeometryBounds": IllustrationGeometryBounds,
     "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationGeometryLayer": IllustrationGeometryLayer,
@@ -2325,12 +2733,28 @@ MODEL_TYPES = {
     "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryB0.MeshIllustrationGeometryInputB0": MeshIllustrationGeometryInputB0,
     "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryB0.MeshIllustrationGeometryRequestB0": MeshIllustrationGeometryRequestB0,
     "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryB0.MeshIllustrationGeometryResultB0": MeshIllustrationGeometryResultB0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationCurveOptionsC0": IllustrationCurveOptionsC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometryAttachmentC0": IllustrationGeometryAttachmentC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometryLayerC0": IllustrationGeometryLayerC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometryPathC0": IllustrationGeometryPathC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationGeometrySurfaceC0": IllustrationGeometrySurfaceC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentBezierC0": IllustrationPathSegmentBezierC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentCircularArcByRadiusC0": IllustrationPathSegmentCircularArcByRadiusC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationPathSegmentLineC0": IllustrationPathSegmentLineC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationRegionC0": IllustrationRegionC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationRingC0": IllustrationRingC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryC0": MeshIllustrationGeometryC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryInputC0": MeshIllustrationGeometryInputC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryRequestC0": MeshIllustrationGeometryRequestC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.MeshIllustrationGeometryResultC0": MeshIllustrationGeometryResultC0,
     "Wavenumber.Geometer.Contracts.MeshIllustrationOperationA0.MeshIllustrationRequestA0": MeshIllustrationRequestA0,
     "Wavenumber.Geometer.Contracts.ModelBoundsA0.ModelBoundsOptionsA0": ModelBoundsOptionsA0,
     "Wavenumber.Geometer.Contracts.ModelBoundsA0.ModelBoundsResultA0": ModelBoundsResultA0,
     "Wavenumber.Geometer.Contracts.ModelBoundsA0.ModelBoundsSource": ModelBoundsSource,
     "Wavenumber.Geometer.Contracts.ModelBoundsA0.ModelBoundsTimings": ModelBoundsTimings,
     "Wavenumber.Geometer.Contracts.ModelBoundsA0.ModelBoundsValues": ModelBoundsValues,
+    "Wavenumber.Geometer.Contracts.ModelHlrProjectionC0.ModelHlrProjectionRequestC0": ModelHlrProjectionRequestC0,
+    "Wavenumber.Geometer.Contracts.ModelHlrProjectionC0.ModelHlrProjectionResultC0": ModelHlrProjectionResultC0,
     "Wavenumber.Geometer.Contracts.ModelIllustrationA0.AnalyticCylinderA0": AnalyticCylinderA0,
     "Wavenumber.Geometer.Contracts.ModelIllustrationA0.AnalyticDefinitionA0": AnalyticDefinitionA0,
     "Wavenumber.Geometer.Contracts.ModelIllustrationA0.AnalyticExtrusionA0": AnalyticExtrusionA0,
@@ -2358,6 +2782,11 @@ MODEL_TYPES = {
     "Wavenumber.Geometer.Contracts.ModelIllustrationB0.ModelIllustrationGeometryResultB0": ModelIllustrationGeometryResultB0,
     "Wavenumber.Geometer.Contracts.ModelIllustrationB0.ModelIllustrationRequestB0": ModelIllustrationRequestB0,
     "Wavenumber.Geometer.Contracts.ModelIllustrationB0.ModelIllustrationResultB0": ModelIllustrationResultB0,
+    "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationGeometryRequestC0": ModelIllustrationGeometryRequestC0,
+    "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationGeometryResultC0": ModelIllustrationGeometryResultC0,
+    "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationLineworkOptionsC0": ModelIllustrationLineworkOptionsC0,
+    "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationRequestC0": ModelIllustrationRequestC0,
+    "Wavenumber.Geometer.Contracts.ModelIllustrationC0.ModelIllustrationResultC0": ModelIllustrationResultC0,
     "Wavenumber.Geometer.Contracts.ModelTessellationA0.MeshCollectionA0": MeshCollectionA0,
     "Wavenumber.Geometer.Contracts.ModelTessellationA0.MeshCollectionAttachment": MeshCollectionAttachment,
     "Wavenumber.Geometer.Contracts.ModelTessellationA0.ModelTessellationOptionsA0": ModelTessellationOptionsA0,
@@ -2367,6 +2796,8 @@ MODEL_TYPES = {
     "Wavenumber.Geometer.Contracts.OperationOutcomeA0.OperationSuccessA0": OperationSuccessA0,
     "Wavenumber.Geometer.Contracts.OperationOutcomeB0.OperationFailureB0": OperationFailureB0,
     "Wavenumber.Geometer.Contracts.OperationOutcomeB0.OperationSuccessB0": OperationSuccessB0,
+    "Wavenumber.Geometer.Contracts.OperationOutcomeC0.OperationFailureC0": OperationFailureC0,
+    "Wavenumber.Geometer.Contracts.OperationOutcomeC0.OperationSuccessC0": OperationSuccessC0,
     "Wavenumber.Geometer.Contracts.StepTopologyA0.AttachMetadataProbeCommand": AttachMetadataProbeCommand,
     "Wavenumber.Geometer.Contracts.StepTopologyA0.BodyProbeTarget": BodyProbeTarget,
     "Wavenumber.Geometer.Contracts.StepTopologyA0.BodySummary": BodySummary,
@@ -2471,6 +2902,8 @@ ENUM_TYPES = {
     "Wavenumber.Geometer.Contracts.IpcA0.IpcRuntimeDispatchA0": IpcRuntimeDispatchA0,
     "Wavenumber.Geometer.Contracts.MeshIllustrationA0.MeshIllustrationShading": MeshIllustrationShading,
     "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryA0.IllustrationSurfaceKind": IllustrationSurfaceKind,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationArcDirectionC0": IllustrationArcDirectionC0,
+    "Wavenumber.Geometer.Contracts.MeshIllustrationGeometryC0.IllustrationLineModeC0": IllustrationLineModeC0,
     "Wavenumber.Geometer.Contracts.ModelBoundsA0.ModelFormat": ModelFormat,
     "Wavenumber.Geometer.Contracts.ModelIllustrationA0.ModelAttachmentMediaTypeA0": ModelAttachmentMediaTypeA0,
     "Wavenumber.Geometer.Contracts.ModelIllustrationA0.PlanarArcSweep": PlanarArcSweep,

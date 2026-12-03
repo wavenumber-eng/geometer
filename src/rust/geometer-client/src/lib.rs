@@ -42,7 +42,9 @@ pub use indexed_mesh_packet_a0::{
     IndexedTriangleMeshA0, encode_indexed_triangle_mesh_a0_packet,
 };
 pub use model_bounds::ModelBoundsRequest;
-pub use model_illustration::{ModelIllustrationGeometry, ModelIllustrationGeometryB0};
+pub use model_illustration::{
+    ModelIllustrationGeometry, ModelIllustrationGeometryB0, ModelIllustrationGeometryC0,
+};
 pub use process::{
     GeometerClientOptions, GeometerProcess, GeometerProcessController, GeometerProcessExit,
 };

@@ -21,7 +21,7 @@ the schemas and catalog they describe. They are never hand edited.
 ## Wavenumber visual system
 
 The generated site uses the same Wavenumber presentation system as
-`C:/eli/wn-hw/appz/data_models`:
+the `data_models` documentation:
 
 - shared square-corner layout and Wavenumber color variables;
 - Cousine with a conventional monospace fallback stack;

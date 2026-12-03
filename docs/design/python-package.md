@@ -128,22 +128,21 @@ Both paths discover the Geometer executable in this order:
 
 ## Generated contract boundary
 
-The package contains generated dependency-free dataclasses, enums, and strict
-JSON codecs under `geometer._generated.contracts`. They are the structural
-authority. Most generated declarations remain an internal compatibility
-boundary. The generator reads
-the normalized TypeSpec catalog and is part of the ordinary freshness gate.
+The package includes generated, dependency-free dataclasses, enums, and strict
+JSON codecs under `geometer._generated.contracts`. Most remain internal
+compatibility types; they are generated from the normalized TypeSpec catalog
+and checked by `npm run check:contracts`.
 
 `model_bounds` is the first operation integrated through this boundary. The
 public compatibility adapter continues to accept `model_format`,
 `modelTransform`, uppercase `STEP`, nested 4-by-4 transforms, and ignored
 mapping members, then normalizes them to the closed generated request. The
-generated codec validates the canonical request before the executable call and
+generated codec validates the request before the executable call and
 validates its result before the existing public `ModelBoundsResult` convenience
 wrapper is constructed. Public names, signatures, return attributes,
 executable discovery, and all other CLI-backed operations remain unchanged.
 
-The persistent client exposes governed HLR without temporary files:
+The persistent client exposes typed HLR without temporary files:
 
 ```python
 from pathlib import Path
@@ -167,7 +166,9 @@ with geometer.GeometerClient() as client:
 ```
 
 The indexed-mesh compatibility signature remains available only as
-`client.mesh_hlr_projection_a0(mesh, options)`.
+`client.mesh_hlr_projection_a0(mesh, options)`. C0 illustration and HLR
+operations (`*.c0`, adding arc/cubic curve fitting and CCW/CW regions) are
+also callable through `client.execute(...)`.
 
 `GeometerClient` performs the A0 handshake, validates the generated operation
 catalog and negotiated limits, and sends raw named attachments over binary

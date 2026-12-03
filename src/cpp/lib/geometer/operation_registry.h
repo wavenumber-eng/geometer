@@ -28,13 +28,15 @@ struct OperationOutputAttachment
 struct OperationExecution
 {
     using Outcome = std::variant<contracts::OperationSuccessA0, contracts::OperationFailureA0,
-                                 contracts::OperationSuccessB0, contracts::OperationFailureB0>;
+                                 contracts::OperationSuccessB0, contracts::OperationFailureB0,
+                                 contracts::OperationSuccessC0, contracts::OperationFailureC0>;
 
     Outcome outcome;
     std::vector<OperationOutputAttachment> attachments;
 };
 
 bool operation_uses_b0(const std::string& operation_id);
+bool operation_uses_c0(const std::string& operation_id);
 bool encode_operation_outcome(const OperationExecution::Outcome& outcome, std::string* json,
                               contracts::ContractError* error = nullptr);
 
@@ -65,14 +67,20 @@ bool operation_logical_result_matches(const std::string& operation_id,
                                       const contracts::OperationResultValueA0& result);
 bool operation_logical_result_matches(const std::string& operation_id,
                                       const contracts::OperationResultValueB0& result);
+bool operation_logical_result_matches(const std::string& operation_id,
+                                      const contracts::OperationResultValueC0& result);
 bool operation_request_value_matches(const std::string& operation_id,
                                      const contracts::IpcRequestValueA0& request);
 bool operation_request_value_matches(const std::string& operation_id,
                                      const contracts::IpcRequestValueB0& request);
+bool operation_request_value_matches(const std::string& operation_id,
+                                     const contracts::IpcRequestValueC0& request);
 bool operation_result_value_matches(const std::string& operation_id,
                                     const contracts::OperationResultValueA0& result);
 bool operation_result_value_matches(const std::string& operation_id,
                                     const contracts::OperationResultValueB0& result);
+bool operation_result_value_matches(const std::string& operation_id,
+                                    const contracts::OperationResultValueC0& result);
 std::size_t operation_required_output_attachment_count(const std::string& operation_id);
 const char* operation_required_output_attachment_name(const std::string& operation_id,
                                                       std::size_t index);

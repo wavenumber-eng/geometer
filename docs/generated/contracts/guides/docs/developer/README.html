@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>Geometer Development — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/developer/README.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="geometer-development">Geometer Development</h1></header>
 <p>This document is the practical setup guide for building, testing, and working on
@@ -35,14 +35,14 @@ formats, start at <a href="../design/README.html">../design/README.md</a>.</p>
 <p>For authored/generated documentation ownership and focused freshness checks,
 see <a href="documentation.html">documentation maintenance</a>.
 The <a href="ci-strategy.html">CI strategy</a> defines change routing, production and
-experimental boundaries, release coverage, and canonical OCCT cache keys.</p>
+experimental boundaries, release coverage, and locked OCCT cache keys.</p>
 <h2 id="build-and-release-model">Build And Release Model</h2>
 <p>Local builds provide the fast development loop and are the normal place to run
 change-appropriate checks. Release artifacts have a deliberately smaller,
 fail-closed path:</p>
 <ol>
-<li>Merge the reviewed versioned source to <code>main</code> and run the complete local
-release gate.</li>
+<li>Merge the reviewed versioned source to <code>main</code> and run the full local
+release checks.</li>
 <li>Dispatch <code>Build Release Candidate</code> from that exact <code>main</code> revision. It has
 no inputs and builds every supported native target, all wheels, the static
 SDK matrix, and WASM exactly once.</li>
@@ -96,8 +96,8 @@ vendoring note.</p>
 <p><code>dist/</code> is different. This repository currently treats <code>dist/</code> as the location
 for distributable binaries. CMake and WASM builds copy final outputs there.
 Those outputs are committed when publishing changes so another project can clone
-and use Geometer without a local native/WASM rebuild. Canonical native artifacts
-live under <code>dist/native/&lt;platform&gt;/</code>, canonical WASM artifacts live under
+and use Geometer without a local native/WASM rebuild. Native artifacts
+live under <code>dist/native/&lt;platform&gt;/</code>, WASM artifacts live under
 <code>dist/wasm/&lt;target&gt;/</code>, and the generated ESM package lives under
 <code>dist/wasm/npm/geometer/</code>. Root-level <code>dist/geometer*</code> artifacts are intentionally
 not produced.</p>
@@ -140,10 +140,10 @@ native build.</p>
 <p>The check compiles with warnings as errors, validates the normalized catalog,
 cross-checks pilot roots and operations against the promotion manifest,
 rejects stale, missing, unexpected, unlinked, or externally dependent generated
-files, verifies vendored documentation assets, and replays the governed raw
+files, verifies vendored documentation assets, and replays the raw
 contract vectors under <code>tests/contracts/vectors/</code>. Use <code>npm run generate:docs</code>
 or <code>npm run check:docs</code> for a focused documentation-only pass. See
-<a href="../contracts/typespec-toolchain.html">../design/typespec-toolchain.md</a> for authority,
+<a href="../contracts/typespec-toolchain.html"><code>../contracts/typespec-toolchain.md</code></a> for ownership,
 supported constructs, identities, and output paths.</p>
 <h2 id="workspace-copy-setup">Workspace Copy Setup</h2>
 <p>For agent workspaces or downstream monorepo workspaces, prefer copying an
@@ -156,7 +156,7 @@ checkout includes:</p>
 <li><code>dist/</code> with the committed/runtime artifacts.</li>
 </ul>
 <p>On this development machine, the prepared checkout may live at
-<code>C:\ELI\geometer</code>. Copying that directory into a sibling workspace preserves the
+<code>/path/to/geometer</code>. Copying that directory into a sibling workspace preserves the
 expensive dependency builds and allows fast API iteration. A fresh clone is still
 valid, but the first native/WASM dependency build can take tens of minutes.</p>
 <p>After copying into a workspace:</p>
@@ -258,7 +258,7 @@ native CMake graph later used by native validation, avoiding a second compile.
 Windows uses the separate <code>static-sdk</code> preset because the SDK is <code>/MT</code> while the
 runtime and wheel are <code>/MD</code>. The command derives the exact private archive and
 system-library order from the link probe, validates the platform ABI profile,
-and writes a deterministic archive plus checksum and external provenance
+and writes a reproducible archive plus checksum and external build-attestation
 sidecar under <code>out/sdk-candidate/</code>. On Windows it first restores or builds a
 separately keyed <code>/MT</code> OCCT install under
 <code>.deps/native/windows-x64/occt-static-crt-install/</code>; it never reuses the normal
@@ -320,7 +320,7 @@ OCCT tag, CMake generator, and Git source state. Validate it directly with:</p>
 </code></pre>
 <p>Dirty worktrees produce diagnostic sidecars but cannot set the qualification
 promotion field <code>build_provenance_attested</code> to true. Release qualification
-therefore requires a rebuild from a clean authoritative Git worktree.
+therefore requires a rebuild from a clean Git worktree.
 Current platform directory names use <code>windows-x64</code>, <code>linux-x64</code>, <code>linux-arm64</code>,
 and <code>macos-arm64</code>.</p>
 <p>Common native CLI commands:</p>
@@ -437,19 +437,19 @@ same qualification gates. Include every supported platform, including Linux
 ARM64, when performing a complete manual release.</p>
 <p>PyPI upload commands:</p>
 <pre><code class="language-powershell"># Preflight metadata.
-python -m twine check out\wheelhouse\windows-x64\wn_geometer-2026.11.22-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.11.22-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.11.22-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.11.22-py3-none-macosx_11_0_arm64.whl
+python -m twine check out\wheelhouse\windows-x64\wn_geometer-2026.12.3-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.12.3-py3-none-macosx_11_0_arm64.whl
 
 # Optional dry-run project on TestPyPI.
-python -m twine upload --repository testpypi out\wheelhouse\windows-x64\wn_geometer-2026.11.22-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.11.22-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.11.22-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.11.22-py3-none-macosx_11_0_arm64.whl
+python -m twine upload --repository testpypi out\wheelhouse\windows-x64\wn_geometer-2026.12.3-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.12.3-py3-none-macosx_11_0_arm64.whl
 
 # Public PyPI release.
-python -m twine upload --repository pypi out\wheelhouse\windows-x64\wn_geometer-2026.11.22-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.11.22-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.11.22-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.11.22-py3-none-macosx_11_0_arm64.whl
+python -m twine upload --repository pypi out\wheelhouse\windows-x64\wn_geometer-2026.12.3-py3-none-win_amd64.whl out\wheelhouse\linux-x64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_x86_64.whl out\wheelhouse\linux-arm64\wn_geometer-2026.12.3-py3-none-manylinux_2_35_aarch64.whl out\wheelhouse\macos-arm64\wn_geometer-2026.12.3-py3-none-macosx_11_0_arm64.whl
 </code></pre>
 <p>For token-based upload, set <code>TWINE_USERNAME=__token__</code> and put the PyPI or
 TestPyPI API token in <code>TWINE_PASSWORD</code>, or use an equivalent <code>.pypirc</code>/keyring
 setup. Do not write upload tokens into the repository.</p>
-<p>The current release target is <code>wn-geometer==2026.11.22</code>; callers install
-<code>wn-geometer==2026.11.22</code> and import <code>geometer</code>.</p>
+<p>The current release target is <code>wn-geometer==2026.12.3</code>; callers install
+<code>wn-geometer==2026.12.3</code> and import <code>geometer</code>.</p>
 <p>For local token setup, copy <code>.env.example</code> to <code>.env</code>, fill the token values,
 and keep <code>.env</code> out of version control.</p>
 <h2 id="manual-occt-rebuild">Manual OCCT Rebuild</h2>
@@ -528,8 +528,8 @@ diagnostic, and triangulation additions; current releases use the ADR 006
 date-based ABI generation, for example <code>20260907</code>.</p>
 <h2 id="versioning">Versioning</h2>
 <p>Geometer follows <a href="../geometer/adr/geometer-adr-006-date_based_versioning_policy.html">ADR 006</a>.
-The current release identity is <code>v2026-11-22</code>; the CMake/PyPI package version
-is <code>2026.11.22</code>; the C ABI generation is <code>20261122</code>.</p>
+The current release identity is <code>v2026-12-03</code>; the CMake/PyPI package version
+is <code>2026.12.3</code>; the C ABI generation is <code>20261203</code>.</p>
 <p>The root <code>CMakeLists.txt</code> declares <code>GEOMETER_RELEASE_DATE</code>,
 <code>GEOMETER_RELEASE_VERSION</code>, and <code>GEOMETER_ABI_VERSION</code>. The root
 <code>pyproject.toml</code> package version must match <code>GEOMETER_RELEASE_VERSION</code>.

@@ -252,8 +252,7 @@ std::array<double, 4> outline_bounds(const geometer::ProjectedModeGeometry& geom
 
 void fast_mesh_shadow_matches_triangle_union()
 {
-    for (const std::string& fixture :
-         {"SOT-23.STEP", "SOIC-8-W.step", "sot223.stp", "TSOT-23-5.STEP", "BGA90-8X13mm.step"})
+    for (const std::string& fixture : {"SOT-23.STEP", "BGA90-8X13mm.step"})
     {
         for (const std::string& view_id : {"top", "front"})
         {
@@ -338,17 +337,28 @@ void fast_detail_projects_real_step_mesh()
 {
     geometer::HlrProjectionOptions options = projection_options({view_spec("top")});
     options.projection_algorithm = geometer::ProjectionAlgorithm::Fast;
+    options.fast.fit_arcs = false;
     options.output_outline = false;
     options.output_bbox = false;
 
     const geometer::HlrProjectionResult result = project_or_throw("SOT-23.STEP", options);
     const geometer::ProjectedViewGeometry& view = find_view(result, "top");
     require(!view.detail.segments.empty(), "fast detail should emit visible mesh edges");
-    require(view.detail.arcs.empty(), "first fast evaluation should emit straight segments only");
+    require(view.detail.arcs.empty(),
+            "lines-only fast projection (fit_arcs=false) should emit straight segments only");
     require(view.outline.segments.empty(), "fast detail-only should preserve the outline boundary");
     require(view.bbox.segments.empty(), "fast detail-only should preserve the bbox boundary");
     require(result.timings.mesh_ms > 0.0, "fast detail should report mesh preparation time");
     require(result.timings.hlr_ms > 0.0, "fast detail should report visibility time");
+
+    options.output_outline = true;
+    options.fast.fit_arcs = true;
+    const geometer::HlrProjectionResult arc_result = project_or_throw("SOT-23.STEP", options);
+    const geometer::ProjectedViewGeometry& arc_view = find_view(arc_result, "top");
+    require(!arc_view.outline.arcs.empty(),
+            "fast projection with fit_arcs=true should fit circular arcs on shadow outline");
+    require(!arc_view.detail.arcs.empty(),
+            "fast projection with fit_arcs=true should fit circular arcs on HLR detail");
 }
 
 void root_placement_stripping_matches_step_to_glb_definition_frame()

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>Native mesh illustration — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/design/mesh-illustration-native.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="native-mesh-illustration">Native mesh illustration</h1></header>
 <p>For custom renderers, the additive <a href="mesh-illustration-geometry.html">illustration geometry API</a>
@@ -18,20 +18,20 @@ returns ordered shaded surfaces and linework without generating SVG.</p>
 describes the lower-level boundary for consumers that already own meshes or
 need to compose independently produced linework.</p>
 <p>The Python facade validates the complete input once and serializes its validated
-mesh subtree as the governed collection attachment. Both illustration facades
+mesh subtree as the <code>mesh_collection</code> attachment. Both illustration facades
 share this adaptation; root validation, error order and attachment bytes are
 unchanged. Shared Python codecs specialize direct numeric arrays while retaining
 their scalar type/range rules.</p>
-<h2 id="availability-and-authority">Availability and authority</h2>
+<h2 id="availability-and-contracts">Availability and contracts</h2>
 <p>Geometer 2026.9.6 introduced <code>geometer::illustrate_mesh</code> in
 <code>geometer/mesh_illustration.h</code>, linked through <code>geometer_lib</code>. It performs CPU
 vector illustration without a JavaScript engine, browser, GPU or WASM runtime.
-The renderer is exposed canonically by <code>geometry.mesh_illustration.b0</code> through
-the generic operation ABI and native <code>serve --stdio</code> dispatcher, with typed
-Rust/Python methods. B0 adds post-transform half-space clipping, explicit empty
-results, and fragment identity. <code>geometry.mesh_illustration.a0</code> remains an
-explicit compatibility operation. Use matching clients and executable because
-catalog and C ABI generations are negotiated exactly.</p>
+The renderer is exposed through the generic operation ABI and native <code>serve --stdio</code>
+dispatcher as <code>geometry.mesh_illustration.c0</code> (adding circular-arc and cubic Bézier
+curve fitting) and <code>geometry.mesh_illustration.b0</code> (adding post-transform half-space
+clipping, explicit empty results, and fragment digests). Typed Rust/Python methods
+currently target B0, with explicit compatibility methods for A0. Use matching clients
+and executable because catalog and C ABI generations are negotiated strictly.</p>
 <p>The reusable mesh, view, preparation, and style values come from the existing TypeSpec
 <a href="../../../../../../src/tsp/geometer/operations/mesh-illustration-a0.tsp"><code>mesh-illustration-a0.tsp</code></a>.
 The B0 operation and result roots are owned by
@@ -58,9 +58,9 @@ units must be millimeters. Request <code>curve_mode: polyline</code>: arcs are r
 not silently approximated. All layers combined are limited to 1,000,000
 segments, including disabled layers and bbox. The renderer uses the mesh
 bounds/viewport and applies <code>mirror_x</code> to both fills and supplied linework.</p>
-<p>Supply <strong>visible-only</strong> B0 HLR from the same transformed and clipped fragment as
-the meshes. Canonical B0 composition verifies the projection's
-<code>linework_geometry_sha256</code> against the fragment identity before rendering; a
+<p>Supply <strong>visible-only</strong> B0/C0 HLR from the same transformed and clipped fragment as
+the meshes. B0/C0 composition verifies the projection's
+<code>linework_geometry_sha256</code> against the fragment digest before rendering; a
 mismatch is an operation error. The explicit A0 compatibility operation still
 accepts <code>geometry.hlr_projection.result.a0</code>, whose contract cannot verify the
 source/transform relationship. Neither generation can recover visibility from
@@ -68,7 +68,7 @@ arbitrary 2D segments. Hidden HLR edges must remain disabled.</p>
 <h2 id="rust-and-python-executable-clients">Rust and Python executable clients</h2>
 <p>Both clients use generated <code>MeshIllustrationInputB0</code> values and adapt them to
 generated settings plus the mesh attachment. Explicitly named A0 methods remain
-for compatibility; maintained consumers select B0.</p>
+for compatibility; use B0 (or C0 via generic execute when arc/cubic SVG output is desired).</p>
 <p>Python also exposes public one-shot <code>geometer.model_tessellation(step_bytes)</code>
 and <code>geometer.mesh_illustration(input, hlr_projection=hlr)</code> helpers. Each owns
 and closes one maintained IPC client; no additional wire implementation exists.

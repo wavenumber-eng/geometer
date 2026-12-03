@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>Python Package Interface — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/design/python-package.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="python-package-interface">Python Package Interface</h1></header>
 <h2 id="python-interface">Python Interface</h2>
@@ -130,20 +130,19 @@ Both paths discover the Geometer executable in this order:</p>
 <li><code>PATH</code>.</li>
 </ul>
 <h2 id="generated-contract-boundary">Generated contract boundary</h2>
-<p>The package contains generated dependency-free dataclasses, enums, and strict
-JSON codecs under <code>geometer._generated.contracts</code>. They are the structural
-authority. Most generated declarations remain an internal compatibility
-boundary. The generator reads
-the normalized TypeSpec catalog and is part of the ordinary freshness gate.</p>
+<p>The package includes generated, dependency-free dataclasses, enums, and strict
+JSON codecs under <code>geometer._generated.contracts</code>. Most remain internal
+compatibility types; they are generated from the normalized TypeSpec catalog
+and checked by <code>npm run check:contracts</code>.</p>
 <p><code>model_bounds</code> is the first operation integrated through this boundary. The
 public compatibility adapter continues to accept <code>model_format</code>,
 <code>modelTransform</code>, uppercase <code>STEP</code>, nested 4-by-4 transforms, and ignored
 mapping members, then normalizes them to the closed generated request. The
-generated codec validates the canonical request before the executable call and
+generated codec validates the request before the executable call and
 validates its result before the existing public <code>ModelBoundsResult</code> convenience
 wrapper is constructed. Public names, signatures, return attributes,
 executable discovery, and all other CLI-backed operations remain unchanged.</p>
-<p>The persistent client exposes governed HLR without temporary files:</p>
+<p>The persistent client exposes typed HLR without temporary files:</p>
 <pre><code class="language-python">from pathlib import Path
 
 import geometer
@@ -164,7 +163,9 @@ with geometer.GeometerClient() as client:
     )
 </code></pre>
 <p>The indexed-mesh compatibility signature remains available only as
-<code>client.mesh_hlr_projection_a0(mesh, options)</code>.</p>
+<code>client.mesh_hlr_projection_a0(mesh, options)</code>. C0 illustration and HLR
+operations (<code>*.c0</code>, adding arc/cubic curve fitting and CCW/CW regions) are
+also callable through <code>client.execute(...)</code>.</p>
 <p><code>GeometerClient</code> performs the A0 handshake, validates the generated operation
 catalog and negotiated limits, and sends raw named attachments over binary
 frames. Protocol,

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>Documentation Maintenance — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/developer/documentation.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="documentation-maintenance">Documentation Maintenance</h1></header>
 <p>Keep interface semantics in <code>docs/design/</code>, contract ownership and generation
@@ -16,7 +16,7 @@ in <code>docs/contracts/</code>, and maintainer procedures in <code>docs/develop
 decisions and requirements remain in <code>docs/geometer/</code>. Remove completed plans
 after transferring durable details to the relevant interface or decision doc.
 Release checks use the <a href="../../../../../research/operation-transport-performance.md">operation transport benchmark baseline</a>.</p>
-<h2 id="source-authority">Source Authority</h2>
+<h2 id="source-ownership">Source Ownership</h2>
 <p>Edit authored Markdown for intent; edit TypeSpec for generated structure;
 edit the promotion manifest for lifecycle evidence and maturity. Do not edit
 generated HTML, schemas or language projections. Inventory-only contracts
@@ -31,7 +31,7 @@ npm run check:docs
 uv run pytest tests/python/test_contract_promotion_manifest.py -q
 git diff --check
 </code></pre>
-<p>Run contract freshness when its governed inputs change. No geometry rebuild is
+<p>Run contract freshness when TypeSpec sources or schemas change. No geometry rebuild is
 needed for a documentation-only edit. Browser visual checks must cover desktop
 and narrow layouts; static link checks alone cannot prove readable rendering.</p>
 <p><code>check:docs</code> also enforces the <a href="../contracts/public-entrypoints.html">public-source review boundary</a>.

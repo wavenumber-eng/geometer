@@ -150,6 +150,47 @@ pub fn decode_logical_request_b0(
         }),
     }
 }
+pub fn decode_logical_request_c0(
+    contract: &str,
+    data: &[u8],
+) -> Result<contracts::IpcRequestValueC0, contracts::ContractError> {
+    match contract {
+        "geometry.model_illustration_geometry.request.c0" => {
+            Ok(contracts::IpcRequestValueC0::ModelIllustrationGeometry(
+                contracts::decode_json::<contracts::ModelIllustrationGeometryRequestC0>(data)?,
+            ))
+        }
+        "geometry.model_illustration.request.c0" => {
+            Ok(contracts::IpcRequestValueC0::ModelIllustration(
+                contracts::decode_json::<contracts::ModelIllustrationRequestC0>(data)?,
+            ))
+        }
+        "geometry.mesh_illustration_geometry.request.c0" => {
+            Ok(contracts::IpcRequestValueC0::MeshIllustrationGeometry(
+                contracts::decode_json::<contracts::MeshIllustrationGeometryRequestC0>(data)?,
+            ))
+        }
+        "geometry.mesh_illustration.request.c0" => {
+            Ok(contracts::IpcRequestValueC0::MeshIllustration(
+                contracts::decode_json::<contracts::MeshIllustrationRequestC0>(data)?,
+            ))
+        }
+        "geometry.mesh_hlr_projection.request.c0" => {
+            Ok(contracts::IpcRequestValueC0::MeshHlrProjection(
+                contracts::decode_json::<contracts::MeshHlrProjectionRequestC0>(data)?,
+            ))
+        }
+        "geometry.model_hlr_projection.request.c0" => {
+            Ok(contracts::IpcRequestValueC0::ModelHlrProjection(
+                contracts::decode_json::<contracts::ModelHlrProjectionRequestC0>(data)?,
+            ))
+        }
+        _ => Err(contracts::ContractError::Validation {
+            path: "/request".to_owned(),
+            message: format!("no generated C0 logical request codec for {contract}"),
+        }),
+    }
+}
 
 pub fn logical_request_contract(value: &contracts::IpcRequestValueA0) -> Option<&'static str> {
     match value {
@@ -311,6 +352,54 @@ pub fn logical_result_contract_b0(
         }
         contracts::OperationResultValueB0::MeshHlrProjection(_) => {
             Some("geometry.hlr_projection.result.b0")
+        }
+    }
+}
+
+pub fn logical_request_contract_c0(value: &contracts::IpcRequestValueC0) -> Option<&'static str> {
+    match value {
+        contracts::IpcRequestValueC0::ModelIllustrationGeometry(_) => {
+            Some("geometry.model_illustration_geometry.request.c0")
+        }
+        contracts::IpcRequestValueC0::ModelIllustration(_) => {
+            Some("geometry.model_illustration.request.c0")
+        }
+        contracts::IpcRequestValueC0::MeshIllustrationGeometry(_) => {
+            Some("geometry.mesh_illustration_geometry.request.c0")
+        }
+        contracts::IpcRequestValueC0::MeshIllustration(_) => {
+            Some("geometry.mesh_illustration.request.c0")
+        }
+        contracts::IpcRequestValueC0::MeshHlrProjection(_) => {
+            Some("geometry.mesh_hlr_projection.request.c0")
+        }
+        contracts::IpcRequestValueC0::ModelHlrProjection(_) => {
+            Some("geometry.model_hlr_projection.request.c0")
+        }
+    }
+}
+
+pub fn logical_result_contract_c0(
+    value: &contracts::OperationResultValueC0,
+) -> Option<&'static str> {
+    match value {
+        contracts::OperationResultValueC0::ModelIllustrationGeometry(_) => {
+            Some("geometry.model_illustration_geometry.result.c0")
+        }
+        contracts::OperationResultValueC0::ModelIllustration(_) => {
+            Some("geometry.model_illustration.result.c0")
+        }
+        contracts::OperationResultValueC0::MeshIllustrationGeometry(_) => {
+            Some("geometry.mesh_illustration_geometry.result.c0")
+        }
+        contracts::OperationResultValueC0::MeshIllustration(_) => {
+            Some("geometry.mesh_illustration.result.c0")
+        }
+        contracts::OperationResultValueC0::MeshHlrProjection(_) => {
+            Some("geometry.hlr_projection.result.c0")
+        }
+        contracts::OperationResultValueC0::ModelHlrProjection(_) => {
+            Some("geometry.model_hlr_projection.result.c0")
         }
     }
 }

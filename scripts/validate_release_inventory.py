@@ -12,13 +12,15 @@ from typing import Any
 from candidate_root import candidate_root_sha256, load_candidate_root, validate_candidate_root
 from candidate_validation import validate_candidate_validation_file
 from release_asset_names import (
+    HELPER_PLATFORMS,
     PLATFORMS,
     WHEEL_SUFFIXES,
     expected_asset_names,
+    helper_asset_name,
     release_version,
     validation_asset_name,
 )
-from validate_release_artifacts import validate_native, validate_sdk, validate_wasm, validate_wheel
+from validate_release_artifacts import validate_helper, validate_native, validate_sdk, validate_wasm, validate_wheel
 
 
 SCHEMA = "wn.geometer.release_inventory.b0"
@@ -88,6 +90,13 @@ def validate_inventory(root: Path, tag: str, candidate_root: dict[str, Any]) -> 
         validate_sdk(
             assets[f"geometer-sdk-{release_version(tag)}-{platform_name}.zip"],
             expected_release_tag=tag,
+            expected_source_revision=candidate["source"]["revision"],
+        )
+    for platform_name in HELPER_PLATFORMS:
+        validate_helper(
+            assets[helper_asset_name(release_version(tag), platform_name)],
+            expected_platform=platform_name,
+            expected_version=release_version(tag),
             expected_source_revision=candidate["source"]["revision"],
         )
     validate_wasm(assets["wasm-dist.zip"])

@@ -1,6 +1,7 @@
 #include "model_illustration_operation.h"
 #include "analytic_illustration_lowering.h"
 #include "illustration_clipping.h"
+#include "illustration_curves.h"
 #include "mesh_illustration_internal.h"
 #include "model_illustration_source_cache.h"
 #include "model_illustration_transform.h"
@@ -42,7 +43,14 @@ void fail(OperationExecution* execution, const char* operation, std::string code
     diagnostic.operation = operation;
     diagnostic.category = category;
     diagnostic.retryable = false;
-    if (operation_uses_b0(operation))
+    if (operation_uses_c0(operation))
+    {
+        contracts::OperationFailureC0 failure;
+        failure.operation = operation;
+        failure.diagnostics.push_back(std::move(diagnostic));
+        execution->outcome = std::move(failure);
+    }
+    else if (operation_uses_b0(operation))
     {
         contracts::OperationFailureB0 failure;
         failure.operation = operation;
@@ -139,8 +147,8 @@ bool reserve_hlr_mesh(const std::vector<contracts::MeshIllustrationMesh>& meshes
     return true;
 }
 
-FastHlrOptions
-fast_options(const std::optional<contracts::ModelIllustrationLineworkOptionsA0>& patch)
+template <typename LineworkOptions>
+FastHlrOptions fast_options(const std::optional<LineworkOptions>& patch)
 {
     FastHlrOptions result;
     if (!patch || !patch->fast)
@@ -185,6 +193,19 @@ contracts::ProjectedGeometry contract_geometry(const ProjectedModeGeometry& sour
     result.segments.reserve(source.segments.size());
     for (const auto& segment : source.segments)
         result.segments.push_back({segment.x1, segment.y1, segment.x2, segment.y2});
+    result.arcs.reserve(source.arcs.size());
+    for (const auto& arc : source.arcs)
+    {
+        contracts::ProjectedArc converted;
+        converted.start.assign(arc.start.begin(), arc.start.end());
+        converted.end.assign(arc.end.begin(), arc.end.end());
+        converted.center.assign(arc.center.begin(), arc.center.end());
+        converted.radius = arc.radius;
+        converted.extent_rad = arc.extent_rad;
+        converted.ccw = arc.ccw;
+        converted.full_circle = arc.full_circle;
+        result.arcs.push_back(std::move(converted));
+    }
     return result;
 }
 
@@ -270,6 +291,18 @@ request_clipping(const contracts::ModelIllustrationGeometryRequestB0& request)
     return request.clipping;
 }
 
+const std::optional<contracts::IllustrationClipping>&
+request_clipping(const contracts::ModelIllustrationRequestC0& request)
+{
+    return request.clipping;
+}
+
+const std::optional<contracts::IllustrationClipping>&
+request_clipping(const contracts::ModelIllustrationGeometryRequestC0& request)
+{
+    return request.clipping;
+}
+
 bool request_supports_empty(const contracts::ModelIllustrationRequestA0&)
 {
     return false;
@@ -286,6 +319,16 @@ bool request_supports_empty(const contracts::ModelIllustrationRequestB0&)
 }
 
 bool request_supports_empty(const contracts::ModelIllustrationGeometryRequestB0&)
+{
+    return true;
+}
+
+bool request_supports_empty(const contracts::ModelIllustrationRequestC0&)
+{
+    return true;
+}
+
+bool request_supports_empty(const contracts::ModelIllustrationGeometryRequestC0&)
 {
     return true;
 }
@@ -399,7 +442,9 @@ int prepare_model_illustration(const Request& request, const ModelIllustrationAt
             sha256_hex(reinterpret_cast<const std::uint8_t*>(validated.data()), validated.size());
     }
     constexpr bool b0 = std::is_same_v<Request, contracts::ModelIllustrationRequestB0> ||
-                        std::is_same_v<Request, contracts::ModelIllustrationGeometryRequestB0>;
+                        std::is_same_v<Request, contracts::ModelIllustrationGeometryRequestB0> ||
+                        std::is_same_v<Request, contracts::ModelIllustrationRequestC0> ||
+                        std::is_same_v<Request, contracts::ModelIllustrationGeometryRequestC0>;
     if constexpr (b0)
     {
         std::vector<contracts::MeshIllustrationMesh> legacy_renderer_meshes;
@@ -728,134 +773,116 @@ int illustrate_model_geometry(const contracts::ModelIllustrationGeometryRequestB
     return 0;
 }
 
-void execute_model_illustration(const std::string& operation_id, const unsigned char* request,
-                                std::size_t size,
-                                const std::vector<OperationAttachmentView>& attachments,
-                                OperationExecution* execution)
+int illustrate_model(const contracts::ModelIllustrationRequestC0& request,
+                     const ModelIllustrationAttachmentView* model,
+                     contracts::ModelIllustrationResultC0* result, Status* status)
 {
-    const bool geometry_only = operation_id == "geometry.model_illustration_geometry.a0" ||
-                               operation_id == "geometry.model_illustration_geometry.b0";
-    const char* operation = operation_id.c_str();
-    const bool b0 = operation_uses_b0(operation_id);
-    contracts::ContractError error;
-    if (b0)
+    if (result)
+        *result = {};
+    if (!result)
+        return set_status(status, 1, "Model illustration C0 result pointer is null.");
+    PreparedModelIllustration prepared;
+    const int code = prepare_model_illustration(request, model, &prepared, status);
+    if (code != 0)
+        return code;
+    const auto illustration_start = Clock::now();
+    try
     {
-        contracts::ModelIllustrationGeometryRequestB0 geometry_request;
-        contracts::ModelIllustrationRequestB0 svg_request;
-        const bool decoded = geometry_only
-                                 ? contracts::decode_json(request, size, &geometry_request, &error)
-                                 : contracts::decode_json(request, size, &svg_request, &error);
-        if (!decoded)
-        {
-            fail(execution, operation, error.code, error.message,
-                 contracts::DiagnosticCategory::contract);
-            return;
-        }
-        const auto& source = geometry_only ? geometry_request.source : svg_request.source;
-        const bool model_input =
-            std::holds_alternative<contracts::ModelAttachmentIllustrationSourceA0>(source);
-        if ((model_input &&
-             (attachments.size() != 1 || attachments[0].name != "model" ||
-              !step_media_type_detail::accepts(attachments[0].media_type) ||
-              attachments[0].size > operation_input_attachment_max_bytes(operation, "model"))) ||
-            (!model_input && !attachments.empty()))
-        {
-            fail(execution, operation, "geometer.contract.invalid_attachment",
-                 model_input ? "A model source requires one bounded STEP attachment named model."
-                             : "An analytic source does not accept attachments.",
-                 contracts::DiagnosticCategory::contract);
-            return;
-        }
-        const auto report_failure = [&](int code, const Status& status)
-        {
-            const char* diagnostic =
-                code == invalid_attachment       ? "geometer.contract.invalid_attachment"
-                : code == unsupported_linework   ? "geometer.contract.unsupported_linework_option"
-                : code == invalid_transform      ? "geometer.contract.invalid_transform"
-                : code == invalid_analytic_scene ? "geometer.contract.invalid_analytic_scene"
-                : code == invalid_prepared_model ? "geometer.contract.invalid_clipping"
-                : code == linework_failed        ? "geometer.operation.linework_failed"
-                : code == illustration_failed    ? "geometer.operation.illustration_failed"
-                : code == tessellation_failed    ? "geometer.operation.tessellation_failed"
-                : code == 103                    ? "geometer.contract.resource_limit_exceeded"
-                : code == 102                    ? "geometer.operation.resource_limit_exceeded"
-                                                 : "geometer.operation.model_illustration_failed";
-            const bool contract = code == invalid_attachment || code == unsupported_linework ||
-                                  code == invalid_transform || code == invalid_analytic_scene ||
-                                  code == invalid_prepared_model || code == 103;
-            fail(execution, operation, diagnostic, status.message,
-                 contract ? contracts::DiagnosticCategory::contract
-                          : contracts::DiagnosticCategory::operation);
-        };
-        std::optional<ModelIllustrationAttachmentView> model;
-        if (model_input)
-            model = ModelIllustrationAttachmentView{attachments[0].data, attachments[0].size,
-                                                    attachments[0].media_type};
-        Status status;
-        contracts::OperationSuccessB0 success;
-        success.operation = operation;
-        if (!geometry_only)
-        {
-            contracts::ModelIllustrationResultB0 result;
-            const int code =
-                illustrate_model(svg_request, model ? &*model : nullptr, &result, &status);
-            if (code != 0)
-            {
-                report_failure(code, status);
-                return;
-            }
-            success.result = std::move(result);
-            execution->outcome = std::move(success);
-            execution->attachments.clear();
-            return;
-        }
-        ModelIllustrationGeometryB0 result;
-        const int code = illustrate_model_geometry(geometry_request, model ? &*model : nullptr,
-                                                   &result, &status);
-        if (code != 0)
-        {
-            report_failure(code, status);
-            return;
-        }
-        const auto serialization_start = Clock::now();
-        std::string json;
-        if (!contracts::encode_json(result.geometry, &json, &error))
-        {
-            fail(execution, operation, error.code, error.message,
-                 contracts::DiagnosticCategory::operation);
-            return;
-        }
-        result.metadata.timings.attachment_encoding_ms = milliseconds(serialization_start);
-        if (json.size() > operation_output_attachment_max_bytes(operation, "illustration_geometry"))
-        {
-            fail(execution, operation, "geometer.operation.resource_limit_exceeded",
-                 "Illustration geometry JSON exceeds its operation attachment limit.",
-                 contracts::DiagnosticCategory::operation);
-            return;
-        }
-        result.metadata.geometry.byte_length = static_cast<std::uint32_t>(json.size());
-        result.metadata.geometry.sha256 =
-            sha256_hex(reinterpret_cast<const std::uint8_t*>(json.data()), json.size());
-        success.result = std::move(result.metadata);
-        execution->outcome = std::move(success);
-        execution->attachments = {{"illustration_geometry",
-                                   "application/vnd.wavenumber.geometer.illustration-geometry+json",
-                                   std::vector<unsigned char>(json.begin(), json.end())}};
-        return;
+        const illustration_detail::IllustrationInputView input{
+            prepared.collection.meshes, request.view, request.prepare, prepared.style};
+        const auto rendered = illustration_detail::prepare_illustration(
+            input, prepared.hlr ? &*prepared.hlr : nullptr,
+            prepared.limits.max_candidate_comparisons, prepared.limits.max_drawing_commands);
+        const auto curves = illustration_detail::resolve_curve_options(request.linework);
+        result->svg = illustration_detail::render_svg_with_curves(
+            rendered.scene, rendered.style, rendered.commands,
+            request.svg.value_or(contracts::MeshIllustrationSvgOptions{}),
+            "geometry.model_illustration.result.c0", curves);
+        result->stats = rendered.commands.stats;
+        prepared.warnings.insert(prepared.warnings.end(), rendered.scene.warnings.begin(),
+                                 rendered.scene.warnings.end());
     }
-    contracts::ModelIllustrationGeometryRequestA0 geometry_request;
-    contracts::ModelIllustrationRequestA0 svg_request;
-    bool decoded = geometry_only ? contracts::decode_json(request, size, &geometry_request, &error)
-                                 : contracts::decode_json(request, size, &svg_request, &error);
-    if (!decoded)
+    catch (const illustration_detail::ResourceLimit& error)
     {
-        fail(execution, operation, error.code, error.message,
-             contracts::DiagnosticCategory::contract);
-        return;
+        return set_status(status, 102, error.what());
     }
-    const auto& source = geometry_only ? geometry_request.source : svg_request.source;
-    const bool model_input =
-        std::holds_alternative<contracts::ModelAttachmentIllustrationSourceA0>(source);
+    catch (const std::bad_alloc&)
+    {
+        return set_status(status, 102, "Model illustration C0 allocation failed.");
+    }
+    catch (const std::exception& error)
+    {
+        return set_status(status, illustration_failed, error.what());
+    }
+    prepared.timings.illustration_ms = milliseconds(illustration_start);
+    cap_warnings(&prepared.warnings);
+    result->empty = prepared.empty;
+    result->bounds_mm = std::move(prepared.bounds);
+    result->source = std::move(prepared.source);
+    result->timings = prepared.timings;
+    result->fragment = std::move(prepared.fragment);
+    result->warnings = std::move(prepared.warnings);
+    return 0;
+}
+
+int illustrate_model_geometry(const contracts::ModelIllustrationGeometryRequestC0& request,
+                              const ModelIllustrationAttachmentView* model,
+                              ModelIllustrationGeometryC0* result, Status* status)
+{
+    if (result)
+        *result = {};
+    if (!result)
+        return set_status(status, 1, "Model illustration geometry C0 result pointer is null.");
+    PreparedModelIllustration prepared;
+    const int code = prepare_model_illustration(request, model, &prepared, status);
+    if (code != 0)
+        return code;
+    const auto illustration_start = Clock::now();
+    try
+    {
+        const illustration_detail::IllustrationInputView input{
+            prepared.collection.meshes, request.view, request.prepare, prepared.style};
+        const auto rendered = illustration_detail::prepare_illustration(
+            input, prepared.hlr ? &*prepared.hlr : nullptr,
+            prepared.limits.max_candidate_comparisons, prepared.limits.max_drawing_commands);
+        const auto curves = illustration_detail::resolve_curve_options(request.linework);
+        result->geometry = illustration_detail::make_illustration_geometry_c0(
+            rendered, request.view, prepared.fragment, prepared.empty, curves);
+    }
+    catch (const illustration_detail::ResourceLimit& error)
+    {
+        return set_status(status, 102, error.what());
+    }
+    catch (const std::bad_alloc&)
+    {
+        return set_status(status, 102, "Model illustration C0 allocation failed.");
+    }
+    catch (const std::exception& error)
+    {
+        return set_status(status, illustration_failed, error.what());
+    }
+    prepared.timings.illustration_ms = milliseconds(illustration_start);
+    prepared.warnings.insert(prepared.warnings.end(), result->geometry.warnings.begin(),
+                             result->geometry.warnings.end());
+    cap_warnings(&prepared.warnings);
+    result->geometry.warnings = prepared.warnings;
+    result->metadata.empty = prepared.empty;
+    result->metadata.bounds_mm = std::move(prepared.bounds);
+    result->metadata.source = std::move(prepared.source);
+    result->metadata.stats = result->geometry.stats;
+    result->metadata.timings = prepared.timings;
+    result->metadata.fragment = std::move(prepared.fragment);
+    result->metadata.warnings = std::move(prepared.warnings);
+    return 0;
+}
+
+namespace
+{
+bool validate_model_illustration_attachment(const char* operation, bool model_input,
+                                            const std::vector<OperationAttachmentView>& attachments,
+                                            std::optional<ModelIllustrationAttachmentView>* model,
+                                            OperationExecution* execution)
+{
     if ((model_input &&
          (attachments.size() != 1 || attachments[0].name != "model" ||
           !step_media_type_detail::accepts(attachments[0].media_type) ||
@@ -866,33 +893,181 @@ void execute_model_illustration(const std::string& operation_id, const unsigned 
              model_input ? "A model source requires one bounded STEP attachment named model."
                          : "An analytic source does not accept attachments.",
              contracts::DiagnosticCategory::contract);
+        return false;
+    }
+    if (model_input)
+        *model = ModelIllustrationAttachmentView{attachments[0].data, attachments[0].size,
+                                                 attachments[0].media_type};
+    return true;
+}
+
+void report_model_illustration_failure(OperationExecution* execution, const char* operation,
+                                       int code, const Status& status, bool modern_diagnostics)
+{
+    const char* diagnostic = "geometer.operation.model_illustration_failed";
+    bool contract = false;
+    switch (code)
+    {
+    case invalid_attachment:
+        diagnostic = "geometer.contract.invalid_attachment";
+        contract = true;
+        break;
+    case unsupported_linework:
+        diagnostic = "geometer.contract.unsupported_linework_option";
+        contract = true;
+        break;
+    case invalid_transform:
+        diagnostic = "geometer.contract.invalid_transform";
+        contract = true;
+        break;
+    case invalid_analytic_scene:
+        diagnostic = "geometer.contract.invalid_analytic_scene";
+        contract = true;
+        break;
+    case invalid_prepared_model:
+        diagnostic = modern_diagnostics ? "geometer.contract.invalid_clipping"
+                                        : "geometer.operation.invalid_prepared_model";
+        contract = modern_diagnostics;
+        break;
+    case linework_failed:
+        diagnostic = "geometer.operation.linework_failed";
+        break;
+    case illustration_failed:
+        diagnostic = "geometer.operation.illustration_failed";
+        break;
+    case tessellation_failed:
+        diagnostic = "geometer.operation.tessellation_failed";
+        break;
+    case 103:
+        diagnostic = modern_diagnostics ? "geometer.contract.resource_limit_exceeded"
+                                        : "geometer.contract.external_model_reference";
+        contract = true;
+        break;
+    case 102:
+        diagnostic = "geometer.operation.resource_limit_exceeded";
+        break;
+    default:
+        break;
+    }
+    fail(execution, operation, diagnostic, status.message,
+         contract ? contracts::DiagnosticCategory::contract
+                  : contracts::DiagnosticCategory::operation);
+}
+
+template <typename Geometry>
+bool encode_geometry_attachment(const char* operation, const Geometry& geometry,
+                                double* attachment_encoding_ms, std::string* json,
+                                OperationExecution* execution)
+{
+    contracts::ContractError error;
+    const auto serialization_start = Clock::now();
+    if (!contracts::encode_json(geometry, json, &error))
+    {
+        fail(execution, operation, error.code, error.message,
+             contracts::DiagnosticCategory::operation);
+        return false;
+    }
+    *attachment_encoding_ms = milliseconds(serialization_start);
+    if (json->size() > operation_output_attachment_max_bytes(operation, "illustration_geometry"))
+    {
+        fail(execution, operation, "geometer.operation.resource_limit_exceeded",
+             "Illustration geometry JSON exceeds its operation attachment limit.",
+             contracts::DiagnosticCategory::operation);
+        return false;
+    }
+    return true;
+}
+
+template <typename Success, typename GeometryRequest, typename SvgRequest, typename GeometryResult,
+          typename SvgResult>
+void execute_model_illustration_modern(const char* operation, bool geometry_only,
+                                       const unsigned char* request, std::size_t size,
+                                       const std::vector<OperationAttachmentView>& attachments,
+                                       OperationExecution* execution)
+{
+    contracts::ContractError error;
+    GeometryRequest geometry_request;
+    SvgRequest svg_request;
+    const bool decoded = geometry_only
+                             ? contracts::decode_json(request, size, &geometry_request, &error)
+                             : contracts::decode_json(request, size, &svg_request, &error);
+    if (!decoded)
+    {
+        fail(execution, operation, error.code, error.message,
+             contracts::DiagnosticCategory::contract);
         return;
     }
-    const auto report_failure = [&](int code, const Status& status)
-    {
-        const char* diagnostic =
-            code == invalid_attachment       ? "geometer.contract.invalid_attachment"
-            : code == unsupported_linework   ? "geometer.contract.unsupported_linework_option"
-            : code == invalid_transform      ? "geometer.contract.invalid_transform"
-            : code == invalid_analytic_scene ? "geometer.contract.invalid_analytic_scene"
-            : code == invalid_prepared_model ? "geometer.operation.invalid_prepared_model"
-            : code == linework_failed        ? "geometer.operation.linework_failed"
-            : code == illustration_failed    ? "geometer.operation.illustration_failed"
-            : code == tessellation_failed    ? "geometer.operation.tessellation_failed"
-            : code == 103                    ? "geometer.contract.external_model_reference"
-            : code == 102                    ? "geometer.operation.resource_limit_exceeded"
-                                             : "geometer.operation.model_illustration_failed";
-        const bool contract = code == invalid_attachment || code == unsupported_linework ||
-                              code == invalid_transform || code == invalid_analytic_scene ||
-                              code == 103;
-        fail(execution, operation, diagnostic, status.message,
-             contract ? contracts::DiagnosticCategory::contract
-                      : contracts::DiagnosticCategory::operation);
-    };
+    const auto& source = geometry_only ? geometry_request.source : svg_request.source;
+    const bool model_input =
+        std::holds_alternative<contracts::ModelAttachmentIllustrationSourceA0>(source);
     std::optional<ModelIllustrationAttachmentView> model;
-    if (model_input)
-        model = ModelIllustrationAttachmentView{attachments[0].data, attachments[0].size,
-                                                attachments[0].media_type};
+    if (!validate_model_illustration_attachment(operation, model_input, attachments, &model,
+                                                execution))
+        return;
+    Status status;
+    Success success;
+    success.operation = operation;
+    if (!geometry_only)
+    {
+        SvgResult result;
+        const int code = illustrate_model(svg_request, model ? &*model : nullptr, &result, &status);
+        if (code != 0)
+        {
+            report_model_illustration_failure(execution, operation, code, status, true);
+            return;
+        }
+        success.result = std::move(result);
+        execution->outcome = std::move(success);
+        execution->attachments.clear();
+        return;
+    }
+    GeometryResult result;
+    const int code =
+        illustrate_model_geometry(geometry_request, model ? &*model : nullptr, &result, &status);
+    if (code != 0)
+    {
+        report_model_illustration_failure(execution, operation, code, status, true);
+        return;
+    }
+    std::string json;
+    if (!encode_geometry_attachment(operation, result.geometry,
+                                    &result.metadata.timings.attachment_encoding_ms, &json,
+                                    execution))
+        return;
+    result.metadata.geometry.byte_length = static_cast<std::uint32_t>(json.size());
+    result.metadata.geometry.sha256 =
+        sha256_hex(reinterpret_cast<const std::uint8_t*>(json.data()), json.size());
+    success.result = std::move(result.metadata);
+    execution->outcome = std::move(success);
+    execution->attachments = {{"illustration_geometry",
+                               "application/vnd.wavenumber.geometer.illustration-geometry+json",
+                               std::vector<unsigned char>(json.begin(), json.end())}};
+}
+
+void execute_model_illustration_a0(const char* operation, bool geometry_only,
+                                   const unsigned char* request, std::size_t size,
+                                   const std::vector<OperationAttachmentView>& attachments,
+                                   OperationExecution* execution)
+{
+    contracts::ContractError error;
+    contracts::ModelIllustrationGeometryRequestA0 geometry_request;
+    contracts::ModelIllustrationRequestA0 svg_request;
+    const bool decoded = geometry_only
+                             ? contracts::decode_json(request, size, &geometry_request, &error)
+                             : contracts::decode_json(request, size, &svg_request, &error);
+    if (!decoded)
+    {
+        fail(execution, operation, error.code, error.message,
+             contracts::DiagnosticCategory::contract);
+        return;
+    }
+    const auto& source = geometry_only ? geometry_request.source : svg_request.source;
+    const bool model_input =
+        std::holds_alternative<contracts::ModelAttachmentIllustrationSourceA0>(source);
+    std::optional<ModelIllustrationAttachmentView> model;
+    if (!validate_model_illustration_attachment(operation, model_input, attachments, &model,
+                                                execution))
+        return;
     Status status;
     contracts::OperationSuccessA0 success;
     success.operation = operation;
@@ -902,7 +1077,7 @@ void execute_model_illustration(const std::string& operation_id, const unsigned 
         const int code = illustrate_model(svg_request, model ? &*model : nullptr, &result, &status);
         if (code != 0)
         {
-            report_failure(code, status);
+            report_model_illustration_failure(execution, operation, code, status, false);
             return;
         }
         success.result = std::move(result);
@@ -910,31 +1085,19 @@ void execute_model_illustration(const std::string& operation_id, const unsigned 
         execution->attachments.clear();
         return;
     }
-
     ModelIllustrationGeometry result;
     const int code =
         illustrate_model_geometry(geometry_request, model ? &*model : nullptr, &result, &status);
     if (code != 0)
     {
-        report_failure(code, status);
+        report_model_illustration_failure(execution, operation, code, status, false);
         return;
     }
-    const auto serialization_start = Clock::now();
     std::string json;
-    if (!contracts::encode_json(result.geometry, &json, &error))
-    {
-        fail(execution, operation, error.code, error.message,
-             contracts::DiagnosticCategory::operation);
+    if (!encode_geometry_attachment(operation, result.geometry,
+                                    &result.metadata.timings.attachment_encoding_ms, &json,
+                                    execution))
         return;
-    }
-    result.metadata.timings.attachment_encoding_ms = milliseconds(serialization_start);
-    if (json.size() > operation_output_attachment_max_bytes(operation, "illustration_geometry"))
-    {
-        fail(execution, operation, "geometer.operation.resource_limit_exceeded",
-             "Illustration geometry JSON exceeds its operation attachment limit.",
-             contracts::DiagnosticCategory::operation);
-        return;
-    }
     contracts::ModelIllustrationGeometryResultA0 wire;
     wire.bounds_mm = std::move(result.metadata.bounds_mm);
     wire.source = std::move(result.metadata.source);
@@ -949,5 +1112,36 @@ void execute_model_illustration(const std::string& operation_id, const unsigned 
     execution->attachments = {{"illustration_geometry",
                                "application/vnd.wavenumber.geometer.illustration-geometry+json",
                                std::vector<unsigned char>(json.begin(), json.end())}};
+}
+} // namespace
+
+void execute_model_illustration(const std::string& operation_id, const unsigned char* request,
+                                std::size_t size,
+                                const std::vector<OperationAttachmentView>& attachments,
+                                OperationExecution* execution)
+{
+    const bool geometry_only = operation_id == "geometry.model_illustration_geometry.a0" ||
+                               operation_id == "geometry.model_illustration_geometry.b0" ||
+                               operation_id == "geometry.model_illustration_geometry.c0";
+    const char* operation = operation_id.c_str();
+    if (operation_uses_c0(operation_id))
+    {
+        execute_model_illustration_modern<
+            contracts::OperationSuccessC0, contracts::ModelIllustrationGeometryRequestC0,
+            contracts::ModelIllustrationRequestC0, ModelIllustrationGeometryC0,
+            contracts::ModelIllustrationResultC0>(operation, geometry_only, request, size,
+                                                  attachments, execution);
+        return;
+    }
+    if (operation_uses_b0(operation_id))
+    {
+        execute_model_illustration_modern<
+            contracts::OperationSuccessB0, contracts::ModelIllustrationGeometryRequestB0,
+            contracts::ModelIllustrationRequestB0, ModelIllustrationGeometryB0,
+            contracts::ModelIllustrationResultB0>(operation, geometry_only, request, size,
+                                                  attachments, execution);
+        return;
+    }
+    execute_model_illustration_a0(operation, geometry_only, request, size, attachments, execution);
 }
 } // namespace geometer

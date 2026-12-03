@@ -88,6 +88,19 @@ int project_fast_hlr_detail(const FastHlrPreparedMesh& prepared, const Projectio
                             FastHlrStatistics* statistics = nullptr, Status* status = nullptr);
 
 /**
+ * Project a prepared mesh and, when options.chain_paths or options.fit_arcs is enabled,
+ * chain and fit arcs per source-face provenance group in pre-quantized double precision
+ * before snapping endpoints to `scale` (10^round_digits).
+ */
+int project_fast_hlr_detail_with_scale(const FastHlrPreparedMesh& prepared,
+                                       const ProjectionViewSpec& view,
+                                       const FastHlrOptions& options, std::int64_t scale,
+                                       ProjectedModeGeometry* visible,
+                                       ProjectedModeGeometry* hidden = nullptr,
+                                       FastHlrStatistics* statistics = nullptr,
+                                       Status* status = nullptr);
+
+/**
  * One-shot convenience overload. This is semantically equivalent to
  * prepare_fast_hlr_mesh followed by the prepared-mesh overload.
  */

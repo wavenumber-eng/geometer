@@ -20,7 +20,7 @@
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 pub const NORMALIZED_CATALOG_SHA256: &str =
-    "c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032";
+    "916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6";
 
 #[derive(Debug, thiserror::Error)]
 pub enum ContractError {
@@ -7155,6 +7155,836 @@ impl Validate for IpcRequestB0 {
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub enum IllustrationLineModeC0 {
+    #[serde(rename = "lines")]
+    Lines,
+    #[serde(rename = "arcs")]
+    Arcs,
+    #[serde(rename = "curves")]
+    Curves,
+}
+
+impl Validate for IllustrationLineModeC0 {
+    fn validate_at(&self, _path: &str) -> Result<(), ContractError> {
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelIllustrationLineworkOptionsC0 {
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fast: Option<FastHlrOptionsA0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub outline_width_mm: Option<f64>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub detail_width_mm: Option<f64>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub line_mode: Option<IllustrationLineModeC0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub arc_tolerance_mm: Option<f64>,
+}
+
+impl Validate for ModelIllustrationLineworkOptionsC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "fast");
+        if let Some(value) = &self.fast {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "outline_width_mm");
+        if let Some(value) = &self.outline_width_mm {
+            if !value.is_finite() {
+                return Err(invalid(&field_path, "number must be finite"));
+            }
+            if *value <= 0_f64 {
+                return Err(invalid(
+                    &field_path,
+                    "number is not above its exclusive minimum",
+                ));
+            }
+            if *value > 1000_f64 {
+                return Err(invalid(&field_path, "number exceeds its maximum"));
+            }
+        }
+        let field_path = child_path(path, "detail_width_mm");
+        if let Some(value) = &self.detail_width_mm {
+            if !value.is_finite() {
+                return Err(invalid(&field_path, "number must be finite"));
+            }
+            if *value <= 0_f64 {
+                return Err(invalid(
+                    &field_path,
+                    "number is not above its exclusive minimum",
+                ));
+            }
+            if *value > 1000_f64 {
+                return Err(invalid(&field_path, "number exceeds its maximum"));
+            }
+        }
+        let field_path = child_path(path, "line_mode");
+        if let Some(value) = &self.line_mode {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "arc_tolerance_mm");
+        if let Some(value) = &self.arc_tolerance_mm {
+            if !value.is_finite() {
+                return Err(invalid(&field_path, "number must be finite"));
+            }
+            if *value < 0.000001_f64 {
+                return Err(invalid(&field_path, "number is below its minimum"));
+            }
+            if *value > 1_f64 {
+                return Err(invalid(&field_path, "number exceeds its maximum"));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelIllustrationGeometryRequestC0 {
+    pub schema: String,
+    pub source: ModelIllustrationSourceA0,
+    pub view: MeshIllustrationView,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub prepare: Option<MeshIllustrationPrepareOptions>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub linework: Option<ModelIllustrationLineworkOptionsC0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub style: Option<MeshIllustrationStyleA0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub work_limits: Option<ModelIllustrationWorkLimitsA0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub clipping: Option<IllustrationClipping>,
+}
+
+impl Validate for ModelIllustrationGeometryRequestC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.model_illustration_geometry.request.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "source");
+        let value = &self.source;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "view");
+        let value = &self.view;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "prepare");
+        if let Some(value) = &self.prepare {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "linework");
+        if let Some(value) = &self.linework {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "style");
+        if let Some(value) = &self.style {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "work_limits");
+        if let Some(value) = &self.work_limits {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "clipping");
+        if let Some(value) = &self.clipping {
+            value.validate_at(&field_path)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelIllustrationRequestC0 {
+    pub schema: String,
+    pub source: ModelIllustrationSourceA0,
+    pub view: MeshIllustrationView,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub prepare: Option<MeshIllustrationPrepareOptions>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub linework: Option<ModelIllustrationLineworkOptionsC0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub style: Option<MeshIllustrationStyleA0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub svg: Option<MeshIllustrationSvgOptions>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub work_limits: Option<ModelIllustrationWorkLimitsA0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub clipping: Option<IllustrationClipping>,
+}
+
+impl Validate for ModelIllustrationRequestC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.model_illustration.request.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "source");
+        let value = &self.source;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "view");
+        let value = &self.view;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "prepare");
+        if let Some(value) = &self.prepare {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "linework");
+        if let Some(value) = &self.linework {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "style");
+        if let Some(value) = &self.style {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "svg");
+        if let Some(value) = &self.svg {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "work_limits");
+        if let Some(value) = &self.work_limits {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "clipping");
+        if let Some(value) = &self.clipping {
+            value.validate_at(&field_path)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IllustrationCurveOptionsC0 {
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub line_mode: Option<IllustrationLineModeC0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub arc_tolerance_mm: Option<f64>,
+}
+
+impl Validate for IllustrationCurveOptionsC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "line_mode");
+        if let Some(value) = &self.line_mode {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "arc_tolerance_mm");
+        if let Some(value) = &self.arc_tolerance_mm {
+            if !value.is_finite() {
+                return Err(invalid(&field_path, "number must be finite"));
+            }
+            if *value < 0.000001_f64 {
+                return Err(invalid(&field_path, "number is below its minimum"));
+            }
+            if *value > 1_f64 {
+                return Err(invalid(&field_path, "number exceeds its maximum"));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeshIllustrationGeometryRequestC0 {
+    pub schema: String,
+    pub view: MeshIllustrationView,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub prepare: Option<MeshIllustrationPrepareOptions>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub style: Option<MeshIllustrationStyleA0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub clipping: Option<IllustrationClipping>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub curves: Option<IllustrationCurveOptionsC0>,
+}
+
+impl Validate for MeshIllustrationGeometryRequestC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.mesh_illustration_geometry.request.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "view");
+        let value = &self.view;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "prepare");
+        if let Some(value) = &self.prepare {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "style");
+        if let Some(value) = &self.style {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "clipping");
+        if let Some(value) = &self.clipping {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "curves");
+        if let Some(value) = &self.curves {
+            value.validate_at(&field_path)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeshIllustrationRequestC0 {
+    pub schema: String,
+    pub view: MeshIllustrationView,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub prepare: Option<MeshIllustrationPrepareOptions>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub style: Option<MeshIllustrationStyleA0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub svg: Option<MeshIllustrationSvgOptions>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub clipping: Option<IllustrationClipping>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub curves: Option<IllustrationCurveOptionsC0>,
+}
+
+impl Validate for MeshIllustrationRequestC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.mesh_illustration.request.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "view");
+        let value = &self.view;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "prepare");
+        if let Some(value) = &self.prepare {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "style");
+        if let Some(value) = &self.style {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "svg");
+        if let Some(value) = &self.svg {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "clipping");
+        if let Some(value) = &self.clipping {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "curves");
+        if let Some(value) = &self.curves {
+            value.validate_at(&field_path)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeshHlrProjectionRequestC0 {
+    pub schema: String,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub views: Option<Vec<HlrViewSpec>>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub output_outline: Option<bool>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub output_detail: Option<bool>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub output_bbox: Option<bool>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub model_transform: Option<HlrMatrix4x4>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub round_digits: Option<u32>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fast: Option<FastHlrOptionsA0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub clipping: Option<IllustrationClipping>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub curves: Option<IllustrationCurveOptionsC0>,
+}
+
+impl Validate for MeshHlrProjectionRequestC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.mesh_hlr_projection.request.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "views");
+        if let Some(value) = &self.views {
+            if value.len() > 64 {
+                return Err(invalid(&field_path, "array exceeds its maximum"));
+            }
+            for (index, item) in value.iter().enumerate() {
+                item.validate_at(&child_path(&field_path, &index.to_string()))?;
+            }
+        }
+        let field_path = child_path(path, "model_transform");
+        if let Some(value) = &self.model_transform {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "round_digits");
+        if let Some(value) = &self.round_digits {
+            if *value > 9 {
+                return Err(invalid(&field_path, "number exceeds its maximum"));
+            }
+        }
+        let field_path = child_path(path, "fast");
+        if let Some(value) = &self.fast {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "clipping");
+        if let Some(value) = &self.clipping {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "curves");
+        if let Some(value) = &self.curves {
+            value.validate_at(&field_path)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelHlrProjectionRequestC0 {
+    pub schema: String,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub views: Option<Vec<HlrViewSpec>>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub output_outline: Option<bool>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub output_detail: Option<bool>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub output_bbox: Option<bool>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub model_transform: Option<HlrMatrix4x4>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub strip_root_placement: Option<bool>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub round_digits: Option<u32>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub projection_algorithm: Option<HlrProjectionAlgorithm>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub mesh_linear_deflection: Option<f64>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub mesh_angular_deflection: Option<f64>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub mesh_relative: Option<bool>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub mesh_deflection_mode: Option<HlrMeshDeflectionMode>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub mesh_deflection_coefficient: Option<f64>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub outline_algorithm: Option<HlrOutlineAlgorithm>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fast: Option<FastHlrOptionsA0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub curves: Option<IllustrationCurveOptionsC0>,
+}
+
+impl Validate for ModelHlrProjectionRequestC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.model_hlr_projection.request.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "views");
+        if let Some(value) = &self.views {
+            if value.len() > 64 {
+                return Err(invalid(&field_path, "array exceeds its maximum"));
+            }
+            for (index, item) in value.iter().enumerate() {
+                item.validate_at(&child_path(&field_path, &index.to_string()))?;
+            }
+        }
+        let field_path = child_path(path, "model_transform");
+        if let Some(value) = &self.model_transform {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "round_digits");
+        if let Some(value) = &self.round_digits {
+            if *value > 9 {
+                return Err(invalid(&field_path, "number exceeds its maximum"));
+            }
+        }
+        let field_path = child_path(path, "projection_algorithm");
+        if let Some(value) = &self.projection_algorithm {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "mesh_linear_deflection");
+        if let Some(value) = &self.mesh_linear_deflection {
+            if !value.is_finite() {
+                return Err(invalid(&field_path, "number must be finite"));
+            }
+            if *value < 0_f64 {
+                return Err(invalid(&field_path, "number is below its minimum"));
+            }
+        }
+        let field_path = child_path(path, "mesh_angular_deflection");
+        if let Some(value) = &self.mesh_angular_deflection {
+            if !value.is_finite() {
+                return Err(invalid(&field_path, "number must be finite"));
+            }
+            if *value < 0_f64 {
+                return Err(invalid(&field_path, "number is below its minimum"));
+            }
+            if *value > 3.141592653589793_f64 {
+                return Err(invalid(&field_path, "number exceeds its maximum"));
+            }
+        }
+        let field_path = child_path(path, "mesh_deflection_mode");
+        if let Some(value) = &self.mesh_deflection_mode {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "mesh_deflection_coefficient");
+        if let Some(value) = &self.mesh_deflection_coefficient {
+            if !value.is_finite() {
+                return Err(invalid(&field_path, "number must be finite"));
+            }
+            if *value < 0_f64 {
+                return Err(invalid(&field_path, "number is below its minimum"));
+            }
+        }
+        let field_path = child_path(path, "outline_algorithm");
+        if let Some(value) = &self.outline_algorithm {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "fast");
+        if let Some(value) = &self.fast {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "curves");
+        if let Some(value) = &self.curves {
+            value.validate_at(&field_path)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum IpcRequestValueC0 {
+    ModelIllustrationGeometry(ModelIllustrationGeometryRequestC0),
+    ModelIllustration(ModelIllustrationRequestC0),
+    MeshIllustrationGeometry(MeshIllustrationGeometryRequestC0),
+    MeshIllustration(MeshIllustrationRequestC0),
+    MeshHlrProjection(MeshHlrProjectionRequestC0),
+    ModelHlrProjection(ModelHlrProjectionRequestC0),
+}
+
+impl<'de> Deserialize<'de> for IpcRequestValueC0 {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let raw = Box::<serde_json::value::RawValue>::deserialize(deserializer)?;
+        if let Ok(value) = serde_json::from_str::<ModelIllustrationGeometryRequestC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::ModelIllustrationGeometry(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<ModelIllustrationRequestC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::ModelIllustration(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<MeshIllustrationGeometryRequestC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::MeshIllustrationGeometry(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<MeshIllustrationRequestC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::MeshIllustration(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<MeshHlrProjectionRequestC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::MeshHlrProjection(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<ModelHlrProjectionRequestC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::ModelHlrProjection(value));
+            }
+        }
+        Err(serde::de::Error::custom(
+            "value does not match any IpcRequestValueC0 variant",
+        ))
+    }
+}
+
+impl Validate for IpcRequestValueC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        match self {
+            Self::ModelIllustrationGeometry(value) => value.validate_at(path),
+            Self::ModelIllustration(value) => value.validate_at(path),
+            Self::MeshIllustrationGeometry(value) => value.validate_at(path),
+            Self::MeshIllustration(value) => value.validate_at(path),
+            Self::MeshHlrProjection(value) => value.validate_at(path),
+            Self::ModelHlrProjection(value) => value.validate_at(path),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IpcRequestC0 {
+    pub operation: String,
+    pub request: IpcRequestValueC0,
+}
+
+impl Validate for IpcRequestC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "operation");
+        let value = &self.operation;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "string is shorter than its minimum"));
+        }
+        if value.len() > 128 {
+            return Err(invalid(&field_path, "string exceeds its maximum"));
+        }
+        let field_path = child_path(path, "request");
+        let value = &self.request;
+        value.validate_at(&field_path)?;
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct MeshCollectionHlrSource {
     pub kind: String,
@@ -7200,6 +8030,416 @@ impl Validate for HlrProjectionResultB0 {
         let field_path = child_path(path, "schema");
         let value = &self.schema;
         if value != "geometry.hlr_projection.result.b0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "units");
+        let value = &self.units;
+        if value != "mm" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "source");
+        let value = &self.source;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "views");
+        let value = &self.views;
+        if value.len() > 64 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "timings");
+        let value = &self.timings;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "fragment");
+        let value = &self.fragment;
+        value.validate_at(&field_path)?;
+        Ok(())
+    }
+}
+
+pub type IllustrationPoint2 = [f64; 2];
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IllustrationPathSegmentLineC0 {
+    pub kind: String,
+}
+
+impl Validate for IllustrationPathSegmentLineC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "kind");
+        let value = &self.kind;
+        if value != "line" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub enum IllustrationArcDirectionC0 {
+    #[serde(rename = "cw")]
+    Cw,
+    #[serde(rename = "ccw")]
+    Ccw,
+}
+
+impl Validate for IllustrationArcDirectionC0 {
+    fn validate_at(&self, _path: &str) -> Result<(), ContractError> {
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IllustrationPathSegmentCircularArcByRadiusC0 {
+    pub kind: String,
+    pub radius: f64,
+    pub direction: IllustrationArcDirectionC0,
+    pub major_arc: bool,
+}
+
+impl Validate for IllustrationPathSegmentCircularArcByRadiusC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "kind");
+        let value = &self.kind;
+        if value != "circular_arc_by_radius" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "radius");
+        let value = &self.radius;
+        if !value.is_finite() {
+            return Err(invalid(&field_path, "number must be finite"));
+        }
+        if *value <= 0_f64 {
+            return Err(invalid(
+                &field_path,
+                "number is not above its exclusive minimum",
+            ));
+        }
+        let field_path = child_path(path, "direction");
+        let value = &self.direction;
+        value.validate_at(&field_path)?;
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IllustrationPathSegmentBezierC0 {
+    pub kind: String,
+    pub control_points: Vec<IllustrationPoint2>,
+}
+
+impl Validate for IllustrationPathSegmentBezierC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "kind");
+        let value = &self.kind;
+        if value != "bezier" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "control_points");
+        let value = &self.control_points;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        if value.len() > 2 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum IllustrationPathSegmentC0 {
+    Line(IllustrationPathSegmentLineC0),
+    CircularArcByRadius(IllustrationPathSegmentCircularArcByRadiusC0),
+    Bezier(IllustrationPathSegmentBezierC0),
+}
+
+impl<'de> Deserialize<'de> for IllustrationPathSegmentC0 {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let raw = Box::<serde_json::value::RawValue>::deserialize(deserializer)?;
+        if let Ok(value) = serde_json::from_str::<IllustrationPathSegmentLineC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::Line(value));
+            }
+        }
+        if let Ok(value) =
+            serde_json::from_str::<IllustrationPathSegmentCircularArcByRadiusC0>(raw.get())
+        {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::CircularArcByRadius(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<IllustrationPathSegmentBezierC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::Bezier(value));
+            }
+        }
+        Err(serde::de::Error::custom(
+            "value does not match any IllustrationPathSegmentC0 variant",
+        ))
+    }
+}
+
+impl Validate for IllustrationPathSegmentC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        match self {
+            Self::Line(value) => value.validate_at(path),
+            Self::CircularArcByRadius(value) => value.validate_at(path),
+            Self::Bezier(value) => value.validate_at(path),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct HlrProjectedPathC0 {
+    pub points: Vec<IllustrationPoint2>,
+    pub segs: Vec<IllustrationPathSegmentC0>,
+}
+
+impl Validate for HlrProjectedPathC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "points");
+        let value = &self.points;
+        if value.len() < 2 {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        if value.len() > 6000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "segs");
+        let value = &self.segs;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        if value.len() > 6000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectedBezierC0 {
+    pub start: IllustrationPoint2,
+    pub control_points: Vec<IllustrationPoint2>,
+    pub end: IllustrationPoint2,
+}
+
+impl Validate for ProjectedBezierC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "start");
+        let value = &self.start;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "control_points");
+        let value = &self.control_points;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        if value.len() > 2 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "end");
+        let value = &self.end;
+        value.validate_at(&field_path)?;
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectedGeometryC0 {
+    pub segments: Vec<ProjectedSegment>,
+    pub arcs: Vec<ProjectedArc>,
+    pub beziers: Vec<ProjectedBezierC0>,
+    pub paths: Vec<HlrProjectedPathC0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub bounds: Option<ProjectionBounds>,
+}
+
+impl Validate for ProjectedGeometryC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "segments");
+        let value = &self.segments;
+        if value.len() > 4000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "arcs");
+        let value = &self.arcs;
+        if value.len() > 4000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "beziers");
+        let value = &self.beziers;
+        if value.len() > 4000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "paths");
+        let value = &self.paths;
+        if value.len() > 2000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "bounds");
+        if let Some(value) = &self.bounds {
+            value.validate_at(&field_path)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct HlrProjectionModesC0 {
+    pub outline: ProjectedGeometryC0,
+    pub detail: ProjectedGeometryC0,
+    pub bbox: ProjectedGeometryC0,
+}
+
+impl Validate for HlrProjectionModesC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "outline");
+        let value = &self.outline;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "detail");
+        let value = &self.detail;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "bbox");
+        let value = &self.bbox;
+        value.validate_at(&field_path)?;
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct HlrProjectedViewC0 {
+    pub id: String,
+    pub direction: HlrVector3,
+    pub up: HlrVector3,
+    pub modes: HlrProjectionModesC0,
+}
+
+impl Validate for HlrProjectedViewC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "id");
+        let value = &self.id;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "string is shorter than its minimum"));
+        }
+        if value.len() > 128 {
+            return Err(invalid(&field_path, "string exceeds its maximum"));
+        }
+        let field_path = child_path(path, "direction");
+        let value = &self.direction;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "up");
+        let value = &self.up;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "modes");
+        let value = &self.modes;
+        value.validate_at(&field_path)?;
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeshCollectionHlrSourceC0 {
+    pub kind: String,
+    pub hash: String,
+}
+
+impl Validate for MeshCollectionHlrSourceC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "kind");
+        let value = &self.kind;
+        if value != "mesh_collection" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "hash");
+        let value = &self.hash;
+        if value.len() < 64 {
+            return Err(invalid(&field_path, "string is shorter than its minimum"));
+        }
+        if value.len() > 64 {
+            return Err(invalid(&field_path, "string exceeds its maximum"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct HlrProjectionResultC0 {
+    pub schema: String,
+    pub units: String,
+    pub empty: bool,
+    pub source: MeshCollectionHlrSourceC0,
+    pub views: Vec<HlrProjectedViewC0>,
+    pub timings: HlrProjectionTimings,
+    pub fragment: FragmentMetadata,
+}
+
+impl Validate for HlrProjectionResultC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.hlr_projection.result.c0" {
             return Err(invalid(
                 &field_path,
                 "literal value does not match the contract",
@@ -7557,6 +8797,128 @@ impl Validate for MeshIllustrationResultB0 {
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct MeshIllustrationInputC0 {
+    pub schema: String,
+    pub meshes: Vec<MeshIllustrationMesh>,
+    pub view: MeshIllustrationView,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub prepare: Option<MeshIllustrationPrepareOptions>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub style: Option<MeshIllustrationStyleA0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub svg: Option<MeshIllustrationSvgOptions>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub clipping: Option<IllustrationClipping>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub curves: Option<IllustrationCurveOptionsC0>,
+}
+
+impl Validate for MeshIllustrationInputC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.mesh_illustration.input.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "meshes");
+        let value = &self.meshes;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        if value.len() > 65536 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "view");
+        let value = &self.view;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "prepare");
+        if let Some(value) = &self.prepare {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "style");
+        if let Some(value) = &self.style {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "svg");
+        if let Some(value) = &self.svg {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "clipping");
+        if let Some(value) = &self.clipping {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "curves");
+        if let Some(value) = &self.curves {
+            value.validate_at(&field_path)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeshIllustrationResultC0 {
+    pub schema: String,
+    pub empty: bool,
+    pub svg: String,
+    pub stats: MeshIllustrationRenderStats,
+    pub fragment: FragmentMetadata,
+    pub warnings: Vec<String>,
+}
+
+impl Validate for MeshIllustrationResultC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.mesh_illustration.result.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "stats");
+        let value = &self.stats;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "fragment");
+        let value = &self.fragment;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "warnings");
+        let value = &self.warnings;
+        if value.len() > 256 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct IllustrationGeometryAttachment {
     pub attachment: String,
     pub schema: String,
@@ -7601,8 +8963,6 @@ impl Validate for IllustrationGeometryAttachment {
         Ok(())
     }
 }
-
-pub type IllustrationPoint2 = [f64; 2];
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -8247,6 +9607,455 @@ impl Validate for MeshIllustrationGeometryResultB0 {
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct IllustrationGeometryAttachmentC0 {
+    pub attachment: String,
+    pub schema: String,
+    pub byte_length: u32,
+    pub sha256: String,
+}
+
+impl Validate for IllustrationGeometryAttachmentC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "attachment");
+        let value = &self.attachment;
+        if value != "illustration_geometry" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.mesh_illustration.geometry.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "byte_length");
+        let value = &self.byte_length;
+        if *value < 1 {
+            return Err(invalid(&field_path, "number is below its minimum"));
+        }
+        if *value > 268435456 {
+            return Err(invalid(&field_path, "number exceeds its maximum"));
+        }
+        let field_path = child_path(path, "sha256");
+        let value = &self.sha256;
+        if value.len() < 64 {
+            return Err(invalid(&field_path, "string is shorter than its minimum"));
+        }
+        if value.len() > 64 {
+            return Err(invalid(&field_path, "string exceeds its maximum"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IllustrationRingC0 {
+    pub points: Vec<IllustrationPoint2>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub segs: Option<Vec<IllustrationPathSegmentC0>>,
+}
+
+impl Validate for IllustrationRingC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "points");
+        let value = &self.points;
+        if value.len() < 3 {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        if value.len() > 6000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "segs");
+        if let Some(value) = &self.segs {
+            if value.len() < 3 {
+                return Err(invalid(&field_path, "array is shorter than its minimum"));
+            }
+            if value.len() > 6000000 {
+                return Err(invalid(&field_path, "array exceeds its maximum"));
+            }
+            for (index, item) in value.iter().enumerate() {
+                item.validate_at(&child_path(&field_path, &index.to_string()))?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IllustrationRegionC0 {
+    pub outer: IllustrationRingC0,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub holes: Option<Vec<IllustrationRingC0>>,
+}
+
+impl Validate for IllustrationRegionC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "outer");
+        let value = &self.outer;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "holes");
+        if let Some(value) = &self.holes {
+            if value.is_empty() {
+                return Err(invalid(&field_path, "array is shorter than its minimum"));
+            }
+            if value.len() > 2000000 {
+                return Err(invalid(&field_path, "array exceeds its maximum"));
+            }
+            for (index, item) in value.iter().enumerate() {
+                item.validate_at(&child_path(&field_path, &index.to_string()))?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IllustrationGeometryLayerC0 {
+    pub regions: Vec<IllustrationRegionC0>,
+    pub fill: String,
+    pub opacity: f64,
+}
+
+impl Validate for IllustrationGeometryLayerC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "regions");
+        let value = &self.regions;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        if value.len() > 2000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "fill");
+        let value = &self.fill;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "string is shorter than its minimum"));
+        }
+        if value.len() > 128 {
+            return Err(invalid(&field_path, "string exceeds its maximum"));
+        }
+        let field_path = child_path(path, "opacity");
+        let value = &self.opacity;
+        if !value.is_finite() {
+            return Err(invalid(&field_path, "number must be finite"));
+        }
+        if *value < 0_f64 {
+            return Err(invalid(&field_path, "number is below its minimum"));
+        }
+        if *value > 1_f64 {
+            return Err(invalid(&field_path, "number exceeds its maximum"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IllustrationGeometryPathC0 {
+    pub points: Vec<IllustrationPoint2>,
+    pub segs: Vec<IllustrationPathSegmentC0>,
+    pub color: String,
+    pub width: f64,
+}
+
+impl Validate for IllustrationGeometryPathC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "points");
+        let value = &self.points;
+        if value.len() < 2 {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        if value.len() > 6000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "segs");
+        let value = &self.segs;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        if value.len() > 6000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "color");
+        let value = &self.color;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "string is shorter than its minimum"));
+        }
+        if value.len() > 128 {
+            return Err(invalid(&field_path, "string exceeds its maximum"));
+        }
+        let field_path = child_path(path, "width");
+        let value = &self.width;
+        if !value.is_finite() {
+            return Err(invalid(&field_path, "number must be finite"));
+        }
+        if *value < 0_f64 {
+            return Err(invalid(&field_path, "number is below its minimum"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IllustrationGeometrySurfaceC0 {
+    pub kind: IllustrationSurfaceKind,
+    pub layers: Vec<IllustrationGeometryLayerC0>,
+}
+
+impl Validate for IllustrationGeometrySurfaceC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "kind");
+        let value = &self.kind;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "layers");
+        let value = &self.layers;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        if value.len() > 2000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeshIllustrationGeometryC0 {
+    pub schema: String,
+    pub length_unit: String,
+    pub empty: bool,
+    pub view: MeshIllustrationView,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub bounds: Option<IllustrationGeometryBounds>,
+    pub surfaces: Vec<IllustrationGeometrySurfaceC0>,
+    pub paths: Vec<IllustrationGeometryPathC0>,
+    pub presentation: IllustrationGeometryPresentation,
+    pub stats: MeshIllustrationRenderStats,
+    pub fragment: FragmentMetadata,
+    pub warnings: Vec<String>,
+}
+
+impl Validate for MeshIllustrationGeometryC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.mesh_illustration.geometry.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "length_unit");
+        let value = &self.length_unit;
+        if value != "millimeter" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "view");
+        let value = &self.view;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "bounds");
+        if let Some(value) = &self.bounds {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "surfaces");
+        let value = &self.surfaces;
+        if value.len() > 2000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "paths");
+        let value = &self.paths;
+        if value.len() > 1000000 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "presentation");
+        let value = &self.presentation;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "stats");
+        let value = &self.stats;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "fragment");
+        let value = &self.fragment;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "warnings");
+        let value = &self.warnings;
+        if value.len() > 256 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeshIllustrationGeometryInputC0 {
+    pub schema: String,
+    pub length_unit: String,
+    pub meshes: Vec<MeshIllustrationMesh>,
+    pub view: MeshIllustrationView,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub prepare: Option<MeshIllustrationPrepareOptions>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub style: Option<MeshIllustrationStyleA0>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub clipping: Option<IllustrationClipping>,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub curves: Option<IllustrationCurveOptionsC0>,
+}
+
+impl Validate for MeshIllustrationGeometryInputC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.mesh_illustration_geometry.input.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "length_unit");
+        let value = &self.length_unit;
+        if value != "millimeter" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "meshes");
+        let value = &self.meshes;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        if value.len() > 65536 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        let field_path = child_path(path, "view");
+        let value = &self.view;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "prepare");
+        if let Some(value) = &self.prepare {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "style");
+        if let Some(value) = &self.style {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "clipping");
+        if let Some(value) = &self.clipping {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "curves");
+        if let Some(value) = &self.curves {
+            value.validate_at(&field_path)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeshIllustrationGeometryResultC0 {
+    pub schema: String,
+    pub empty: bool,
+    pub geometry: IllustrationGeometryAttachmentC0,
+    pub stats: MeshIllustrationRenderStats,
+    pub fragment: FragmentMetadata,
+    pub warnings: Vec<String>,
+}
+
+impl Validate for MeshIllustrationGeometryResultC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.mesh_illustration_geometry.result.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "geometry");
+        let value = &self.geometry;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "stats");
+        let value = &self.stats;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "fragment");
+        let value = &self.fragment;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "warnings");
+        let value = &self.warnings;
+        if value.len() > 256 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct ModelBoundsSource {
     pub format: ModelFormat,
     pub hash: String,
@@ -8353,6 +10162,52 @@ impl Validate for ModelBoundsResultA0 {
         let field_path = child_path(path, "bounds");
         let value = &self.bounds;
         value.validate_at(&field_path)?;
+        let field_path = child_path(path, "timings");
+        let value = &self.timings;
+        value.validate_at(&field_path)?;
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelHlrProjectionResultC0 {
+    pub schema: String,
+    pub units: String,
+    pub source: HlrProjectionSource,
+    pub views: Vec<HlrProjectedViewC0>,
+    pub timings: HlrProjectionTimings,
+}
+
+impl Validate for ModelHlrProjectionResultC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.model_hlr_projection.result.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "units");
+        let value = &self.units;
+        if value != "mm" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "source");
+        let value = &self.source;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "views");
+        let value = &self.views;
+        if value.len() > 64 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
         let field_path = child_path(path, "timings");
         let value = &self.timings;
         value.validate_at(&field_path)?;
@@ -8732,6 +10587,117 @@ impl Validate for ModelIllustrationResultB0 {
         let field_path = child_path(path, "schema");
         let value = &self.schema;
         if value != "geometry.model_illustration.result.b0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "bounds_mm");
+        if let Some(value) = &self.bounds_mm {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "source");
+        let value = &self.source;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "stats");
+        let value = &self.stats;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "timings");
+        let value = &self.timings;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "fragment");
+        let value = &self.fragment;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "warnings");
+        let value = &self.warnings;
+        if value.len() > 256 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelIllustrationGeometryResultC0 {
+    pub schema: String,
+    pub empty: bool,
+    pub geometry: IllustrationGeometryAttachmentC0,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub bounds_mm: Option<ModelIllustrationBounds3MmA0>,
+    pub source: ModelIllustrationSourceSummaryA0,
+    pub stats: MeshIllustrationRenderStats,
+    pub timings: ModelIllustrationTimingsA0,
+    pub fragment: FragmentMetadata,
+    pub warnings: Vec<String>,
+}
+
+impl Validate for ModelIllustrationGeometryResultC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.model_illustration_geometry.result.c0" {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "geometry");
+        let value = &self.geometry;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "bounds_mm");
+        if let Some(value) = &self.bounds_mm {
+            value.validate_at(&field_path)?;
+        }
+        let field_path = child_path(path, "source");
+        let value = &self.source;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "stats");
+        let value = &self.stats;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "timings");
+        let value = &self.timings;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "fragment");
+        let value = &self.fragment;
+        value.validate_at(&field_path)?;
+        let field_path = child_path(path, "warnings");
+        let value = &self.warnings;
+        if value.len() > 256 {
+            return Err(invalid(&field_path, "array exceeds its maximum"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelIllustrationResultC0 {
+    pub schema: String,
+    pub empty: bool,
+    pub svg: String,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub bounds_mm: Option<ModelIllustrationBounds3MmA0>,
+    pub source: ModelIllustrationSourceSummaryA0,
+    pub stats: MeshIllustrationRenderStats,
+    pub timings: ModelIllustrationTimingsA0,
+    pub fragment: FragmentMetadata,
+    pub warnings: Vec<String>,
+}
+
+impl Validate for ModelIllustrationResultC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "schema");
+        let value = &self.schema;
+        if value != "geometry.model_illustration.result.c0" {
             return Err(invalid(
                 &field_path,
                 "literal value does not match the contract",
@@ -11822,6 +13788,181 @@ impl Validate for OperationOutcomeB0 {
     }
 }
 
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct OperationFailureC0 {
+    pub operation: String,
+    pub ok: bool,
+    pub diagnostics: Vec<DiagnosticA0>,
+}
+
+impl Validate for OperationFailureC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "operation");
+        let value = &self.operation;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "string is shorter than its minimum"));
+        }
+        if value.len() > 128 {
+            return Err(invalid(&field_path, "string exceeds its maximum"));
+        }
+        let field_path = child_path(path, "ok");
+        let value = &self.ok;
+        if *value {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "diagnostics");
+        let value = &self.diagnostics;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "array is shorter than its minimum"));
+        }
+        for (index, item) in value.iter().enumerate() {
+            item.validate_at(&child_path(&field_path, &index.to_string()))?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum OperationResultValueC0 {
+    ModelIllustrationGeometry(ModelIllustrationGeometryResultC0),
+    ModelIllustration(ModelIllustrationResultC0),
+    MeshIllustrationGeometry(MeshIllustrationGeometryResultC0),
+    MeshIllustration(MeshIllustrationResultC0),
+    MeshHlrProjection(HlrProjectionResultC0),
+    ModelHlrProjection(ModelHlrProjectionResultC0),
+}
+
+impl<'de> Deserialize<'de> for OperationResultValueC0 {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let raw = Box::<serde_json::value::RawValue>::deserialize(deserializer)?;
+        if let Ok(value) = serde_json::from_str::<ModelIllustrationGeometryResultC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::ModelIllustrationGeometry(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<ModelIllustrationResultC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::ModelIllustration(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<MeshIllustrationGeometryResultC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::MeshIllustrationGeometry(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<MeshIllustrationResultC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::MeshIllustration(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<HlrProjectionResultC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::MeshHlrProjection(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<ModelHlrProjectionResultC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::ModelHlrProjection(value));
+            }
+        }
+        Err(serde::de::Error::custom(
+            "value does not match any OperationResultValueC0 variant",
+        ))
+    }
+}
+
+impl Validate for OperationResultValueC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        match self {
+            Self::ModelIllustrationGeometry(value) => value.validate_at(path),
+            Self::ModelIllustration(value) => value.validate_at(path),
+            Self::MeshIllustrationGeometry(value) => value.validate_at(path),
+            Self::MeshIllustration(value) => value.validate_at(path),
+            Self::MeshHlrProjection(value) => value.validate_at(path),
+            Self::ModelHlrProjection(value) => value.validate_at(path),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct OperationSuccessC0 {
+    pub operation: String,
+    pub ok: bool,
+    pub result: OperationResultValueC0,
+}
+
+impl Validate for OperationSuccessC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        let field_path = child_path(path, "operation");
+        let value = &self.operation;
+        if value.is_empty() {
+            return Err(invalid(&field_path, "string is shorter than its minimum"));
+        }
+        if value.len() > 128 {
+            return Err(invalid(&field_path, "string exceeds its maximum"));
+        }
+        let field_path = child_path(path, "ok");
+        let value = &self.ok;
+        if !*value {
+            return Err(invalid(
+                &field_path,
+                "literal value does not match the contract",
+            ));
+        }
+        let field_path = child_path(path, "result");
+        let value = &self.result;
+        value.validate_at(&field_path)?;
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum OperationOutcomeC0 {
+    Success(OperationSuccessC0),
+    Failure(OperationFailureC0),
+}
+
+impl<'de> Deserialize<'de> for OperationOutcomeC0 {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let raw = Box::<serde_json::value::RawValue>::deserialize(deserializer)?;
+        if let Ok(value) = serde_json::from_str::<OperationSuccessC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::Success(value));
+            }
+        }
+        if let Ok(value) = serde_json::from_str::<OperationFailureC0>(raw.get()) {
+            if value.validate_at("").is_ok() {
+                return Ok(Self::Failure(value));
+            }
+        }
+        Err(serde::de::Error::custom(
+            "value does not match any OperationOutcomeC0 variant",
+        ))
+    }
+}
+
+impl Validate for OperationOutcomeC0 {
+    fn validate_at(&self, path: &str) -> Result<(), ContractError> {
+        match self {
+            Self::Success(value) => value.validate_at(path),
+            Self::Failure(value) => value.validate_at(path),
+        }
+    }
+}
+
 pub fn decode_diagnostic_a0_json(data: &[u8]) -> Result<DiagnosticA0, ContractError> {
     decode_json(data)
 }
@@ -11944,6 +14085,14 @@ pub fn encode_ipc_request_b0_json(value: &IpcRequestB0) -> Result<Vec<u8>, Contr
     encode_json(value)
 }
 
+pub fn decode_ipc_request_c0_json(data: &[u8]) -> Result<IpcRequestC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_ipc_request_c0_json(value: &IpcRequestC0) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
 pub fn decode_hlr_projection_result_b0_json(
     data: &[u8],
 ) -> Result<HlrProjectionResultB0, ContractError> {
@@ -11964,6 +14113,30 @@ pub fn decode_mesh_hlr_projection_request_b0_json(
 
 pub fn encode_mesh_hlr_projection_request_b0_json(
     value: &MeshHlrProjectionRequestB0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_hlr_projection_result_c0_json(
+    data: &[u8],
+) -> Result<HlrProjectionResultC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_hlr_projection_result_c0_json(
+    value: &HlrProjectionResultC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_mesh_hlr_projection_request_c0_json(
+    data: &[u8],
+) -> Result<MeshHlrProjectionRequestC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_mesh_hlr_projection_request_c0_json(
+    value: &MeshHlrProjectionRequestC0,
 ) -> Result<Vec<u8>, ContractError> {
     encode_json(value)
 }
@@ -12036,6 +14209,42 @@ pub fn decode_mesh_illustration_result_b0_json(
 
 pub fn encode_mesh_illustration_result_b0_json(
     value: &MeshIllustrationResultB0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_mesh_illustration_input_c0_json(
+    data: &[u8],
+) -> Result<MeshIllustrationInputC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_mesh_illustration_input_c0_json(
+    value: &MeshIllustrationInputC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_mesh_illustration_request_c0_json(
+    data: &[u8],
+) -> Result<MeshIllustrationRequestC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_mesh_illustration_request_c0_json(
+    value: &MeshIllustrationRequestC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_mesh_illustration_result_c0_json(
+    data: &[u8],
+) -> Result<MeshIllustrationResultC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_mesh_illustration_result_c0_json(
+    value: &MeshIllustrationResultC0,
 ) -> Result<Vec<u8>, ContractError> {
     encode_json(value)
 }
@@ -12136,6 +14345,54 @@ pub fn encode_mesh_illustration_geometry_result_b0_json(
     encode_json(value)
 }
 
+pub fn decode_mesh_illustration_geometry_c0_json(
+    data: &[u8],
+) -> Result<MeshIllustrationGeometryC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_mesh_illustration_geometry_c0_json(
+    value: &MeshIllustrationGeometryC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_mesh_illustration_geometry_input_c0_json(
+    data: &[u8],
+) -> Result<MeshIllustrationGeometryInputC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_mesh_illustration_geometry_input_c0_json(
+    value: &MeshIllustrationGeometryInputC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_mesh_illustration_geometry_request_c0_json(
+    data: &[u8],
+) -> Result<MeshIllustrationGeometryRequestC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_mesh_illustration_geometry_request_c0_json(
+    value: &MeshIllustrationGeometryRequestC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_mesh_illustration_geometry_result_c0_json(
+    data: &[u8],
+) -> Result<MeshIllustrationGeometryResultC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_mesh_illustration_geometry_result_c0_json(
+    value: &MeshIllustrationGeometryResultC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
 pub fn decode_mesh_illustration_request_a0_json(
     data: &[u8],
 ) -> Result<MeshIllustrationRequestA0, ContractError> {
@@ -12168,6 +14425,30 @@ pub fn decode_model_bounds_result_a0_json(
 
 pub fn encode_model_bounds_result_a0_json(
     value: &ModelBoundsResultA0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_model_hlr_projection_request_c0_json(
+    data: &[u8],
+) -> Result<ModelHlrProjectionRequestC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_model_hlr_projection_request_c0_json(
+    value: &ModelHlrProjectionRequestC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_model_hlr_projection_result_c0_json(
+    data: &[u8],
+) -> Result<ModelHlrProjectionResultC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_model_hlr_projection_result_c0_json(
+    value: &ModelHlrProjectionResultC0,
 ) -> Result<Vec<u8>, ContractError> {
     encode_json(value)
 }
@@ -12268,6 +14549,54 @@ pub fn encode_model_illustration_result_b0_json(
     encode_json(value)
 }
 
+pub fn decode_model_illustration_geometry_request_c0_json(
+    data: &[u8],
+) -> Result<ModelIllustrationGeometryRequestC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_model_illustration_geometry_request_c0_json(
+    value: &ModelIllustrationGeometryRequestC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_model_illustration_geometry_result_c0_json(
+    data: &[u8],
+) -> Result<ModelIllustrationGeometryResultC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_model_illustration_geometry_result_c0_json(
+    value: &ModelIllustrationGeometryResultC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_model_illustration_request_c0_json(
+    data: &[u8],
+) -> Result<ModelIllustrationRequestC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_model_illustration_request_c0_json(
+    value: &ModelIllustrationRequestC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_model_illustration_result_c0_json(
+    data: &[u8],
+) -> Result<ModelIllustrationResultC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_model_illustration_result_c0_json(
+    value: &ModelIllustrationResultC0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
 pub fn decode_mesh_collection_a0_json(data: &[u8]) -> Result<MeshCollectionA0, ContractError> {
     decode_json(data)
 }
@@ -12316,6 +14645,16 @@ pub fn decode_operation_outcome_b0_json(data: &[u8]) -> Result<OperationOutcomeB
 
 pub fn encode_operation_outcome_b0_json(
     value: &OperationOutcomeB0,
+) -> Result<Vec<u8>, ContractError> {
+    encode_json(value)
+}
+
+pub fn decode_operation_outcome_c0_json(data: &[u8]) -> Result<OperationOutcomeC0, ContractError> {
+    decode_json(data)
+}
+
+pub fn encode_operation_outcome_c0_json(
+    value: &OperationOutcomeC0,
 ) -> Result<Vec<u8>, ContractError> {
     encode_json(value)
 }

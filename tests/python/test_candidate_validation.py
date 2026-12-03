@@ -12,13 +12,14 @@ from candidate_validation import (
     LANES,
     build_candidate_validation,
     canonical_bytes,
+    lane_asset_names,
     required_tasks,
     validate_candidate_validation,
     validate_candidate_validation_file,
 )
 from ci_execution_ledger import canonical_json as ledger_bytes
 from ci_release_metadata import package_version, release_date, release_tag
-from release_asset_names import product_asset_names
+from release_asset_names import helper_asset_name, product_asset_names
 
 
 TEST_VERSION = package_version()
@@ -98,6 +99,27 @@ def test_candidate_validation_binds_every_lane_and_product(tmp_path: Path) -> No
     assert [lane["lane"] for lane in value["lanes"]] == list(LANES)
     assert sum(len(lane["artifacts"]) for lane in value["lanes"]) == len(product_asset_names(TEST_TAG))
     assert validate_candidate_validation_file(output, artifacts, candidate, TEST_TAG) == value
+
+
+def test_windows_lane_owns_static_crt_helper_tasks_and_asset(tmp_path: Path) -> None:
+    helper = helper_asset_name(TEST_VERSION, "windows-x64")
+    assert required_tasks("windows-x64")[2:5] == (
+        ("build-test", "static-CRT helper executable"),
+        ("package", "static-CRT helper distribution"),
+        ("build-test", "production native validation"),
+    )
+    assert not any("static-CRT" in name for _, name in required_tasks("macos-arm64"))
+    assert helper in lane_asset_names(TEST_TAG)["windows-x64"]
+    assert not any(helper in names for lane, names in lane_asset_names(TEST_TAG).items() if lane != "windows-x64")
+
+    artifacts, ledgers = _fixture(tmp_path)
+    value = build_candidate_validation(artifacts, ledgers, _candidate(), TEST_TAG, "local:test")
+    windows = next(lane for lane in value["lanes"] if lane["lane"] == "windows-x64")
+    assert helper in [artifact["name"] for artifact in windows["artifacts"]]
+
+    (artifacts / helper).unlink()
+    with pytest.raises(ValueError, match="incomplete or unexpected"):
+        build_candidate_validation(artifacts, ledgers, _candidate(), TEST_TAG, "local:test")
 
 
 def test_candidate_validation_rejects_artifact_drift(tmp_path: Path) -> None:

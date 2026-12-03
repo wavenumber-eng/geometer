@@ -1,7 +1,10 @@
 # Geometer
 
-This is Geometer's public distribution repository. Active development lives in
-[Appz](https://github.com/wavenumber-eng/appz) under `cad/geometer/`.
+Development is maintained in this Appz copy under `cad/geometer/`.
+The [public Geometer repository](https://github.com/wavenumber-eng/geometer)
+remains the distribution repository. Existing public PyPI wheels, releases and
+package interfaces are unchanged. Keep the independent build roots and the
+existing OCCT/R2 cache settings when working from Appz.
 
 Geometer is a generic C++ geometry library with an executable, Python package,
 and browser WASM interfaces. It provides STEP conversion, hidden-line projection
@@ -14,10 +17,10 @@ application rendering decisions belong to callers, not the geometry kernel.
 | --- | --- |
 | STEP bounds, GLB conversion, HLR, planar STEP synthesis | Supported geometry APIs. Model bounds has promoted generated contracts; HLR's generated contracts remain pilots. |
 | Clipper2 Boolean/offset, planar batch solve and triangulation | Supported polygonized planar workflows; packed interfaces remain handwritten. |
-| Fast vector HLR, colored STEP tessellation and mesh illustration | Browser APIs plus direct C++, native IPC, Rust and Python illustration since 2026.9.6; see the [STEP-to-SVG guide](docs/design/mesh-illustration-native.md). Demo applications are evaluation tools, not production renderers. |
+| Fast vector HLR, colored STEP tessellation and mesh illustration | Browser APIs plus direct C++, native IPC, Rust and Python illustration (with half-space clipping in B0 and arc/cubic curve fitting in C0); see the [STEP-to-SVG guide](docs/design/mesh-illustration-native.md). Demo applications are evaluation tools, not production renderers. |
 | Persistent STEP-topology sessions | Experimental native-only subset. Structural declarations do not imply runtime availability. |
 
-See [contract authority](docs/contracts/README.md) for API maturity.
+See [contracts overview](docs/contracts/README.md) for API maturity.
 
 ## Choose An Interface
 
@@ -65,7 +68,7 @@ browser WASM under `dist/wasm/browser/`, and the generated ESM package under
 or use the authored Markdown sources below.
 
 - [Interface specifications](docs/design/README.md)
-- [TypeSpec, contract authority and generated reference](docs/contracts/README.md)
+- [TypeSpec contracts and generated reference](docs/contracts/README.md)
 - [Examples](examples/README.md)
 - [Requirements](docs/geometer/requirements/README.md) and [decisions](docs/geometer/adr/README.md)
 - [Developer setup, builds, tests and releases](docs/developer/README.md)

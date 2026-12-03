@@ -48,6 +48,11 @@ class build_py(_build_py):
         license_dir.mkdir(parents=True, exist_ok=True)
         for name, source in _license_sources().items():
             if not source.is_file():
+                # A release wheel must carry every license; an editable development
+                # install of the local checkout runs without the OCCT source tree.
+                if getattr(self, "editable_mode", False):
+                    print(f"warning: license not bundled in this editable build: {source}", file=sys.stderr)
+                    continue
                 raise FileNotFoundError(f"Missing release license source: {source}")
             self.copy_file(str(source), str(license_dir / name))
 

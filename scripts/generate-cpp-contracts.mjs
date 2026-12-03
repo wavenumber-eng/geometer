@@ -438,12 +438,10 @@ function generateOperationCatalogSource() {
   };
   const portableCatalog = catalogFragments(runtimeOperations);
   const nativeCatalog = catalogFragments(nativeRuntimeOperations);
-  const attachmentChecks = [];
-  const inputAttachmentChecks = [];
-  const inputAttachmentMaximums = [];
-  const inputAttachmentPrimaryMediaTypes = [];
-  const outputAttachmentMaximums = [];
-  const outputAttachmentPrimaryMediaTypes = [];
+  const outputAttachmentMediaDecls = [];
+  const inputAttachmentMediaDecls = [];
+  const inputAttachmentSpecs = [];
+  const outputAttachmentSpecs = [];
   const requestContracts = [];
   const requestProjections = [];
   const resultContracts = [];
@@ -452,10 +450,13 @@ function generateOperationCatalogSource() {
   const requiredAttachmentNames = [];
   const logicalResultChecksA0 = [];
   const logicalResultChecksB0 = [];
+  const logicalResultChecksC0 = [];
   const structuralRequestChecksA0 = [];
   const structuralRequestChecksB0 = [];
+  const structuralRequestChecksC0 = [];
   const structuralResultChecksA0 = [];
   const structuralResultChecksB0 = [];
+  const structuralResultChecksC0 = [];
   const rootsByContract = new Map(
     contractCatalog.roots.map((rootRecord) => [rootRecord.contract_identity, rootRecord]),
   );
@@ -471,12 +472,16 @@ function generateOperationCatalogSource() {
     const resultType = operation.result_projection
       ? "PackedAttachmentProjectionA0"
       : shortName(resultRoot.name);
-    const requestChecks = operation.identity.endsWith(".b0")
-      ? structuralRequestChecksB0
-      : structuralRequestChecksA0;
-    const resultChecks = operation.identity.endsWith(".b0")
-      ? structuralResultChecksB0
-      : structuralResultChecksA0;
+    const requestChecks = operation.identity.endsWith(".c0")
+      ? structuralRequestChecksC0
+      : operation.identity.endsWith(".b0")
+        ? structuralRequestChecksB0
+        : structuralRequestChecksA0;
+    const resultChecks = operation.identity.endsWith(".c0")
+      ? structuralResultChecksC0
+      : operation.identity.endsWith(".b0")
+        ? structuralResultChecksB0
+        : structuralResultChecksA0;
     requestChecks.push(
       `    if (operation_id == ${JSON.stringify(operation.identity)}) return std::holds_alternative<contracts::${requestType}>(request);`,
     );
@@ -505,9 +510,11 @@ function generateOperationCatalogSource() {
       const resultRoot = rootsByContract.get(operation.result_contract);
       if (resultRoot === undefined)
         throw new Error(`Logical operation ${operation.identity} has no generated result root.`);
-      const checks = operation.identity.endsWith(".b0")
-        ? logicalResultChecksB0
-        : logicalResultChecksA0;
+      const checks = operation.identity.endsWith(".c0")
+        ? logicalResultChecksC0
+        : operation.identity.endsWith(".b0")
+          ? logicalResultChecksB0
+          : logicalResultChecksA0;
       checks.push(
         `    if (operation_id == ${JSON.stringify(operation.identity)}) return std::holds_alternative<contracts::${shortName(resultRoot.name)}>(result);`,
       );
@@ -522,32 +529,108 @@ function generateOperationCatalogSource() {
       );
     }
     for (const attachment of operation.output_attachments) {
-      outputAttachmentMaximums.push(
-        `    if (operation_id == ${JSON.stringify(operation.identity)} && attachment_name == ${JSON.stringify(attachment.name)}) return ${attachment.max_bytes}U;`,
-      );
-      outputAttachmentPrimaryMediaTypes.push(
-        `    if (operation_id == ${JSON.stringify(operation.identity)} && attachment_name == ${JSON.stringify(attachment.name)}) return ${JSON.stringify(attachment.media_types[0])};`,
+      outputAttachmentSpecs.push(
+        `    {${JSON.stringify(operation.identity)}, ${JSON.stringify(attachment.name)}, ${attachment.max_bytes}U, ${JSON.stringify(attachment.media_types[0])}},`,
       );
       for (const mediaType of attachment.media_types) {
-        attachmentChecks.push(
-          `    if (operation_id == ${JSON.stringify(operation.identity)} && attachment_name == ${JSON.stringify(attachment.name)} && media_type == ${JSON.stringify(mediaType)}) return true;`,
+        outputAttachmentMediaDecls.push(
+          `    {${JSON.stringify(operation.identity)}, ${JSON.stringify(attachment.name)}, ${JSON.stringify(mediaType)}},`,
         );
       }
     }
     for (const attachment of operation.input_attachments) {
-      inputAttachmentMaximums.push(
-        `    if (operation_id == ${JSON.stringify(operation.identity)} && attachment_name == ${JSON.stringify(attachment.name)}) return ${attachment.max_bytes}U;`,
-      );
-      inputAttachmentPrimaryMediaTypes.push(
-        `    if (operation_id == ${JSON.stringify(operation.identity)} && attachment_name == ${JSON.stringify(attachment.name)}) return ${JSON.stringify(attachment.media_types[0])};`,
+      inputAttachmentSpecs.push(
+        `    {${JSON.stringify(operation.identity)}, ${JSON.stringify(attachment.name)}, ${attachment.max_bytes}U, ${JSON.stringify(attachment.media_types[0])}},`,
       );
       for (const mediaType of attachment.media_types) {
-        inputAttachmentChecks.push(
-          `    if (operation_id == ${JSON.stringify(operation.identity)} && attachment_name == ${JSON.stringify(attachment.name)} && media_type == ${JSON.stringify(mediaType)}) return true;`,
+        inputAttachmentMediaDecls.push(
+          `    {${JSON.stringify(operation.identity)}, ${JSON.stringify(attachment.name)}, ${JSON.stringify(mediaType)}},`,
         );
       }
     }
   }
+  const emitAttachmentDeclLookup = (entries, tableName) =>
+    entries.length === 0
+      ? [
+          "    (void)operation_id;",
+          "    (void)attachment_name;",
+          "    (void)media_type;",
+          "    return false;",
+        ]
+      : [
+          `    for (const auto& decl : ${tableName})`,
+          "    {",
+          "        if (operation_id == decl.operation_id && attachment_name == decl.attachment_name &&",
+          "            media_type == decl.media_type)",
+          "            return true;",
+          "    }",
+          "    return false;",
+        ];
+  const emitAttachmentSpecLookup = (entries, tableName, field, fallback) =>
+    entries.length === 0
+      ? ["    (void)operation_id;", "    (void)attachment_name;", `    return ${fallback};`]
+      : [
+          `    for (const auto& spec : ${tableName})`,
+          "    {",
+          "        if (operation_id == spec.operation_id && attachment_name == spec.attachment_name)",
+          `            return spec.${field};`,
+          "    }",
+          `    return ${fallback};`,
+        ];
+  const attachmentTables = [
+    "namespace",
+    "{",
+    "",
+    "struct OperationAttachmentDecl",
+    "{",
+    "    const char* operation_id;",
+    "    const char* attachment_name;",
+    "    const char* media_type;",
+    "};",
+    "",
+    "struct OperationAttachmentSpec",
+    "{",
+    "    const char* operation_id;",
+    "    const char* attachment_name;",
+    "    std::size_t max_bytes;",
+    "    const char* primary_media_type;",
+    "};",
+    "",
+    ...(outputAttachmentMediaDecls.length > 0
+      ? [
+          "constexpr OperationAttachmentDecl kOutputAttachmentDecls[] = {",
+          ...outputAttachmentMediaDecls,
+          "};",
+          "",
+        ]
+      : []),
+    ...(inputAttachmentMediaDecls.length > 0
+      ? [
+          "constexpr OperationAttachmentDecl kInputAttachmentDecls[] = {",
+          ...inputAttachmentMediaDecls,
+          "};",
+          "",
+        ]
+      : []),
+    ...(inputAttachmentSpecs.length > 0
+      ? [
+          "constexpr OperationAttachmentSpec kInputAttachmentSpecs[] = {",
+          ...inputAttachmentSpecs,
+          "};",
+          "",
+        ]
+      : []),
+    ...(outputAttachmentSpecs.length > 0
+      ? [
+          "constexpr OperationAttachmentSpec kOutputAttachmentSpecs[] = {",
+          ...outputAttachmentSpecs,
+          "};",
+          "",
+        ]
+      : []),
+    "} // namespace",
+    "",
+  ];
   return [
     "// Generated from wn_geometer_contract_catalog.a0.json. Do not edit.",
     '#include "geometer/operation_registry.h"',
@@ -579,62 +662,53 @@ function generateOperationCatalogSource() {
     `    return ${JSON.stringify(catalogSha256)};`,
     "}",
     "",
+    ...attachmentTables,
     "bool operation_output_attachment_declared(const std::string& operation_id,",
     "                                          const std::string& attachment_name,",
     "                                          const std::string& media_type)",
     "{",
-    ...attachmentChecks,
-    "    (void)operation_id;",
-    "    (void)attachment_name;",
-    "    (void)media_type;",
-    "    return false;",
+    ...emitAttachmentDeclLookup(outputAttachmentMediaDecls, "kOutputAttachmentDecls"),
     "}",
     "",
     "bool operation_input_attachment_declared(const std::string& operation_id,",
     "                                         const std::string& attachment_name,",
     "                                         const std::string& media_type)",
     "{",
-    ...inputAttachmentChecks,
-    "    (void)operation_id;",
-    "    (void)attachment_name;",
-    "    (void)media_type;",
-    "    return false;",
+    ...emitAttachmentDeclLookup(inputAttachmentMediaDecls, "kInputAttachmentDecls"),
     "}",
     "",
     "std::size_t operation_input_attachment_max_bytes(const std::string& operation_id,",
     "                                                 const std::string& attachment_name)",
     "{",
-    ...inputAttachmentMaximums,
-    "    (void)operation_id;",
-    "    (void)attachment_name;",
-    "    return 0U;",
+    ...emitAttachmentSpecLookup(inputAttachmentSpecs, "kInputAttachmentSpecs", "max_bytes", "0U"),
     "}",
     "",
     "const char* operation_input_attachment_primary_media_type(const std::string& operation_id,",
     "                                                          const std::string& attachment_name)",
     "{",
-    ...inputAttachmentPrimaryMediaTypes,
-    "    (void)operation_id;",
-    "    (void)attachment_name;",
-    "    return nullptr;",
+    ...emitAttachmentSpecLookup(
+      inputAttachmentSpecs,
+      "kInputAttachmentSpecs",
+      "primary_media_type",
+      "nullptr",
+    ),
     "}",
     "",
     "std::size_t operation_output_attachment_max_bytes(const std::string& operation_id,",
     "                                                  const std::string& attachment_name)",
     "{",
-    ...outputAttachmentMaximums,
-    "    (void)operation_id;",
-    "    (void)attachment_name;",
-    "    return 0U;",
+    ...emitAttachmentSpecLookup(outputAttachmentSpecs, "kOutputAttachmentSpecs", "max_bytes", "0U"),
     "}",
     "",
     "const char* operation_output_attachment_primary_media_type(const std::string& operation_id,",
     "                                                           const std::string& attachment_name)",
     "{",
-    ...outputAttachmentPrimaryMediaTypes,
-    "    (void)operation_id;",
-    "    (void)attachment_name;",
-    "    return nullptr;",
+    ...emitAttachmentSpecLookup(
+      outputAttachmentSpecs,
+      "kOutputAttachmentSpecs",
+      "primary_media_type",
+      "nullptr",
+    ),
     "}",
     "",
     "const char* operation_request_contract(const std::string& operation_id)",
@@ -687,6 +761,15 @@ function generateOperationCatalogSource() {
     "    return false;",
     "}",
     "",
+    "bool operation_logical_result_matches(const std::string& operation_id,",
+    "                                      const contracts::OperationResultValueC0& result)",
+    "{",
+    ...logicalResultChecksC0,
+    "    (void)operation_id;",
+    "    (void)result;",
+    "    return false;",
+    "}",
+    "",
     "bool operation_request_value_matches(const std::string& operation_id,",
     "                                     const contracts::IpcRequestValueA0& request)",
     "{",
@@ -705,6 +788,15 @@ function generateOperationCatalogSource() {
     "    return false;",
     "}",
     "",
+    "bool operation_request_value_matches(const std::string& operation_id,",
+    "                                     const contracts::IpcRequestValueC0& request)",
+    "{",
+    ...structuralRequestChecksC0,
+    "    (void)operation_id;",
+    "    (void)request;",
+    "    return false;",
+    "}",
+    "",
     "bool operation_result_value_matches(const std::string& operation_id,",
     "                                    const contracts::OperationResultValueA0& result)",
     "{",
@@ -718,6 +810,15 @@ function generateOperationCatalogSource() {
     "                                    const contracts::OperationResultValueB0& result)",
     "{",
     ...structuralResultChecksB0,
+    "    (void)operation_id;",
+    "    (void)result;",
+    "    return false;",
+    "}",
+    "",
+    "bool operation_result_value_matches(const std::string& operation_id,",
+    "                                    const contracts::OperationResultValueC0& result)",
+    "{",
+    ...structuralResultChecksC0,
     "    (void)operation_id;",
     "    (void)result;",
     "    return false;",
@@ -987,6 +1088,7 @@ function formatCpp(content, filename) {
     cwd: root,
     encoding: "utf8",
     input: content,
+    maxBuffer: 32 * 1024 * 1024,
   });
   if (result.error)
     throw new Error(

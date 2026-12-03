@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="wn.geometer.contract_docs:a0">
-  <meta name="wn-catalog-sha256" content="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
   <title>CLI Interfaces — Geometer</title>
   <link rel="stylesheet" href="../../../../../design/styles.css">
 </head>
-<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="c1c690a58bcc3bacfcc832c57068ae0bb07edda89a64abced6d0c99d42df5032" data-page-kind="guide" data-authority="authored-markdown">
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
 <main>
 <nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/design/cli.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="cli-interfaces">CLI Interfaces</h1></header>
 <p>The current implemented CLI is documented below. The additive persistent
@@ -52,24 +52,25 @@ checkout consumers should use <code>dist/native/&lt;platform&gt;/geometer(.exe)<
 <li><code>--outline-algorithm &lt;mesh-shadow|fast-mesh-shadow&gt;</code></li>
 <li><code>--deflection-mode &lt;absolute|bbox-relative&gt;</code></li>
 <li><code>--deflection-coefficient &lt;value&gt;</code></li>
+<li><code>--line-mode &lt;lines|arcs|curves&gt;</code> (default <code>lines</code> for legacy A0 commands; <code>arcs</code> for C0 operations)</li>
+<li><code>--arc-tolerance &lt;mm&gt;</code> (default <code>0.005</code> mm = 5 µm)</li>
 </ul>
 <p>Fast vector detail and Fast Mesh Shadow are the defaults when the algorithm
-selectors are omitted. The selectors can explicitly request an older compatible
-counterpart for model/STEP projection.</p>
+selectors are omitted. For outlines, <code>--outline-algorithm mesh-shadow</code> selects
+the older Clipper2 triangle-union path.</p>
 <p>The direct projection commands expose the common selectors above. The <code>run</code>
-request is the file-oriented route for the full canonical nested <code>fast</code> block,
+request is the file-oriented route for the full nested <code>fast</code> options block,
 including boundary, crease, silhouette, hidden-line, coplanar-seam, tolerance,
-and resource-limit controls. Canonical angles such as <code>crease_angle_rad</code> are
+and resource-limit controls. Angles such as <code>crease_angle_rad</code> are in
 radians; the browser demos convert their degree controls at the UI boundary.
 See <a href="hlr-projection-a0.html#fast-controls">HLR Projection A0</a> for every member,
 default, unit, and compatibility alias.</p>
-<p><code>mesh-project-hlr</code> accepts the governed indexed-triangle-mesh A0 packet and
+<p><code>mesh-project-hlr</code> accepts the indexed-triangle-mesh A0 packet and
 writes <code>geometry.hlr_projection.result.a0</code>. With no options file, it selects
 Fast detail and Fast mesh-shadow, the only applicable mesh backends. Its
-optional <code>--options</code> file is a strict canonical
-<code>geometry.hlr_projection.options.a0</code> object. The equivalent batch operation is
-<code>mesh_hlr_projection_json</code>, with <code>mesh_path</code>, <code>output_path</code>, and optional
-canonical <code>options</code>; batch-level options are applied first.</p>
+optional <code>--options</code> file is a strict <code>geometry.hlr_projection.options.a0</code> JSON
+object. The equivalent batch operation is <code>mesh_hlr_projection_json</code>, taking
+<code>mesh_path</code>, <code>output_path</code>, and optional <code>options</code>; batch-level options apply first.</p>
 <p>STEP-to-GLB CLI options:</p>
 <ul>
 <li><code>--deflection &lt;value&gt;</code></li>

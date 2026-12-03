@@ -1,7 +1,7 @@
 # Browser Demo Packaging And UI
 
 This document defines the maintained source, build, review, and static-hosting
-shape for Geometer browser demos. ADR 014 governs the distribution decision;
+shape for Geometer browser demos. ADR 014 covers the distribution decision;
 REQ-009 defines the supported release surface.
 
 ## Directory Model
@@ -21,7 +21,7 @@ REQ-009 defines the supported release surface.
 Demo code is a consumer of Geometer. Product-specific UI behavior must not move
 into `src/cpp/lib/`, the C ABI, or generated contracts merely to support a page.
 
-Promoted operations use their governed operation identities and production
+Promoted operations use their typed operation IDs and production
 package APIs. The HLR and Illustration Lab Workers invoke
 `geometry.model_hlr_projection.a0` through the generic C ABI adapter; the
 illustration application imports the production illustration modules. The
@@ -50,7 +50,7 @@ framework. It provides:
 - `worker-src blob:` and the minimum data/blob policies used by standalone
   browser/WASM pages;
 - Cloudflare-compatible `_headers`;
-- deterministic `wn.geometer.single_html_site.a0` closure metadata; and
+- reproducible `wn.geometer.single_html_site.a0` manifest metadata; and
 - atomic replacement of the destination directory.
 
 `asset-manifest.json` is verification metadata and is not fetched by the page.
@@ -108,7 +108,7 @@ bytes to the 3D preview and projection data; no upload endpoint exists.
 - left, right, and bottom activity rails;
 - hidden, collapsed, and open panel states;
 - resizable side and bottom docks;
-- deterministic content inset CSS variables;
+- predictable content-inset CSS variables;
 - a small `mount`/`onStateChange`/`destroy` panel lifecycle; and
 - no application state-manager or third-party runtime dependency.
 
@@ -136,8 +136,8 @@ The production implementation has these boundaries:
 - the core projector consumes generic mesh buffers, transforms, materials, and
   normals rather than STEP objects;
 - the current STEP adapter converts browser-local bytes through the existing
-  compatibility STEP-to-GLB symbol and calls the governed
-  `geometry.model_hlr_projection.a0` operation for its hierarchical
+  compatibility STEP-to-GLB symbol and calls
+  `geometry.model_hlr_projection.a0` for its hierarchical
   `fast-mesh-shadow` Outline and Fast Detail layers;
 - SVG and Canvas2D consume one prepared projected scene and a separate style,
   so lighting or palette changes do not redo mesh preparation;
@@ -162,7 +162,7 @@ The production implementation has these boundaries:
   same-plane partitions connected by complete mesh edges, underpaints their
   union with the largest-area style, and overpaints the remaining fused styles;
   the group is accepted only when all members share a safe paint-order interval,
-  otherwise the normal surface commands remain authoritative;
+  otherwise the normal surface commands are kept;
 - SVG output uses shared palette/line classes, a configurable normalized integer
   coordinate grid, compact polygon paths, and chained compound HLR paths; Canvas
   consumes the same cached render-command preparation;

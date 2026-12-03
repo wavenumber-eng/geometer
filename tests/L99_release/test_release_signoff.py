@@ -253,6 +253,9 @@ def test_ci_is_manual_only_and_candidate_uses_shared_command() -> None:
     assert candidate.count("scripts/build_release_candidate.py") == 2
     assert "--platform ${{ matrix.platform }}" in candidate
     assert "out/release-candidate/${{ matrix.platform }}/wheelhouse/*.whl" in candidate
+    # The Windows static-CRT helper rides in the native artifact; `geometer-*.zip` attestation covers it.
+    assert "out/release-candidate/${{ matrix.platform }}/geometer-helper-*.zip" in candidate
+    assert "subject-path: out/qualified-release/geometer-*.zip" in candidate
     assert "out/release-candidate/wasm/wasm-dist.zip" in candidate
     assert "scripts/build_release_candidate.py" not in release
     assert "cmake" not in release.lower()
@@ -354,7 +357,12 @@ def test_every_workflow_is_manual_only() -> None:
         workflow = path.read_text(encoding="utf-8")
         triggers = workflow.split("\npermissions:", 1)[0]
         assert "workflow_dispatch:" in triggers
-        assert all(f"\n  {trigger}" not in triggers for trigger in automatic_triggers)
+        forbidden = (
+            tuple(trigger for trigger in automatic_triggers if trigger != "push:")
+            if path.name == "docs.yml"
+            else automatic_triggers
+        )
+        assert all(f"\n  {trigger}" not in triggers for trigger in forbidden), path.name
 
 
 def test_every_workflow_job_has_a_cost_timeout() -> None:

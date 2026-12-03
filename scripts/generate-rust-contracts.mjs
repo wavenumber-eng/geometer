@@ -83,6 +83,8 @@ function generateDispatch() {
   const results = variantsFor("OperationResultValueA0");
   const requestsB0 = variantsFor("IpcRequestValueB0");
   const resultsB0 = variantsFor("OperationResultValueB0");
+  const requestsC0 = variantsFor("IpcRequestValueC0");
+  const resultsC0 = variantsFor("OperationResultValueC0");
   const identityFunction = (name, type, variants) => `
 pub fn ${name}(value: &contracts::${type}) -> Option<&'static str> {
     match value {
@@ -132,10 +134,30 @@ ${requestsB0
         }),
     }
 }
+pub fn decode_logical_request_c0(
+    contract: &str,
+    data: &[u8],
+) -> Result<contracts::IpcRequestValueC0, contracts::ContractError> {
+    match contract {
+${requestsC0
+  .filter((item) => item.contract)
+  .map(
+    (item) =>
+      `        ${JSON.stringify(item.contract)} => Ok(contracts::IpcRequestValueC0::${item.variant}(contracts::decode_json::<contracts::${item.type}>(data)?)),`,
+  )
+  .join("\n")}
+        _ => Err(contracts::ContractError::Validation {
+            path: "/request".to_owned(),
+            message: format!("no generated C0 logical request codec for {contract}"),
+        }),
+    }
+}
 ${identityFunction("logical_request_contract", "IpcRequestValueA0", requests)}
 ${identityFunction("logical_result_contract", "OperationResultValueA0", results)}
 ${identityFunction("logical_request_contract_b0", "IpcRequestValueB0", requestsB0)}
 ${identityFunction("logical_result_contract_b0", "OperationResultValueB0", resultsB0)}
+${identityFunction("logical_request_contract_c0", "IpcRequestValueC0", requestsC0)}
+${identityFunction("logical_result_contract_c0", "OperationResultValueC0", resultsC0)}
 `;
 }
 

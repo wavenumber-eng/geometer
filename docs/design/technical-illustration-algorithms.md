@@ -11,8 +11,9 @@ already own geometry or need separate intermediate products.
 Fast detail starts from indexed triangles. It welds vertices within the
 configured tolerance, builds edge incidence, and classifies boundaries,
 creases, silhouettes, and optional coplanar seams. View projection maps the 3D
-segments into one orthographic 2D basis. A bounded spatial candidate pass tests
-projected triangle coverage and depth, splitting or rejecting hidden fragments.
+segments into one orthographic 2D basis. A spatial-grid candidate pass (capped
+by the candidate-pair limit) tests projected triangle coverage and depth,
+splitting or rejecting hidden fragments.
 The algorithm emits polylines and source-face identities; it does not invoke
 OCCT HLR.
 
@@ -47,7 +48,7 @@ the seam stroke) touches is occluded nearer than its nearest vertex by more
 than the depth tolerance. A partly covered cell, a near tie or a translucent
 occluder keeps a triangle, so the drawing is unchanged.
 
-Projected bounding boxes drive a bounded broad phase. Significant overlaps
+Projected bounding boxes drive a spatial broad phase. Significant overlaps
 produce depth-order constraints; stable strongly connected components resolve
 cycles without depending on hash iteration order. This painter order governs
 all emitted fills. Supplied Fast linework is already visibility-filtered and is
@@ -74,6 +75,47 @@ Fusion is deterministic for identical validated input, view, and options.
 Numeric SVG formatting uses locale-independent integer-grid and compact decimal
 paths. Raw geometry retains millimeter coordinates and painter order so a
 custom renderer can reproduce the same drawing.
+
+## Polyline chaining, circular arcs, and cubic Béziers (C0)
+
+In the C0 illustration and HLR operations (`model_illustration.c0`,
+`model_illustration_geometry.c0`, `mesh_illustration.c0`,
+`mesh_illustration_geometry.c0`, `model_hlr_projection.c0`, and
+`mesh_hlr_projection.c0`), raw projected linework passes through a fourth stage
+implemented in `illustration_curves.cpp` before final output emission:
+
+1. **Pre-quantization grouping and chaining:** Fast HLR groups reconstructed
+   double-precision segments by `(category_mask, first_source_face,
+   second_source_face)` before `round_digits` snapping so planar walls and
+   tangent fillets stay topologically separated. Fast Mesh Shadow hands its
+   pre-quantized `1 nm` Clipper2 rings directly to the fitter after a `0.05 µm`
+   Steiner cleanup. Each group chains into open runs and closed loops, rotating
+   closed seams to the sharpest corner (`> 20°`).
+2. **Exact-span collinear simplification:** Consecutive vertices merge only when
+   every skipped interior vertex lies within `min(0.1 µm, 0.25 * tol)` of the
+   replacement chord and projects monotonically forward along it, avoiding the
+   quadratic drift of local three-point decimation.
+3. **Explicit consumer line modes (`line_mode`):**
+   - `"lines"`: emits chained straight polylines only (zero curve fitting).
+   - `"arcs"` *(default)*: fits minor circular arcs (`<= 150°` sweep) using a
+     chord-weighted 1-DOF endpoint-constrained algebraic initializer refined by
+     three iterations of 1D Gauss-Newton. Every vertex must lie within
+     `arc_tolerance_mm` (default `5 µm`), and exact closed-form chord bulge
+     `|R - r_min|` is bounded by `max(tol, min(0.05 mm, 0.01 * R))` with
+     chord half-angle `< 14.75°` and scale-invariant chord-length balance. Full
+     closed circles split into three balanced `120°` arcs without straight stubs.
+   - `"curves"`: tests each smooth convex span for an exact circle first, then
+     fits non-circular smooth spans (projected oblique ellipses, gull-wing
+     leads, molded profiles) with Philip Schneider's $G^1$ cubic Bézier fitter
+     (2×2 least-squares handle solve, Newton-Raphson chord-length
+     reparameterization, and recursive worst-error splitting).
+4. **Post-snap re-projection, stitching, and region nesting:** Endpoints snap to
+   `round_digits`, fitted arcs re-project their minor-arc center and radius so
+   `2R > chord` always holds, and primitives stitch across face-pair boundaries
+   into continuous open/closed `paths` (aligned with `GeomPath2D`). Filled C0
+   surface layers also resolve even-odd rings into explicit CCW outer and CW
+   hole `regions` via ray-casting parity and shoelace signed area, while C0 SVG
+   emits native `A` circular arcs and `C` cubic Béziers.
 
 ## Limits and diagnostics
 

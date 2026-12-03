@@ -1,0 +1,90 @@
+---
+# yamllint disable rule:line-length
+name: Documentation Pages
+
+"on":
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "README.md"
+      - "LICENSE"
+      - "assets/pages/**"
+      - "contracts/geometer/generated/**"
+      - "dist/wasm/demos/**"
+      - "docs/**"
+      - "examples/**"
+      - "src/tsp/**"
+      - "src/rust/geometer-client/examples/**"
+      - "scripts/build-pages-site.mjs"
+      - "scripts/pages-*.mjs"
+      - "scripts/pages-*.js"
+      - "scripts/generate-contract-docs.mjs"
+      - "scripts/contract-docs-guides.mjs"
+      - "scripts/contract-docs-coverage.mjs"
+      - "scripts/check-doc-links.mjs"
+      - "tests/contract_docs/**"
+      - "tests/contracts/vectors/cases/**"
+      - "tests/fixtures/glb/embedded_models/**"
+      - ".github/workflows/docs.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and verify Pages site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v8.2.0
+        with:
+          version: "0.13.4"
+      - name: Set up Python
+        run: uv python install 3.12
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24.22.1"
+          cache: npm
+      - name: Install Node documentation toolchain
+        run: |
+          npm install --global npm@11.16.0
+          test "$(npm --version)" = "11.16.0"
+          npm ci
+      - name: Verify generated contract docs are current
+        run: |
+          node scripts/generate-contract-docs.mjs --check
+          node scripts/check-doc-links.mjs
+      - name: Build and verify self-contained Pages site
+        run: node scripts/build-pages-site.mjs --out _site --with-wasm-demos --check
+      - name: Run Pages site verification tests
+        run: uv run --group dev pytest tests/contract_docs/test_pages_site.py -q
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

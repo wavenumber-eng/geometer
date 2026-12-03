@@ -12,6 +12,7 @@
     "check:node-toolchain": "node scripts/check-node-toolchain.mjs",
     "generate:contracts": "npm run check:node-toolchain && node scripts/generate-contracts.mjs && node scripts/generate-cpp-contracts.mjs && node scripts/generate-typescript-contracts.mjs && node scripts/generate-rust-contracts.mjs && node scripts/generate-python-contracts.mjs && node scripts/generate-contract-docs.mjs && node scripts/build-typescript-package.mjs && node scripts/build-typescript-examples.mjs && node scripts/build-node-reference-example.mjs",
     "generate:docs": "npm run check:node-toolchain && node scripts/generate-contract-docs.mjs",
+    "build:pages-site": "node scripts/build-pages-site.mjs --out _site --check",
     "check:contract-vectors": "node scripts/check-contract-vectors.mjs",
     "check:docs": "npm run check:node-toolchain && node scripts/generate-contract-docs.mjs --check && node scripts/check-doc-links.mjs",
     "check:typescript": "node scripts/generate-typescript-contracts.mjs --check && node scripts/build-typescript-package.mjs --check && node scripts/build-typescript-examples.mjs --check && node scripts/build-node-reference-example.mjs --check",

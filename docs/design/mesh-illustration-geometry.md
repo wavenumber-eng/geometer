@@ -1,22 +1,24 @@
 # Illustration drawing geometry
 
-`geometry.mesh_illustration_geometry.b0` returns colored, ordered 2D drawing
-geometry for applications that supply their own renderer. It shares native
-preparation, shading, visibility ordering, fusion and optional HLR composition
+`geometry.mesh_illustration_geometry.c0` (and its B0 predecessor) returns colored,
+ordered 2D drawing geometry for applications that supply their own renderer. It shares
+native preparation, shading, visibility ordering, fusion and optional HLR composition
 with [SVG illustration](mesh-illustration-native.md), stopping before the SVG
 writer. It returns neither original 3D tessellation nor XML/path strings.
-The A0 geometry and SVG operations remain explicit compatibility surfaces.
+C0 adds resolved CCW/CW regions and chained arc/cubic paths; A0 and B0 remain
+supported compatibility generations.
 
 ## Contracts and calls
 
-TypeSpec owns the reusable [A0 values](../../src/tsp/geometer/operations/mesh-illustration-geometry-a0.tsp)
-and the canonical [B0 operation](../../src/tsp/geometer/operations/mesh-illustration-geometry-b0.tsp).
+TypeSpec defines the shared [A0 values](../../src/tsp/geometer/operations/mesh-illustration-geometry-a0.tsp),
+the [B0 operation](../../src/tsp/geometer/operations/mesh-illustration-geometry-b0.tsp), and
+the [C0 operation](../../src/tsp/geometer/operations/mesh-illustration-geometry-c0.tsp).
 The generated DTOs, codecs, schemas and catalogs define their structure.
 
 | Surface | Entry point |
 | --- | --- |
 | C++ owning value | `illustrate_mesh_geometry(input, result, status)`; overload accepts matching HLR |
-| Native IPC / generic C ABI / full WASM | `geometry.mesh_illustration_geometry.b0` |
+| Native IPC / generic C ABI / full WASM | `geometry.mesh_illustration_geometry.c0` (B0/A0 compatibility) |
 | Python persistent / one-shot | `client.mesh_illustration_geometry(input, hlr_projection=...)` / `geometer.mesh_illustration_geometry(...)` |
 | Rust persistent | `mesh_illustration_geometry(input)` / `mesh_illustration_geometry_with_hlr(input, hlr)` |
 | TypeScript local renderer | `illustrateMeshGeometry(input, linework)` / `createIllustrator(input).renderGeometry(style)` |
@@ -63,8 +65,8 @@ inferred average Z or source material. Widths are millimeters, with round caps
 and joins. Colors are sanitized CSS strings; color alpha multiplies layer
 opacity. No new CSS-to-RGBA parser is involved.
 
-Fusion does not retain comprehensive source-body provenance; this result does
-not promise per-component picking IDs. `surface_draws` counts layers and
+Fusion does not track per-source-body IDs across merged polygons, so this result
+cannot be used for per-component picking. `surface_draws` counts layers and
 `commands` counts layers plus line segments, not SVG elements after chaining.
 Warnings retain source order and the existing 256-entry cap.
 
@@ -103,3 +105,33 @@ Its Canvas consumer uses the same painting conventions as the Illustration Lab.
 The integer-formatting fast path accelerates shared native preparation/fusion
 for both outputs. It does not accelerate unrelated STEP/HLR/GLB operations or
 the separate TypeScript SVG/Canvas renderer.
+
+## C0 Regions, Chained Paths, and Curve Fitting
+
+`geometry.mesh_illustration_geometry.c0` and
+`geometry.model_illustration_geometry.c0` return
+`geometry.mesh_illustration.geometry.c0`, defined in
+[mesh-illustration-geometry-c0.tsp](../../src/tsp/geometer/operations/mesh-illustration-geometry-c0.tsp).
+C0 preserves the exact millimeter `+Y`-up coordinate frame and painter ordering
+of B0 while upgrading both filled surfaces and linework for compact,
+renderer-neutral lowering:
+
+- **Resolved outer/hole regions:** Each surface layer emits `regions` (`outer`
+  normalized CCW and optional `holes` normalized CW) instead of flat even-odd
+  rings.
+- **Chained `GeomPath2D`-aligned `paths`:** Linework is welded, chained,
+  collinear-simplified, and emitted as `paths` (`points.length == segs.length + 1`,
+  with closed loops repeating the start point at the end) rather than flat
+  disconnected `lines`.
+- **Explicit consumer curve modes (`curves.line_mode` / `linework.line_mode`):**
+  - `"lines"` — chained straight `line` segments only.
+  - `"arcs"` *(default)* — `line` and `circular_arc_by_radius` minor arcs
+    (native to SVG `A`, DXF, Gerber, and SVERC).
+  - `"curves"` — `line`, `circular_arc_by_radius`, and cubic `bezier` segments
+    (`control_points` of length 2) for smooth non-circular spans such as
+    projected oblique ellipses.
+
+The companion standalone HLR C0 operations (`geometry.model_hlr_projection.c0`
+and `geometry.mesh_hlr_projection.c0`) expose the same `curves` options and
+return flat `segments`, `arcs`, and `beziers` alongside continuous chained
+`paths` on every projected view layer.

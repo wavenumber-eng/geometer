@@ -2,6 +2,7 @@
 
 #include "fast_mesh_shadow_outline.h"
 #include "geometer/fast_hlr.h"
+#include "illustration_curves.h"
 
 #include <algorithm>
 #include <array>
@@ -326,19 +327,43 @@ int mesh_hlr_projection(const FastHlrIndexedMesh& mesh, const HlrProjectionOptio
             {
                 const auto detail_start = std::chrono::high_resolution_clock::now();
                 ProjectedModeGeometry hidden;
-                const int detail_code = project_fast_hlr_detail(
-                    prepared, view, options.fast, &projected.detail,
-                    options.fast.include_hidden ? &hidden : nullptr, nullptr, status);
-                if (detail_code != 0)
-                    return detail_code;
-                if (options.fast.include_hidden)
-                    projected.detail.segments.insert(projected.detail.segments.end(),
-                                                     hidden.segments.begin(),
-                                                     hidden.segments.end());
-                if (!canonicalize(&projected.detail, scale))
+                if (options.fast.chain_paths || options.fast.fit_arcs || options.fast.fit_beziers)
                 {
-                    set_status(status, 5, "Projected detail exceeds the coordinate range.");
-                    return 5;
+                    const int detail_code = project_fast_hlr_detail_with_scale(
+                        prepared, view, options.fast, scale, &projected.detail,
+                        options.fast.include_hidden ? &hidden : nullptr, nullptr, status);
+                    if (detail_code != 0)
+                        return detail_code;
+                    if (options.fast.include_hidden)
+                    {
+                        projected.detail.segments.insert(projected.detail.segments.end(),
+                                                         hidden.segments.begin(),
+                                                         hidden.segments.end());
+                        projected.detail.arcs.insert(projected.detail.arcs.end(),
+                                                     hidden.arcs.begin(), hidden.arcs.end());
+                        projected.detail.beziers.insert(projected.detail.beziers.end(),
+                                                        hidden.beziers.begin(),
+                                                        hidden.beziers.end());
+                        projected.detail.paths.insert(projected.detail.paths.end(),
+                                                      hidden.paths.begin(), hidden.paths.end());
+                    }
+                }
+                else
+                {
+                    const int detail_code = project_fast_hlr_detail(
+                        prepared, view, options.fast, &projected.detail,
+                        options.fast.include_hidden ? &hidden : nullptr, nullptr, status);
+                    if (detail_code != 0)
+                        return detail_code;
+                    if (options.fast.include_hidden)
+                        projected.detail.segments.insert(projected.detail.segments.end(),
+                                                         hidden.segments.begin(),
+                                                         hidden.segments.end());
+                    if (!canonicalize(&projected.detail, scale))
+                    {
+                        set_status(status, 5, "Projected detail exceeds the coordinate range.");
+                        return 5;
+                    }
                 }
                 output.timings.hlr_ms += elapsed_ms(detail_start);
             }
@@ -352,7 +377,12 @@ int mesh_hlr_projection(const FastHlrIndexedMesh& mesh, const HlrProjectionOptio
                 output.timings.extract_ms += elapsed_ms(outline_start);
             }
             if (options.output_bbox)
+            {
                 projected.bbox = bbox_geometry(prepared, view, scale);
+                if (options.fast.chain_paths)
+                    illustration_detail::fit_projected_mode_geometry(
+                        &projected.bbox, {false, false, options.fast.arc_tolerance_mm});
+            }
             output.views.push_back(std::move(projected));
         }
         *result = std::move(output);

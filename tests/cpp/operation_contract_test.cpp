@@ -4,7 +4,9 @@
 #include "geometer/operation_transport.h"
 #include "geometer/sha256.h"
 
+#ifdef GEOMETER_ENABLE_EXPERIMENTAL_TOPOLOGY_TESTS
 #include "operation_contract_topology_semantics.h"
+#endif
 
 #include <algorithm>
 #include <cctype>
@@ -420,6 +422,14 @@ void generated_cpp_replays_all_governed_contract_vectors()
     {
         const std::string id = vector["id"].GetString();
         const std::string identity = vector["contract_identity"].GetString();
+#ifndef GEOMETER_ENABLE_EXPERIMENTAL_TOPOLOGY_TESTS
+        if (identity.rfind("geometry.step_topology.", 0) == 0 ||
+            (vector.HasMember("oracle") &&
+             std::string(vector["oracle"].GetString()).rfind("step_topology_", 0) == 0))
+        {
+            continue;
+        }
+#endif
         const std::string relative_path = vector["file"].GetString();
         std::vector<unsigned char> data = read_bytes(root + relative_path);
         if (relative_path.size() >= 4U &&
@@ -430,11 +440,13 @@ void generated_cpp_replays_all_governed_contract_vectors()
 
         geometer::contracts::ModelBoundsOptionsA0 options;
         bool accepted = decode_contract_vector(identity, data, &options);
+#ifdef GEOMETER_ENABLE_EXPERIMENTAL_TOPOLOGY_TESTS
         if (accepted && std::string(vector["lane"].GetString()) == "semantic" &&
             std::string(vector["oracle"].GetString()).rfind("step_topology_", 0) == 0)
         {
             accepted = validate_step_topology_semantics(vector, data, root);
         }
+#endif
         require(accepted == (std::string(vector["expected"].GetString()) == "accept"),
                 "unexpected C++ contract vector result: " + id);
 

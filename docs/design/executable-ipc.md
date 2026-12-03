@@ -36,10 +36,10 @@ package consumers use its exported package specifier above.
 
 ## Mesh Attachment Example (Python)
 
-Since 2026.9.6, clients also offer [native mesh illustration](mesh-illustration-native.md):
-Rust/Python accept the shared generated illustration input, send a governed
-colored-mesh attachment and receive the existing A0 SVG result. STEP consumers
-first use `model_tessellation`; no JavaScript/WASM runtime is needed.
+Native [mesh illustration](mesh-illustration-native.md) is also available over IPC:
+Rust and Python clients send a colored `mesh_collection` attachment and receive SVG
+(or raw drawing geometry) directly from the C++ engine — no JS/WASM runtime needed.
+STEP callers can use one-pass model illustration directly or tessellate first with `model_tessellation`.
 
 The public client packs the mesh and sends a named binary attachment; JSON
 contains HLR options, not base64 geometry:
@@ -58,9 +58,10 @@ with geometer.GeometerClient() as client:
 ```
 
 This snippet intentionally demonstrates the explicit A0 indexed-mesh
-compatibility operation. Canonical composed-mesh callers use
+compatibility operation. Composed-mesh callers with half-space clipping use
 `mesh_hlr_projection(collection, MeshHlrProjectionRequestB0(...))`. For STEP
-HLR, call `client.model_hlr_projection(step_bytes, options)`.
+HLR, call `client.model_hlr_projection(step_bytes, options)` (or the C0
+operations when circular-arc and cubic Bézier curve fitting are needed).
 Feature builds additionally expose typed `model_tessellation` in Rust and Python
 for [colored model meshes](model-tessellation-a0.md); use its matching catalog
 and executable, not the older released binary.
@@ -111,7 +112,7 @@ The [generated operation reference](../generated/contracts/index.html) and
 welcome catalog distinguish portable operations, additional native-only
 experimental operations and structural-only declarations. Clipper2 packed
 entry points and legacy conversion commands are not automatically IPC
-operations. See [contract authority](../contracts/README.md).
+operations. See [contracts overview](../contracts/README.md).
 
 Byte offsets, frame-kind values, limits, control messages and connection-fatal
 conditions belong to the [normative A0 reference](executable-ipc-a0.md).

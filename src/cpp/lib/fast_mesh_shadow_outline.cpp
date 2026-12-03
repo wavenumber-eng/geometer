@@ -1,5 +1,7 @@
 #include "fast_mesh_shadow_outline.h"
 
+#include "illustration_curves.h"
+
 #include <clipper2/clipper.h>
 
 #include <algorithm>
@@ -591,12 +593,29 @@ int fast_mesh_shadow_outline_geometry(const FastHlrPreparedMesh& prepared,
         return 6;
     }
     solution = std::move(final_solution);
-    solution = Clipper2Lib::SimplifyPaths(solution, simplify_tolerance, false);
-    for (const Clipper2Lib::PathD& path : solution)
+    if (options.chain_paths || options.fit_arcs || options.fit_beziers)
     {
+        // Tight 0.05 um simplification removes Clipper2 straight-wall Steiner points without
+        // distorting curved fillets prior to double-precision curve fitting.
+        solution = Clipper2Lib::SimplifyPaths(solution, 5.0e-5, false);
+        std::vector<std::vector<std::array<double, 2>>> rings;
+        rings.reserve(solution.size());
+        for (const Clipper2Lib::PathD& path : solution)
+        {
+            if (path.size() < 3)
+                continue;
+            std::vector<std::array<double, 2>> ring;
+            ring.reserve(path.size());
+            for (const Clipper2Lib::PointD& pt : path)
+                ring.push_back({pt.x, pt.y});
+            rings.push_back(std::move(ring));
+        }
         bool limit_exceeded = false;
-        if (!add_path_segments(path, scale, options.limits.max_output_segments, &output.segments,
-                               &limit_exceeded))
+        const illustration_detail::CurveFitOptions curve_opts{options.fit_arcs, options.fit_beziers,
+                                                              options.arc_tolerance_mm};
+        if (!illustration_detail::fit_projected_closed_rings(
+                rings, static_cast<double>(scale), curve_opts, options.limits.max_output_segments,
+                &output, &limit_exceeded))
         {
             if (limit_exceeded)
             {
@@ -605,6 +624,25 @@ int fast_mesh_shadow_outline_geometry(const FastHlrPreparedMesh& prepared,
             }
             set_status(status, 5, "Fast mesh-shadow coordinates exceed the output grid range.");
             return 5;
+        }
+    }
+    else
+    {
+        solution = Clipper2Lib::SimplifyPaths(solution, simplify_tolerance, false);
+        for (const Clipper2Lib::PathD& path : solution)
+        {
+            bool limit_exceeded = false;
+            if (!add_path_segments(path, scale, options.limits.max_output_segments,
+                                   &output.segments, &limit_exceeded))
+            {
+                if (limit_exceeded)
+                {
+                    set_status(status, 7, "Fast mesh-shadow output-segment limit exceeded.");
+                    return 7;
+                }
+                set_status(status, 5, "Fast mesh-shadow coordinates exceed the output grid range.");
+                return 5;
+            }
         }
     }
     *geometry = std::move(output);

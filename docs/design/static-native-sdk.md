@@ -2,10 +2,9 @@
 
 ## Status
 
-Proposed for the release governed by Geometer issue 38. Build-tree static
-archives are not a supported SDK until the package, external-consumer,
-attestation, release-candidate, and downstream qualification gates in this
-document pass.
+Tracked in Geometer issue 38. Build-tree static archives are not a supported SDK
+until the package, external-consumer, attestation, release-candidate, and
+downstream qualification checks in this document pass.
 
 ## Supported boundary
 
@@ -29,22 +28,22 @@ symbols, but their presence does not make them supported consumer APIs.
 
 ## One operation model
 
-TypeSpec and the normalized operation catalog remain the structural authority.
-Native C ABI, native executable IPC, direct browser WASM, and browser Worker
-adapters share operation identities, request/result DTOs, attachment
-declarations, and governed operation outcomes wherever an operation is
-advertised.
+TypeSpec and the normalized operation catalog define the wire types and
+operations. Native C ABI, native executable IPC, direct browser WASM, and
+browser Worker adapters share operation identities, request/result DTOs,
+attachment declarations, and structured operation outcomes wherever an operation
+is advertised.
 
 The catalog has generated artifact projections:
 
 - native static C ABI and native IPC advertise the identical native operation
-  projection and canonical digest; and
+  projection and catalog digest; and
 - direct WASM and browser Worker advertise the portable projection.
 
 Transport limits and local failures are not operation contracts. Invalid
 pointers, malformed frames, queue saturation, process exit, Worker termination,
 and cancellation may differ by adapter. Cross-transport equality applies to
-well-formed accepted operation requests and their governed outcomes.
+well-formed accepted operation requests and their structured outcomes.
 
 ## Concurrency and lifecycle
 

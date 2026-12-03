@@ -3,16 +3,25 @@
 #[cfg(feature = "direct-static")]
 use crate::GeometerDirectClient;
 use crate::contracts::{
-    self, MeshIllustrationGeometryA0, MeshIllustrationGeometryB0,
+    self, MeshIllustrationGeometryA0, MeshIllustrationGeometryB0, MeshIllustrationGeometryC0,
     ModelIllustrationGeometryRequestA0, ModelIllustrationGeometryRequestB0,
-    ModelIllustrationGeometryResultA0, ModelIllustrationGeometryResultB0,
-    ModelIllustrationRequestA0, ModelIllustrationRequestB0, ModelIllustrationResultA0,
-    ModelIllustrationResultB0, ModelIllustrationSourceA0, OperationOutcomeA0, OperationOutcomeB0,
-    OperationResultValueA0, OperationResultValueB0, Validate,
+    ModelIllustrationGeometryRequestC0, ModelIllustrationGeometryResultA0,
+    ModelIllustrationGeometryResultB0, ModelIllustrationGeometryResultC0,
+    ModelIllustrationRequestA0, ModelIllustrationRequestB0, ModelIllustrationRequestC0,
+    ModelIllustrationResultA0, ModelIllustrationResultB0, ModelIllustrationResultC0,
+    ModelIllustrationSourceA0, OperationOutcomeA0, OperationOutcomeB0, OperationOutcomeC0,
+    OperationResultValueA0, OperationResultValueB0, OperationResultValueC0, Validate,
 };
 use crate::ipc::Attachment;
 use crate::{GeometerClient, GeometerClientError, OperationResponse};
 use sha2::{Digest, Sha256};
+
+/// Governed C0 metadata paired with arc-fitted chained paths and outer/hole regions.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ModelIllustrationGeometryC0 {
+    pub metadata: ModelIllustrationGeometryResultC0,
+    pub geometry: MeshIllustrationGeometryC0,
+}
 
 /// Governed operation metadata paired with renderer-neutral drawing geometry.
 #[derive(Debug, Clone, PartialEq)]
@@ -83,6 +92,24 @@ macro_rules! impl_model_illustration_client {
                 model: Option<Vec<u8>>,
             ) -> Result<ModelIllustrationGeometryB0, GeometerClientError> {
                 run_model_illustration_geometry(self, request, model).await
+            }
+
+            /// Execute the C0 model illustration operation (arc-fitted SVG by default).
+            pub async fn model_illustration_c0(
+                &self,
+                request: ModelIllustrationRequestC0,
+                model: Option<Vec<u8>>,
+            ) -> Result<ModelIllustrationResultC0, GeometerClientError> {
+                run_model_illustration_c0(self, request, model).await
+            }
+
+            /// Execute the C0 model geometry operation (chained arc-fitted paths and regions).
+            pub async fn model_illustration_geometry_c0(
+                &self,
+                request: ModelIllustrationGeometryRequestC0,
+                model: Option<Vec<u8>>,
+            ) -> Result<ModelIllustrationGeometryC0, GeometerClientError> {
+                run_model_illustration_geometry_c0(self, request, model).await
             }
         }
     };
@@ -273,6 +300,95 @@ fn success_a0(
         }),
         OperationOutcomeA0::Success(value) => Ok((value.result, response.attachments)),
     }
+}
+
+async fn run_model_illustration_c0<B: crate::backend::OperationBackend>(
+    backend: &B,
+    request: ModelIllustrationRequestC0,
+    model: Option<Vec<u8>>,
+) -> Result<ModelIllustrationResultC0, GeometerClientError> {
+    request.validate_at("")?;
+    let attachments = source_attachments(&request.source, model)?;
+    let response = backend
+        .execute_operation(
+            "geometry.model_illustration.c0",
+            &contracts::encode_json(&request)?,
+            attachments,
+        )
+        .await?;
+    crate::backend::contain_protocol_result(backend, decode_svg_response_c0(response)).await
+}
+
+async fn run_model_illustration_geometry_c0<B: crate::backend::OperationBackend>(
+    backend: &B,
+    request: ModelIllustrationGeometryRequestC0,
+    model: Option<Vec<u8>>,
+) -> Result<ModelIllustrationGeometryC0, GeometerClientError> {
+    request.validate_at("")?;
+    let attachments = source_attachments(&request.source, model)?;
+    let response = backend
+        .execute_operation(
+            "geometry.model_illustration_geometry.c0",
+            &contracts::encode_json(&request)?,
+            attachments,
+        )
+        .await?;
+    crate::backend::contain_protocol_result(backend, decode_geometry_response_c0(response)).await
+}
+
+fn success_c0(
+    response: OperationResponse,
+) -> Result<(OperationResultValueC0, Vec<Attachment>), GeometerClientError> {
+    match response.outcome.into_c0()? {
+        OperationOutcomeC0::Failure(failure) => Err(GeometerClientError::Operation {
+            operation: failure.operation,
+            diagnostics: failure.diagnostics,
+        }),
+        OperationOutcomeC0::Success(value) => Ok((value.result, response.attachments)),
+    }
+}
+
+fn decode_svg_response_c0(
+    response: OperationResponse,
+) -> Result<ModelIllustrationResultC0, GeometerClientError> {
+    let (result, attachments) = success_c0(response)?;
+    let OperationResultValueC0::ModelIllustration(result) = result else {
+        return Err(invalid("wrong C0 SVG result type"));
+    };
+    if !attachments.is_empty() {
+        return Err(invalid("C0 SVG response contains attachments"));
+    }
+    Ok(result)
+}
+
+fn decode_geometry_response_c0(
+    response: OperationResponse,
+) -> Result<ModelIllustrationGeometryC0, GeometerClientError> {
+    let (result, attachments) = success_c0(response)?;
+    let OperationResultValueC0::ModelIllustrationGeometry(metadata) = result else {
+        return Err(invalid("wrong C0 geometry result type"));
+    };
+    if attachments.len() != 1 {
+        return Err(invalid("expected one C0 geometry attachment"));
+    }
+    let attachment = &attachments[0];
+    if attachment.name != "illustration_geometry"
+        || attachment.media_type != "application/vnd.wavenumber.geometer.illustration-geometry+json"
+        || attachment.data.len() != metadata.geometry.byte_length as usize
+        || format!("{:x}", Sha256::digest(&attachment.data)) != metadata.geometry.sha256
+    {
+        return Err(invalid("C0 geometry attachment metadata mismatch"));
+    }
+    let geometry = contracts::decode_mesh_illustration_geometry_c0_json(&attachment.data)
+        .map_err(|error| invalid(&format!("invalid C0 geometry: {error}")))?;
+    if geometry.stats != metadata.stats
+        || geometry.warnings != metadata.warnings
+        || geometry.empty != metadata.empty
+        || geometry.fragment != metadata.fragment
+    {
+        return Err(invalid("C0 geometry metadata mismatch"));
+    }
+    Ok(ModelIllustrationGeometryC0 { metadata, geometry })
 }
 
 fn invalid(message: &str) -> GeometerClientError {

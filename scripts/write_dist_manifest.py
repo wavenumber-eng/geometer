@@ -22,6 +22,11 @@ ROWS = [
         "Command-line STEP/HLR/planar tool for source checkouts. Current release platform names use `windows-x64`, `linux-x64`, `linux-arm64`, and `macos-arm64`.",
     ),
     (
+        "`packages/geometer-<platform>.zip`",
+        "Qualified helper package for bundling",
+        "The exact archive (executable, attestation and six licenses) that alx's `dependencies/geometer-<platform>.release.json` pins, embedded by `appz build pcbe` and alx. Windows is the static-CRT (`/MT`) executable from `scripts/appz_build.py`; the public `native/windows-x64/` executable is `/MD`.",
+    ),
+    (
         "`wasm/geometer.browser-build-attestation.json`",
         "Browser and TypeScript build attestation",
         "Deterministic source-, contract-, toolchain-, and artifact-bound provenance for the full and planar WASM runtimes plus the generated TypeScript package.",
@@ -65,6 +70,7 @@ def main() -> None:
         "Canonical artifacts are grouped by runtime target:",
         "",
         "- `native/<platform>/` for native CLI runtime artifacts.",
+        "- `packages/` for the qualified helper archives that Appz products bundle.",
         "- `wasm/browser/` for the full browser integration target.",
         "- `wasm/node-test/` for the Node CLI parity/test target.",
         "- `wasm/planar-browser/` for the smaller planar-only browser target.",

@@ -12,7 +12,14 @@ from typing import Any, Sequence
 from candidate_root import candidate_root_sha256, load_candidate_root, validate_candidate_root
 from ci_execution_ledger import canonical_json as ledger_canonical_json
 from ci_execution_ledger import load_ledger, validate_ledger
-from release_asset_names import PLATFORMS, WHEEL_SUFFIXES, product_asset_names, release_version
+from release_asset_names import (
+    HELPER_PLATFORMS,
+    PLATFORMS,
+    WHEEL_SUFFIXES,
+    helper_asset_name,
+    product_asset_names,
+    release_version,
+)
 
 
 SCHEMA = "wn.geometer.release_candidate_validation.a0"
@@ -28,11 +35,15 @@ RELEASE_VERIFY_TASKS = (
     ("test", "repository standards"),
     ("test", "release standards audit"),
 )
-NATIVE_TASKS = (
+NATIVE_SDK_TASKS = (
     ("build", "static C ABI SDK"),
     ("test", "relocated static SDK consumer"),
-    ("build-test", "production native validation"),
 )
+STATIC_CRT_HELPER_TASKS = (
+    ("build-test", "static-CRT helper executable"),
+    ("package", "static-CRT helper distribution"),
+)
+NATIVE_VALIDATION_TASKS = (("build-test", "production native validation"),)
 LINUX_X64_CLIENT_TASKS = (
     ("test", "Python client stratum"),
     ("test", "Rust client stratum"),
@@ -69,8 +80,9 @@ def required_tasks(lane: str) -> tuple[tuple[str, str], ...]:
         return WASM_TASKS
     if lane not in PLATFORMS:
         raise ValueError(f"unknown candidate lane: {lane}")
+    helper = STATIC_CRT_HELPER_TASKS if lane in HELPER_PLATFORMS else ()
     clients = LINUX_X64_CLIENT_TASKS if lane == "linux-x64" else ()
-    return (*NATIVE_TASKS, *clients, *NATIVE_PACKAGE_TASKS)
+    return (*NATIVE_SDK_TASKS, *helper, *NATIVE_VALIDATION_TASKS, *clients, *NATIVE_PACKAGE_TASKS)
 
 
 def _validate_required_tasks(lane: str, entries: list[dict[str, Any]]) -> None:
@@ -111,6 +123,7 @@ def lane_asset_names(tag: str) -> dict[str, tuple[str, ...]]:
     lanes: dict[str, tuple[str, ...]] = {"release-verify": (), "wasm": ("wasm-dist.zip",)}
     for platform in PLATFORMS:
         sdk = f"geometer-sdk-{version}-{platform}.zip"
+        helper = {helper_asset_name(version, platform)} if platform in HELPER_PLATFORMS else set()
         lanes[platform] = tuple(
             sorted(
                 {
@@ -119,6 +132,7 @@ def lane_asset_names(tag: str) -> dict[str, tuple[str, ...]]:
                     sdk,
                     f"{sdk}.sha256",
                     f"{sdk}.provenance.json",
+                    *helper,
                 }
             )
         )

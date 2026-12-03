@@ -351,20 +351,84 @@ async function main() {
       await new Promise((resolve) => setTimeout(resolve, 25));
     }
     document.querySelector('button[data-output="canvas"]').click();
-    return {
+    const afterCanvasGen = Number(pane.dataset.prepareGeneration);
+    const canvas = document.querySelector("#illustrationCanvas");
+    const sample = document.createElement("canvas");
+    sample.width = 16;
+    sample.height = 16;
+    const sctx = sample.getContext("2d", { willReadFrequently: true });
+    sctx.drawImage(canvas, 0, 0, 16, 16);
+    const px = sctx.getImageData(0, 0, 16, 16).data;
+    let canvasNonBlank = false;
+    for (let i = 4; i < px.length; i += 4) {
+      if (px[i] !== px[0] || px[i + 1] !== px[1] || px[i + 2] !== px[2]) { canvasNonBlank = true; break; }
+    }
+    const bgInput = document.querySelector("#illustrationBackground");
+    bgInput.value = "#f7f7f3";
+    bgInput.dispatchEvent(new Event("input", { bubbles: true }));
+    const afterBgGen = Number(pane.dataset.prepareGeneration);
+    bgInput.value = "#ffffff";
+    bgInput.dispatchEvent(new Event("input", { bubbles: true }));
+    const result = {
       before,
-      after: Number(pane.dataset.prepareGeneration),
+      after: afterCanvasGen,
+      localRedrawNoWorker: afterBgGen === afterCanvasGen,
+      canvasNonBlank,
       changed: previousSvg !== document.querySelector("#illustrationSvgHost svg").outerHTML,
       shading: pane.dataset.shading,
       bands: Number(bands.value),
       output: pane.dataset.output,
       engine: pane.dataset.engine,
       engineLabel: document.querySelector("#illustrationOutputLabel").textContent,
-      canvasVisible: !document.querySelector("#illustrationCanvas").classList.contains("hidden"),
+      canvasVisible: !canvas.classList.contains("hidden"),
       canvasOutlines: Number(pane.dataset.canvasOutlines),
       canvasDetails: Number(pane.dataset.canvasDetails),
       paths: document.querySelectorAll('#illustrationSvgHost path[class^="gml"]').length,
     };
+    document.querySelector('button[data-output="svg"]').click();
+    return result;
+  })()`, true);
+
+  const curveModes = await evaluate(`(async () => {
+    const pane = document.querySelector("#illustrationOutputPane");
+    const lineMode = document.querySelector("#illustrationLineMode");
+    const arcTol = document.querySelector("#illustrationArcTolerance");
+    const waitMode = async (expected, prevGen) => {
+      const deadline = Date.now() + 120000;
+      while (Date.now() < deadline) {
+        if (
+          pane.dataset.lineMode === expected &&
+          Number(pane.dataset.prepareGeneration) > prevGen &&
+          document.querySelector("#illustrationBusy").hidden
+        ) return;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      throw new Error("Timed out waiting for C0 line mode " + expected);
+    };
+    let prev = Number(pane.dataset.prepareGeneration);
+    lineMode.value = "lines";
+    lineMode.dispatchEvent(new Event("change", { bubbles: true }));
+    await waitMode("lines", prev);
+    const lines = {
+      mode: pane.dataset.lineMode,
+      arcTolDisabled: arcTol.disabled,
+      arcs: Number(pane.dataset.curveArcs),
+      lines: Number(pane.dataset.curveLines),
+    };
+    prev = Number(pane.dataset.prepareGeneration);
+    lineMode.value = "curves";
+    lineMode.dispatchEvent(new Event("change", { bubbles: true }));
+    await waitMode("curves", prev);
+    const curves = {
+      mode: pane.dataset.lineMode,
+      arcTolDisabled: arcTol.disabled,
+      telemetry: document.querySelector("#illustrationCurveTelemetry").textContent,
+    };
+    prev = Number(pane.dataset.prepareGeneration);
+    lineMode.value = "arcs";
+    lineMode.dispatchEvent(new Event("change", { bubbles: true }));
+    await waitMode("arcs", prev);
+    return { lines, curves, restoredMode: pane.dataset.lineMode };
   })()`, true);
 
   const fusion = await evaluate(`(async () => {
@@ -413,7 +477,7 @@ async function main() {
     const busy = document.querySelector("#illustrationBusy");
     const checkbox = document.querySelector("#illustrationHlrDetail");
     const before = Number(pane.dataset.prepareGeneration);
-    const native = pane.dataset.engine === "model-illustration-b0";
+    const native = pane.dataset.engine === "mesh-illustration-c0";
     checkbox.checked = false;
     checkbox.dispatchEvent(new Event("change", { bubbles: true }));
     const offDeadline = Date.now() + 120000;
@@ -886,7 +950,7 @@ async function main() {
 
   const resources = await evaluate(`performance.getEntriesByType("resource").map((entry) => entry.name)`);
   process.stdout.write(JSON.stringify({
-    initial, clipping, ambientOcclusion, restyle, fusion, detailToggle, lazyLinework, meshQuality, top, detailBeforeCamera,
+    initial, clipping, ambientOcclusion, restyle, curveModes, fusion, detailToggle, lazyLinework, meshQuality, top, detailBeforeCamera,
     camera, detailAfterCamera, cameraRemesh, bga, ambientOcclusionMatrix, uploaded,
     filename: download.suggestedFilename,
     exceptions,
@@ -1050,9 +1114,8 @@ def test_illustration_static_site_mesh_render_upload_and_export() -> None:
         surface_bounds["minY"] + surface_bounds["maxY"], abs=surface_height * 0.03
     )
     assert result["initial"]["output"] == "svg"
-    assert result["initial"]["engine"] == "model-illustration-b0"
-    assert "MODEL ILLUSTRATION / C++ WASM CPU / SVG" in result["initial"]["engineLabel"]
-    assert "FAST MESH-SHADOW + FAST DETAIL" in result["initial"]["engineLabel"]
+    assert result["initial"]["engine"] == "mesh-illustration-c0"
+    assert "SVG · Outline + Detail" in result["initial"]["engineLabel"]
     assert result["initial"]["shading"] == "toon"
     assert result["clipping"]["mode"] == "z"
     assert result["clipping"]["side"] == "positive"
@@ -1081,11 +1144,13 @@ def test_illustration_static_site_mesh_render_upload_and_export() -> None:
     assert result["restyle"] == {
         "before": result["ambientOcclusion"]["finalGeneration"],
         "after": result["restyle"]["after"],
+        "localRedrawNoWorker": True,
+        "canvasNonBlank": True,
         "changed": True,
         "shading": "banded",
         "bands": 32,
         "output": "canvas",
-        "engine": "model-illustration-b0",
+        "engine": "mesh-illustration-c0",
         "engineLabel": result["restyle"]["engineLabel"],
         "canvasVisible": True,
         "canvasOutlines": result["restyle"]["canvasOutlines"],
@@ -1093,11 +1158,18 @@ def test_illustration_static_site_mesh_render_upload_and_export() -> None:
         "paths": result["restyle"]["paths"],
     }
     assert result["restyle"]["after"] > result["restyle"]["before"]
-    assert "MODEL ILLUSTRATION / C++ WASM CPU / CANVAS" in result["restyle"]["engineLabel"]
-    assert "FAST MESH-SHADOW + FAST DETAIL" in result["restyle"]["engineLabel"]
+    assert "Canvas · Outline + Detail" in result["restyle"]["engineLabel"]
     assert result["restyle"]["paths"] == result["initial"]["paths"]
     assert result["restyle"]["canvasOutlines"] == result["initial"]["lineSegments"]
     assert result["restyle"]["canvasDetails"] == result["initial"]["details"]
+    assert result["curveModes"]["lines"]["mode"] == "lines"
+    assert result["curveModes"]["lines"]["arcTolDisabled"] is True
+    assert result["curveModes"]["lines"]["arcs"] == 0
+    assert result["curveModes"]["lines"]["lines"] > 0
+    assert result["curveModes"]["curves"]["mode"] == "curves"
+    assert result["curveModes"]["curves"]["arcTolDisabled"] is False
+    assert "paths" in result["curveModes"]["curves"]["telemetry"]
+    assert result["curveModes"]["restoredMode"] == "arcs"
     assert result["fusion"]["after"] > result["fusion"]["generation"]
     # Hidden and back-facing triangles are culled even with fusion disabled.
     assert 0 < result["fusion"]["unfused"] < result["fusion"]["triangles"]
@@ -1195,6 +1267,6 @@ def test_illustration_static_site_mesh_render_upload_and_export() -> None:
     assert result["exceptions"] == []
     assert result["externalRequests"] == []
     assert exported_svg.startswith('<?xml version="1.0" encoding="UTF-8"?>')
-    assert "geometry.mesh_illustration.geometry.b0" in exported_svg
+    assert "geometry.mesh_illustration.geometry.c0" in exported_svg
     assert 'class="gms' in exported_svg
     assert 'class="gml' in exported_svg

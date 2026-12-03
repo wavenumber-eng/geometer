@@ -104,6 +104,7 @@ async function main() {
         return {
           model: document.querySelector("#modelSelect")?.value,
           projection: document.querySelector("#projectionMetric")?.textContent,
+          projectionView: document.querySelector("#projectionMetric")?.dataset.view,
           paths: document.querySelector("#projectionSvg")?.childElementCount,
           cameraActive: document.querySelector('button[data-view="camera"]')?.classList.contains("active"),
           bothActive: document.querySelector('button[data-mode="both"]')?.classList.contains("active"),
@@ -288,21 +289,22 @@ async function main() {
   })()`, true);
 
   const axisPresets = await evaluate(`(async () => {
-    const waitForProjection = async (prefix) => {
+    const waitForProjection = async (expectedView) => {
       const deadline = Date.now() + 120000;
       while (Date.now() < deadline) {
-        const metric = document.querySelector("#projectionMetric")?.textContent || "";
-        if (!document.body.classList.contains("busy") && metric.startsWith(prefix)) return metric;
+        const el = document.querySelector("#projectionMetric");
+        const metric = el?.textContent || "";
+        if (!document.body.classList.contains("busy") && el?.dataset.view === expectedView && metric.includes("detail")) return metric;
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
-      throw new Error("Timed out waiting for " + prefix + " axis-preset projection.");
+      throw new Error("Timed out waiting for " + expectedView + " axis-preset projection.");
     };
     const top = document.querySelector("#topAxisSelect");
     const front = document.querySelector("#frontAxisSelect");
     top.value = "+z";
     top.dispatchEvent(new Event("change", { bubbles: true }));
     document.querySelector('button[data-view="top"]').click();
-    const metric = await waitForProjection("top ");
+    const metric = await waitForProjection("top");
     const selected = {
       top: top.value,
       front: front.value,
@@ -322,14 +324,15 @@ async function main() {
     fs.writeFileSync(axisScreenshotPath, Buffer.from(screenshot.data, "base64"));
   }
   const axisRestored = await evaluate(`(async () => {
-    const waitForProjection = async (prefix) => {
+    const waitForProjection = async (expectedView) => {
       const deadline = Date.now() + 120000;
       while (Date.now() < deadline) {
-        const metric = document.querySelector("#projectionMetric")?.textContent || "";
-        if (!document.body.classList.contains("busy") && metric.startsWith(prefix)) return metric;
+        const el = document.querySelector("#projectionMetric");
+        const metric = el?.textContent || "";
+        if (!document.body.classList.contains("busy") && el?.dataset.view === expectedView && metric.includes("detail")) return metric;
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
-      throw new Error("Timed out waiting for " + prefix + " restored axis projection.");
+      throw new Error("Timed out waiting for " + expectedView + " restored axis projection.");
     };
     const top = document.querySelector("#topAxisSelect");
     const front = document.querySelector("#frontAxisSelect");
@@ -337,7 +340,7 @@ async function main() {
     top.dispatchEvent(new Event("change", { bubbles: true }));
     front.value = "+z";
     front.dispatchEvent(new Event("change", { bubbles: true }));
-    await waitForProjection("top ");
+    await waitForProjection("top");
     return { top: top.value, front: front.value };
   })()`, true);
   axisPresets.restored = axisRestored;
@@ -350,10 +353,11 @@ async function main() {
     select.dispatchEvent(new Event("change", { bubbles: true }));
     const deadline = Date.now() + 120000;
     while (Date.now() < deadline) {
-      const metric = document.querySelector("#projectionMetric")?.textContent || "";
+      const el = document.querySelector("#projectionMetric");
+      const metric = el?.textContent || "";
       const topActive = document.querySelector('button[data-view="top"]')?.classList.contains("active");
       const cameraView = document.querySelector("#modelCanvas")?.dataset.cameraView;
-      if (!document.body.classList.contains("busy") && metric.startsWith("top ") && topActive && cameraView === "top") {
+      if (!document.body.classList.contains("busy") && el?.dataset.view === "top" && metric.includes("detail") && topActive && cameraView === "top") {
         return { previous, selected, metric, topActive, cameraView };
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -370,9 +374,10 @@ async function main() {
     const waitForReady = async (view, algorithm = null) => {
       const deadline = Date.now() + 120000;
       while (Date.now() < deadline) {
-        const metric = document.querySelector("#projectionMetric")?.textContent || "";
+        const el = document.querySelector("#projectionMetric");
+        const metric = el?.textContent || "";
         const svg = document.querySelector("#projectionSvg");
-        if (!document.body.classList.contains("busy") && metric.startsWith(view + " ") &&
+        if (!document.body.classList.contains("busy") && el?.dataset.view === view && metric.includes("detail") &&
             (!algorithm || svg?.dataset.projectionAlgorithm === algorithm)) return;
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
@@ -385,18 +390,18 @@ async function main() {
     set("#fastCreaseAngleInput", "30");
     set("#outlineAlgoSelect", "fast-mesh-shadow");
     await waitForReady("front", "fast");
-    const detailAt30Degrees = document.querySelectorAll("#projectionSvg .detail").length;
+    const detailAt30Degrees = Number(document.querySelector("#projectionSvg").dataset.detailCount);
     set("#fastCreaseAngleInput", "10");
     const changedDeadline = Date.now() + 120000;
     while (Date.now() < changedDeadline) {
       if (!document.body.classList.contains("busy") &&
-          document.querySelectorAll("#projectionSvg .detail").length > detailAt30Degrees) break;
+          Number(document.querySelector("#projectionSvg").dataset.detailCount) > detailAt30Degrees) break;
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     const svg = document.querySelector("#projectionSvg");
     if (document.body.classList.contains("busy") || svg?.dataset.projectionAlgorithm !== "fast" ||
         svg?.dataset.outlineAlgorithm !== "fast-mesh-shadow" ||
-        document.querySelectorAll("#projectionSvg .detail").length <= detailAt30Degrees) {
+        Number(svg.dataset.detailCount) <= detailAt30Degrees) {
       throw new Error("Fast crease angle did not change the SOT-223 projection.");
     }
     const layerCounts = (mode) => {
@@ -410,7 +415,7 @@ async function main() {
       algorithm: svg.dataset.projectionAlgorithm,
       creaseAngleDegrees: document.querySelector("#fastCreaseAngleInput").value,
       detailAt30Degrees,
-      detailAt10Degrees: document.querySelectorAll("#projectionSvg .detail").length,
+      detailAt10Degrees: Number(svg.dataset.detailCount),
       model: document.querySelector("#modelSelect").value,
       view: document.querySelector('button[data-view="front"]').classList.contains("active") ? "front" : "other",
       outlineAlgorithm: document.querySelector("#outlineAlgoSelect").value,
@@ -424,6 +429,41 @@ async function main() {
     return result;
   })()`, true);
 
+  const curveModes = await evaluate(`(async () => {
+    const lineMode = document.querySelector("#lineModeSelect");
+    const arcTol = document.querySelector("#arcToleranceInput");
+    const svg = document.querySelector("#projectionSvg");
+    const waitReady = async (expectedMode) => {
+      const deadline = Date.now() + 120000;
+      while (Date.now() < deadline) {
+        if (!document.body.classList.contains("busy") && svg.dataset.lineMode === expectedMode) return;
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      }
+      throw new Error("Timed out waiting for C0 line mode " + expectedMode);
+    };
+    lineMode.value = "lines";
+    lineMode.dispatchEvent(new Event("change", { bubbles: true }));
+    await waitReady("lines");
+    const lines = {
+      mode: svg.dataset.lineMode,
+      arcTolDisabled: arcTol.disabled,
+      arcs: Number(svg.dataset.arcCount),
+      lines: Number(svg.dataset.lineCount),
+    };
+    lineMode.value = "curves";
+    lineMode.dispatchEvent(new Event("change", { bubbles: true }));
+    await waitReady("curves");
+    const curves = {
+      mode: svg.dataset.lineMode,
+      arcTolDisabled: arcTol.disabled,
+      telemetry: document.querySelector("#curveTelemetry").textContent,
+    };
+    lineMode.value = "arcs";
+    lineMode.dispatchEvent(new Event("change", { bubbles: true }));
+    await waitReady("arcs");
+    return { lines, curves, restoredMode: svg.dataset.lineMode };
+  })()`, true);
+
   const geometryReset = await evaluate(`(async () => {
     const set = (selector, value) => {
       const control = document.querySelector(selector);
@@ -433,7 +473,7 @@ async function main() {
     set("#outlineAlgoSelect", "mesh-shadow");
     set("#meshDeflectionModeSelect", "absolute");
     set("#linDeflInput", "0.25");
-    set("#angDeflInput", "0.2");
+    set("#angDeflInput", "15");
     set("#deflCoeffInput", "0.02");
     document.querySelector("#resetGeometryButton").click();
     const deadline = Date.now() + 120000;
@@ -481,9 +521,10 @@ async function main() {
   const trackball = await evaluate(`(async () => {
     const deadline = Date.now() + 30000;
     while (Date.now() < deadline) {
-      const metric = document.querySelector("#projectionMetric")?.textContent || "";
+      const el = document.querySelector("#projectionMetric");
+      const metric = el?.textContent || "";
       const cameraActive = document.querySelector('button[data-view="camera"]')?.classList.contains("active");
-      if (!document.body.classList.contains("busy") && cameraActive && metric.startsWith("camera ")) {
+      if (!document.body.classList.contains("busy") && cameraActive && el?.dataset.view === "camera" && metric.includes("detail")) {
         return { metric, cameraActive };
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -550,9 +591,10 @@ async function main() {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     while (Date.now() < deadline) {
-      const metric = document.querySelector("#projectionMetric")?.textContent || "";
+      const el = document.querySelector("#projectionMetric");
+      const metric = el?.textContent || "";
       const button = document.querySelector("#exportSvgButton");
-      if (!document.body.classList.contains("busy") && metric.startsWith("front ") && !button.disabled) {
+      if (!document.body.classList.contains("busy") && el?.dataset.view === "front" && metric.includes("detail") && !button.disabled) {
         return {
           selected: document.querySelector("#modelSelect")?.selectedOptions[0]?.textContent,
           metric,
@@ -582,6 +624,7 @@ async function main() {
     geometryControls,
     numericAutoProjection,
     fastSelection,
+    curveModes,
     geometryReset,
     axisPresets,
     modelSwitch,
@@ -638,15 +681,24 @@ def _assert_fast_selection(result: dict[str, Any]) -> None:
     assert selection["model"] == "sot223.stp"
     assert selection["view"] == "front"
     assert selection["outlineAlgorithm"] == "fast-mesh-shadow"
-    assert " detail " in selection["metric"]
-    assert " outline " in selection["metric"]
+    assert " detail," in selection["metric"]
+    assert " outline" in selection["metric"]
     assert selection["fastSettingsHidden"] is False
-    assert selection["detailOnly"]["detail"] > 0
+    assert selection["detailOnly"]["detail"] == 1
     assert selection["detailOnly"]["outline"] == 0
     assert selection["outlineOnly"]["detail"] == 0
-    assert selection["outlineOnly"]["outline"] > 0
-    assert selection["both"]["detail"] > 0
-    assert selection["both"]["outline"] > 0
+    assert selection["outlineOnly"]["outline"] == 1
+    assert selection["both"]["detail"] == 1
+    assert selection["both"]["outline"] == 1
+    curves = result["curveModes"]
+    assert curves["lines"]["mode"] == "lines"
+    assert curves["lines"]["arcTolDisabled"] is True
+    assert curves["lines"]["arcs"] == 0
+    assert curves["lines"]["lines"] > 0
+    assert curves["curves"]["mode"] == "curves"
+    assert curves["curves"]["arcTolDisabled"] is False
+    assert "paths" in curves["curves"]["telemetry"]
+    assert curves["restoredMode"] == "arcs"
 
 
 def _assert_hlr_site_result(result: dict[str, Any], exported_svg: str) -> None:
@@ -654,7 +706,8 @@ def _assert_hlr_site_result(result: dict[str, Any], exported_svg: str) -> None:
     assert result["initial"]["cameraActive"] is True
     assert result["initial"]["bothActive"] is True
     assert result["initial"]["outlineAlgorithm"] == "fast-mesh-shadow"
-    assert result["initial"]["projection"].startswith("camera ")
+    assert result["initial"]["projectionView"] == "camera"
+    assert result["initial"]["projection"].startswith("2D Projection · ")
     assert result["initial"]["lens"] == "orthographic"
     assert result["initial"]["canvasLens"] == "orthographic"
     assert result["initial"]["axes"] == {"top": "+y", "front": "+z"}
@@ -723,7 +776,7 @@ def _assert_hlr_site_result(result: dict[str, Any], exported_svg: str) -> None:
         "meshMode": "bbox-relative",
         "coefficient": "0.004",
         "linear": "0.01",
-        "angular": "0.5",
+        "angular": "28.65",
         "linearDisabled": True,
         "coefficientDisabled": False,
     }
@@ -732,14 +785,14 @@ def _assert_hlr_site_result(result: dict[str, Any], exported_svg: str) -> None:
     assert result["axisPresets"]["selected"]["topData"] == "+z"
     assert result["axisPresets"]["selected"]["frontData"] == "+x"
     assert result["axisPresets"]["selected"]["title"] == "Top: viewer +Z; page up -X."
-    assert result["axisPresets"]["selected"]["metric"].startswith("top ")
+    assert result["axisPresets"]["selected"]["metric"].startswith("2D Projection · ")
     assert result["axisPresets"]["restored"] == {"top": "+y", "front": "+z"}
     assert result["modelSwitch"]["previous"] != result["modelSwitch"]["selected"]
-    assert result["modelSwitch"]["metric"].startswith("top ")
+    assert result["modelSwitch"]["metric"].startswith("2D Projection · ")
     assert result["modelSwitch"]["topActive"] is True
     assert result["modelSwitch"]["cameraView"] == "top"
     assert result["trackball"]["cameraActive"] is True
-    assert result["trackball"]["metric"].startswith("camera ")
+    assert result["trackball"]["metric"].startswith("2D Projection · ")
     assert result["appearance"]["mode"] is True
     assert result["appearance"]["detail"] > 0
     assert result["appearance"]["outline"] > 0
@@ -750,7 +803,7 @@ def _assert_hlr_site_result(result: dict[str, Any], exported_svg: str) -> None:
     assert "stroke: #dc2626; stroke-width: 5px; stroke-dasharray: 1 12.5" in result["appearance"]["style"]
     assert "stroke: #7c3aed; stroke-width: 2px; stroke-dasharray: none" in result["appearance"]["style"]
     assert result["uploaded"]["selected"] == "upload-test.step (local)"
-    assert result["uploaded"]["metric"].startswith("front ")
+    assert result["uploaded"]["metric"].startswith("2D Projection · ")
     assert result["uploaded"]["options"] == 7
     assert result["uploaded"]["paths"] > 1
     assert result["filename"] == "upload-test-front-detail.svg"

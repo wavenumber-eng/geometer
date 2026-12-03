@@ -56,7 +56,7 @@ pub enum GeometerClientError {
     Protocol(String),
     #[error("Geometer process failed: {0}")]
     Process(String),
-    #[error("Geometer operation {operation} failed")]
+    #[error("{}", format_operation_error(operation, diagnostics))]
     Operation {
         operation: String,
         diagnostics: Vec<contracts::DiagnosticA0>,
@@ -71,6 +71,18 @@ pub enum GeometerClientError {
     Closed,
     #[error("Geometer static backend failed: {0}")]
     Static(String),
+}
+
+fn format_operation_error(operation: &str, diagnostics: &[contracts::DiagnosticA0]) -> String {
+    if diagnostics.is_empty() {
+        return format!("Geometer operation {operation} failed");
+    }
+    let summary = diagnostics
+        .iter()
+        .map(|diagnostic| format!("[{}] {}", diagnostic.code, diagnostic.message))
+        .collect::<Vec<_>>()
+        .join("; ");
+    format!("Geometer operation {operation} failed: {summary}")
 }
 
 #[derive(Clone, Debug)]

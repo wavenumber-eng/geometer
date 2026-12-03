@@ -1,4 +1,4 @@
-import { decodeMeshIllustrationGeometryB0Json, decodeOperationOutcomeA0Json, decodeOperationOutcomeB0Json, encodeHlrProjectionOptionsA0Json, encodeHlrProjectionResultB0Json, encodeMeshCollectionA0Json, encodeMeshHlrProjectionRequestB0Json, encodeMeshIllustrationGeometryRequestB0Json, encodeMeshIllustrationRequestB0Json, encodeModelBoundsOptionsA0Json, operationCatalog, } from "./generated/index.js";
+import { decodeMeshIllustrationGeometryB0Json, decodeOperationOutcomeA0Json, decodeOperationOutcomeB0Json, decodeOperationOutcomeC0Json, encodeHlrProjectionOptionsA0Json, encodeHlrProjectionResultB0Json, encodeMeshCollectionA0Json, encodeMeshHlrProjectionRequestB0Json, encodeMeshIllustrationGeometryRequestB0Json, encodeMeshIllustrationRequestB0Json, encodeModelBoundsOptionsA0Json, operationCatalog, } from "./generated/index.js";
 import { encodeIndexedTriangleMeshA0Packet, INDEXED_TRIANGLE_MESH_MEDIA_TYPE, } from "./indexed-mesh-packet-a0.js";
 import { STEP_MEDIA_TYPE, StepMediaTypeError, stepInputMatchesDeclaration, stepInputMediaType, } from "./step-media-type.js";
 export class GeometerWasmTransportError extends Error {
@@ -219,9 +219,11 @@ function executeOperation(module, catalog, operation, requestJson, attachments) 
         const jsonPointer = module._geometer_operation_result_json_data(resultPointer);
         const jsonSize = module._geometer_operation_result_json_size(resultPointer);
         const jsonBytes = copyBytes(module, jsonPointer, jsonSize, "response JSON");
-        const outcome = resultContractUsesB0(declaration.result_contract)
-            ? decodeOperationOutcomeB0Json(jsonBytes)
-            : decodeOperationOutcomeA0Json(jsonBytes);
+        const outcome = resultContractUsesC0(declaration.result_contract)
+            ? decodeOperationOutcomeC0Json(jsonBytes)
+            : resultContractUsesB0(declaration.result_contract)
+                ? decodeOperationOutcomeB0Json(jsonBytes)
+                : decodeOperationOutcomeA0Json(jsonBytes);
         const outputAttachments = copyResultAttachments(module, resultPointer, allocations);
         validateOutputAttachments(declaration, outputAttachments, outcome);
         return { attachments: outputAttachments, outcome };
@@ -265,6 +267,16 @@ function resultContractUsesB0(contract) {
         "geometry.mesh_illustration.result.b0",
         "geometry.mesh_illustration_geometry.result.b0",
         "geometry.hlr_projection.result.b0",
+    ]).has(contract);
+}
+function resultContractUsesC0(contract) {
+    return new Set([
+        "geometry.model_illustration.result.c0",
+        "geometry.model_illustration_geometry.result.c0",
+        "geometry.mesh_illustration.result.c0",
+        "geometry.mesh_illustration_geometry.result.c0",
+        "geometry.hlr_projection.result.c0",
+        "geometry.model_hlr_projection.result.c0",
     ]).has(contract);
 }
 function copyResultAttachments(module, resultPointer, allocations) {

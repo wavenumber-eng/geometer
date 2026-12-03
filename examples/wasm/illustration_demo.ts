@@ -1,11 +1,5 @@
+import type { MeshIllustrationGeometryC0 } from "@wavenumber/geometer";
 import {
-  decodeMeshIllustrationGeometryB0Json,
-  type MeshIllustrationGeometryB0,
-} from "@wavenumber/geometer";
-import {
-  type MeshIllustrationInput,
-  type MeshIllustrationMaterial,
-  type MeshIllustrationMesh,
   type MeshIllustrationScene,
   type MeshIllustrationStyle,
   type MeshIllustrationView,
@@ -22,33 +16,47 @@ import {
 import * as THREE from "three";
 import { TrackballControls } from "three/addons/controls/TrackballControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { PanelManager } from "./demo-tooling/panels.js";
 import {
   type CameraViewState,
+  type CurveSettings,
   colorFromHex,
   DEFAULT_SURFACE_MESH_KEY,
   DEMO_MODEL_ORDER,
   type DemoModel,
+  downloadBlob,
+  fetchArrayBuffer,
   formatBytes,
+  formatDecimal,
   formatMs,
   type HlrProjection,
   type IllustrationClipping,
   type IllustrationWorkerResponse,
+  type IllustrationWorkerTimings,
+  type LineMode,
   MESH_QUALITY_PRESETS,
   type MeshQualityId,
   type MeshSettings,
-  normalizeTuple,
   type OutputId,
+  sanitizeFileStem,
   surfaceMeshKey,
   type ViewId,
 } from "./illustration_demo_support.js";
 import {
+  buildNativeGeometrySvgElement,
+  type NativeDisplayOverrides,
   renderNativeGeometryCanvas,
-  renderNativeGeometrySvg,
+  serializeSvgElement,
+  summarizeNativeGeometryCurves,
 } from "./illustration_geometry_renderers.js";
 import {
+  applyPreviewLambertMaterials,
+  canvasHasContent,
+  computePreviewFitBounds,
   currentClipping,
-  currentModelIllustrationTransform,
   currentModelTransform,
+  meshInput,
+  namedView,
   wireClippingControls,
 } from "./illustration_request_geometry.js";
 
@@ -60,6 +68,8 @@ function required<T extends HTMLElement>(id: string): T {
 
 const els = {
   app: required<HTMLDivElement>("illustrationApp"),
+  workspace: required<HTMLElement>("illustrationWorkspace"),
+  settingsPanel: required<HTMLDivElement>("illustrationSettingsPanel"),
   stepInput: required<HTMLInputElement>("illustrationStepInput"),
   openButton: required<HTMLButtonElement>("illustrationOpenButton"),
   modelSelect: required<HTMLSelectElement>("illustrationModelSelect"),
@@ -89,12 +99,16 @@ const els = {
   clipSide: required<HTMLSelectElement>("illustrationClipSide"),
   clipPosition: required<HTMLInputElement>("illustrationClipPosition"),
   clipPositionValue: required<HTMLOutputElement>("illustrationClipPositionValue"),
+  lineMode: required<HTMLSelectElement>("illustrationLineMode"),
+  arcTolerance: required<HTMLInputElement>("illustrationArcTolerance"),
+  curveTelemetry: required<HTMLParagraphElement>("illustrationCurveTelemetry"),
   shading: required<HTMLSelectElement>("illustrationShading"),
   bands: required<HTMLInputElement>("illustrationBands"),
   bandsValue: required<HTMLOutputElement>("illustrationBandsValue"),
   ambient: required<HTMLInputElement>("illustrationAmbient"),
   ambientValue: required<HTMLOutputElement>("illustrationAmbientValue"),
   ambientOcclusion: required<HTMLInputElement>("illustrationAmbientOcclusion"),
+  aoControls: required<HTMLDivElement>("illustrationAoControls"),
   aoStrength: required<HTMLInputElement>("illustrationAoStrength"),
   aoStrengthValue: required<HTMLOutputElement>("illustrationAoStrengthValue"),
   aoRadius: required<HTMLInputElement>("illustrationAoRadius"),
@@ -132,15 +146,17 @@ const state: {
   model: DemoModel | null;
   root: THREE.Object3D | null;
   scene: MeshIllustrationScene | null;
-  nativeGeometry: MeshIllustrationGeometryB0 | null;
+  nativeGeometry: MeshIllustrationGeometryC0 | null;
+  nativeBaseOutlineWidth: number;
+  nativeSourceTriangles: number;
   style: MeshIllustrationStyle | null;
-  svg: string;
+  tsSvg: string;
   view: ViewId;
   output: OutputId;
   activeLoad: number;
-  renderTimer: number;
   worker: Worker | null;
   workerUrl: string;
+  workerCachedModels: Set<string>;
   workerRequest: number;
   pendingWorker: Map<
     number,
@@ -155,27 +171,31 @@ const state: {
   suppressCamera: boolean;
   prepareGeneration: number;
   prepareRequest: number;
-  lineworkRequest: number;
-  lineworkBusyRequest: number | null;
+  prepareInFlight: boolean;
+  pendingPrepareReason: string | null;
+  arcTolTimer: number;
   showHlrOutline: boolean;
   showHlrDetail: boolean;
   ambientOcclusion: ExperimentalAmbientOcclusionResult | null;
   ambientOcclusionKey: string;
   ambientOcclusionAbort: AbortController | null;
+  panelManager: PanelManager | null;
 } = {
   models: [],
   model: null,
   root: null,
   scene: null,
   nativeGeometry: null,
+  nativeBaseOutlineWidth: 0.006,
+  nativeSourceTriangles: 0,
   style: null,
-  svg: "",
+  tsSvg: "",
   view: "iso",
   output: "svg",
   activeLoad: 0,
-  renderTimer: 0,
   worker: null,
   workerUrl: "",
+  workerCachedModels: new Set(),
   workerRequest: 0,
   pendingWorker: new Map(),
   uploadedUrls: [],
@@ -184,13 +204,15 @@ const state: {
   suppressCamera: false,
   prepareGeneration: 0,
   prepareRequest: 0,
-  lineworkRequest: 0,
-  lineworkBusyRequest: null,
+  prepareInFlight: false,
+  pendingPrepareReason: null,
+  arcTolTimer: 0,
   showHlrOutline: true,
   showHlrDetail: true,
   ambientOcclusion: null,
   ambientOcclusionKey: "",
   ambientOcclusionAbort: null,
+  panelManager: null,
 };
 
 const renderer = new THREE.WebGLRenderer({
@@ -201,8 +223,6 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.setClearColor(0xffffff, 1);
-let fastCreaseLineworkTimer = 0;
-let styleIllustrationTimer = 0;
 
 const threeScene = new THREE.Scene();
 threeScene.background = new THREE.Color(0xffffff);
@@ -211,16 +231,15 @@ const controls = new TrackballControls(camera, renderer.domElement);
 controls.rotateSpeed = 1;
 controls.zoomSpeed = 1.2;
 controls.panSpeed = 0.3;
-// Camera inertia can continue changing the pose while an asynchronous STEP
-// remesh captures and restores it. The illustration lab favors deterministic
-// engineering views: the camera stops when pointer input stops.
 controls.staticMoving = true;
-threeScene.add(new THREE.HemisphereLight(0xffffff, 0xaeb7c0, 1.2));
-const threeKey = new THREE.DirectionalLight(0xffffff, 1.7);
+threeScene.add(new THREE.AmbientLight(0xffffff, 0.25));
+threeScene.add(new THREE.HemisphereLight(0xffffff, 0xd4dae0, 0.35));
+const threeKey = new THREE.DirectionalLight(0xffffff, 0.65);
+const threeCameraLight = new THREE.DirectionalLight(0xffffff, 0.85);
 const previewLightRight = new THREE.Vector3();
 const previewLightUp = new THREE.Vector3();
 const previewLightTowardViewer = new THREE.Vector3();
-threeScene.add(threeKey, threeKey.target);
+threeScene.add(threeKey, threeKey.target, threeCameraLight);
 const modelGroup = new THREE.Group();
 threeScene.add(modelGroup);
 const loader = new GLTFLoader();
@@ -257,32 +276,40 @@ function boundedNumberInput(
 function currentMeshSettings(): MeshSettings {
   return {
     linearDeflectionMm: boundedNumberInput(els.linearDeflection, 0.001, 10, 0.1),
-    angularDeflectionDegrees: boundedNumberInput(
-      els.angularDeflection,
-      1,
-      60,
-      (0.5 * 180) / Math.PI,
-    ),
+    angularDeflectionDegrees: boundedNumberInput(els.angularDeflection, 1, 60, 28.65),
     hlrDeflectionCoefficient: boundedNumberInput(els.hlrDeflection, 0.0001, 0.05, 0.004),
-    hlrAngularDeflectionDegrees: boundedNumberInput(
-      els.hlrAngularDeflection,
-      1,
-      60,
-      (0.5 * 180) / Math.PI,
-    ),
+    hlrAngularDeflectionDegrees: boundedNumberInput(els.hlrAngularDeflection, 1, 60, 28.65),
+  };
+}
+
+function currentCurveSettings(): CurveSettings {
+  const rawMode = els.lineMode.value;
+  const lineMode: LineMode = rawMode === "lines" || rawMode === "curves" ? rawMode : "arcs";
+  els.arcTolerance.disabled = lineMode === "lines";
+  return {
+    lineMode,
+    arcToleranceMm: boundedNumberInput(els.arcTolerance, 0.0001, 1, 0.005),
   };
 }
 
 function applyMeshSettings(settings: MeshSettings): void {
-  els.linearDeflection.value = String(settings.linearDeflectionMm);
-  els.angularDeflection.value = String(settings.angularDeflectionDegrees);
-  els.hlrDeflection.value = String(settings.hlrDeflectionCoefficient);
-  els.hlrAngularDeflection.value = String(settings.hlrAngularDeflectionDegrees);
+  els.linearDeflection.value = formatDecimal(settings.linearDeflectionMm, 4);
+  els.angularDeflection.value = formatDecimal(settings.angularDeflectionDegrees, 2);
+  els.hlrDeflection.value = formatDecimal(settings.hlrDeflectionCoefficient, 5);
+  els.hlrAngularDeflection.value = formatDecimal(settings.hlrAngularDeflectionDegrees, 2);
 }
 
-function updateMeshInfo(prefix = "Mesh controls ready"): void {
+function syncAoControls(): void {
+  const enabled = els.ambientOcclusion.checked && !els.ambientOcclusion.disabled;
+  els.aoControls.dataset.disabled = String(!enabled);
+  for (const control of [els.aoStrength, els.aoRadius, els.aoSamples, els.aoBands]) {
+    control.disabled = !enabled;
+  }
+}
+
+function updateMeshInfo(prefix = "STEP mesh"): void {
   const settings = currentMeshSettings();
-  els.meshInfo.textContent = `${prefix}: STEP ${settings.linearDeflectionMm} mm / ${settings.angularDeflectionDegrees.toFixed(2)} deg; HLR ${settings.hlrDeflectionCoefficient} bbox / ${settings.hlrAngularDeflectionDegrees.toFixed(2)} deg; no triangle-count cap.`;
+  els.meshInfo.textContent = `${prefix}: ${settings.linearDeflectionMm} mm / ${settings.angularDeflectionDegrees.toFixed(2)} deg`;
 }
 
 function currentStyle(): MeshIllustrationStyle {
@@ -324,6 +351,17 @@ function currentStyle(): MeshIllustrationStyle {
   } as MeshIllustrationStyle;
 }
 
+function currentDisplayOverrides(style: MeshIllustrationStyle): NativeDisplayOverrides {
+  const widthScale =
+    state.nativeBaseOutlineWidth > 0 ? style.outlineWidth / state.nativeBaseOutlineWidth : 1;
+  return {
+    background: style.background,
+    transparentBackground: style.transparentBackground,
+    outlineColor: style.outlineColor,
+    widthScale,
+  };
+}
+
 function ambientOcclusionSettings(): { samples: number; radiusFraction: number } {
   const radiusPercent = boundedNumberInput(els.aoRadius, 1, 60, 5);
   const samples = Math.max(
@@ -344,62 +382,63 @@ function ambientOcclusionCacheKey(model: DemoModel, settings: MeshSettings): str
   return `${model.cacheKey ?? model.name}|${surfaceMeshKey(settings)}|${ao.samples}|${ao.radiusFraction.toFixed(4)}`;
 }
 
-function scheduleFastCreaseUpdate(): void {
-  const crease = boundedNumberInput(els.fastCrease, 1, 80, 25);
-  els.fastCreaseValue.value = `${crease.toFixed(0)} deg`;
-  scheduleFastVectorLineworkUpdate();
+function usesNativeC0Path(model: DemoModel | null = state.model): boolean {
+  if (!model || (!model.step && !model.stepBuffer)) return false;
+  return !els.ambientOcclusion.checked || els.clipMode.value !== "off";
 }
 
-function scheduleFastVectorLineworkUpdate(): void {
-  const seamAngle = boundedNumberInput(els.fastSeamAngle, 0, 10, 1);
-  const seamDepth = boundedNumberInput(els.fastSeamDepth, 0, 0.01, 0.001);
-  els.fastSeamAngleValue.value = `${seamAngle.toFixed(1)} deg`;
-  els.fastSeamDepthValue.value = `${seamDepth.toFixed(4)} mm`;
-  cancelLazyHlrLinework();
-  window.clearTimeout(fastCreaseLineworkTimer);
-  fastCreaseLineworkTimer = window.setTimeout(() => {
-    fastCreaseLineworkTimer = 0;
-    if (!state.scene || !state.showHlrDetail) return;
-    if (state.nativeGeometry) {
-      prepareIllustration("fast linework").catch(showError);
-      return;
-    }
-    delete state.scene.detailSegments;
-    updateHlrVisibility().catch(showError);
-  }, 100);
-}
-
-function refreshStyle(): void {
-  window.clearTimeout(styleIllustrationTimer);
-  if (
-    state.root &&
-    state.model &&
-    (state.model.step || state.model.stepBuffer) &&
-    !els.ambientOcclusion.checked
-  ) {
-    styleIllustrationTimer = window.setTimeout(() => {
-      styleIllustrationTimer = 0;
-      prepareIllustration("style").catch(showError);
-    }, 120);
+function schedulePrepare(reason: string): void {
+  if (!state.root) return;
+  if (state.prepareInFlight) {
+    state.pendingPrepareReason = reason;
     return;
   }
-  redrawStyle();
+  drainPrepareQueue(reason).catch(showError);
+}
+
+async function drainPrepareQueue(initialReason: string): Promise<void> {
+  state.prepareInFlight = true;
+  let reason = initialReason;
+  try {
+    while (state.root) {
+      await runPrepareOnce(reason);
+      if (!state.pendingPrepareReason) break;
+      reason = state.pendingPrepareReason;
+      state.pendingPrepareReason = null;
+    }
+  } finally {
+    state.prepareInFlight = false;
+  }
+}
+
+function syncFastLineworkOutputs(): void {
+  const crease = boundedNumberInput(els.fastCrease, 1, 80, 25);
+  const seamAngle = boundedNumberInput(els.fastSeamAngle, 0, 10, 1);
+  const seamDepth = boundedNumberInput(els.fastSeamDepth, 0, 0.01, 0.001);
+  els.fastCreaseValue.value = `${crease.toFixed(0)} deg`;
+  els.fastSeamAngleValue.value = `${seamAngle.toFixed(1)} deg`;
+  els.fastSeamDepthValue.value = `${seamDepth.toFixed(4)} mm`;
+}
+
+function handleFastLineworkChange(): void {
+  syncFastLineworkOutputs();
+  if (!state.root || (!state.showHlrDetail && !state.showHlrOutline)) return;
+  schedulePrepare("linework");
+}
+
+function handleStyleRecompute(): void {
+  currentStyle();
+  if (state.root && usesNativeC0Path()) {
+    schedulePrepare("style");
+    return;
+  }
+  redrawCurrentOutput();
 }
 
 function activateButtons(container: HTMLElement, key: "view" | "output", value: string): void {
-  for (const button of Array.from(container.querySelectorAll<HTMLButtonElement>("button")))
+  for (const button of Array.from(container.querySelectorAll<HTMLButtonElement>("button"))) {
     button.classList.toggle("active", button.dataset[key] === value);
-}
-
-function assetUrl(path: string): string {
-  if (path.startsWith("data:") || path.startsWith("blob:")) return path;
-  return `/${path.split("/").map(encodeURIComponent).join("/")}`;
-}
-
-async function fetchArrayBuffer(path: string): Promise<ArrayBuffer> {
-  const response = await fetch(assetUrl(path));
-  if (!response.ok) throw new Error(`Asset fetch failed (${response.status}): ${path}`);
-  return response.arrayBuffer();
+  }
 }
 
 function clearModel(): void {
@@ -429,12 +468,14 @@ function resize(): void {
   camera.top = halfHeight;
   camera.bottom = -halfHeight;
   camera.updateProjectionMatrix();
+  updatePreviewLighting();
+  renderer.render(threeScene, camera);
 
   const outputRect = els.outputPane.getBoundingClientRect();
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
   els.illustrationCanvas.width = Math.max(1, Math.round(outputRect.width * ratio));
   els.illustrationCanvas.height = Math.max(1, Math.round(outputRect.height * ratio));
-  redrawStyle();
+  if (state.output === "canvas") redrawCurrentOutput();
 }
 
 function captureCameraView(): CameraViewState {
@@ -449,15 +490,9 @@ function captureCameraView(): CameraViewState {
 }
 
 function fitCamera(root: THREE.Object3D, preservedView?: CameraViewState): void {
-  root.updateMatrixWorld(true);
-  let bounds = new THREE.Box3().setFromObject(root);
-  const center = bounds.getCenter(new THREE.Vector3());
-  root.position.sub(center);
-  root.updateMatrixWorld(true);
-  bounds = new THREE.Box3().setFromObject(root);
-  const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-  const radius = Math.max(sphere.radius, 0.001);
-  camera.userData.halfHeight = preservedView?.halfHeight ?? radius * 1.12;
+  const modelRect = els.modelPane.getBoundingClientRect();
+  const { radius, halfHeight } = computePreviewFitBounds(root, modelRect.width, modelRect.height);
+  camera.userData.halfHeight = preservedView?.halfHeight ?? halfHeight;
   camera.near = Math.max(radius / 1000, 0.0001);
   camera.far = Math.max(radius * 20, 10);
   controls.minDistance = radius * 0.05;
@@ -470,17 +505,11 @@ function fitCamera(root: THREE.Object3D, preservedView?: CameraViewState): void 
     controls.target.copy(preservedView.target);
     camera.updateMatrixWorld(true);
   } else {
+    camera.zoom = 1;
     controls.target.set(0, 0, 0);
     moveCameraToView(state.view === "camera" ? "iso" : state.view);
   }
   resize();
-}
-
-function namedView(view: Exclude<ViewId, "camera">): MeshIllustrationView {
-  if (view === "top") return { direction: [0, 1, 0], up: [0, 0, -1] };
-  if (view === "front") return { direction: [0, 0, 1], up: [0, 1, 0] };
-  if (view === "right") return { direction: [1, 0, 0], up: [0, 1, 0] };
-  return { direction: normalizeTuple([1, 1, 1]), up: [0, 1, 0] };
 }
 
 function currentView(): MeshIllustrationView {
@@ -506,166 +535,132 @@ function moveCameraToView(viewId: Exclude<ViewId, "camera">): void {
   state.suppressCamera = false;
 }
 
-function materialColor(material: THREE.Material): MeshIllustrationMaterial {
-  const candidate = material as THREE.Material & { color?: THREE.Color; opacity?: number };
-  const color = candidate.color ?? new THREE.Color(0xb8bdc7);
-  const toSrgb = (value: number): number =>
-    value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055;
-  return {
-    ...(material.name ? { name: material.name } : {}),
-    // Three stores material colors in linear-sRGB; the generic illustration
-    // contract accepts sRGB so that file adapters and UI colors agree.
-    color: [toSrgb(color.r), toSrgb(color.g), toSrgb(color.b)],
-    opacity: Number.isFinite(candidate.opacity) ? candidate.opacity : 1,
-  };
-}
-
-function meshInput(root: THREE.Object3D): MeshIllustrationInput {
-  const meshes: MeshIllustrationMesh[] = [];
-  root.updateMatrixWorld(true);
-  let meshIndex = 0;
-  root.traverse((node) => {
-    if (!(node instanceof THREE.Mesh) || !node.visible) return;
-    const position = node.geometry.getAttribute("position");
-    if (!position || position.itemSize < 3) return;
-    const positions = new Float32Array(position.count * 3);
-    for (let index = 0; index < position.count; index += 1) {
-      positions[index * 3] = position.getX(index);
-      positions[index * 3 + 1] = position.getY(index);
-      positions[index * 3 + 2] = position.getZ(index);
-    }
-    const sourceNormal = node.geometry.getAttribute("normal");
-    let normals: Float32Array | undefined;
-    if (sourceNormal && sourceNormal.itemSize >= 3 && sourceNormal.count === position.count) {
-      normals = new Float32Array(sourceNormal.count * 3);
-      for (let index = 0; index < sourceNormal.count; index += 1) {
-        normals[index * 3] = sourceNormal.getX(index);
-        normals[index * 3 + 1] = sourceNormal.getY(index);
-        normals[index * 3 + 2] = sourceNormal.getZ(index);
-      }
-    }
-    const sourceIndex = node.geometry.getIndex();
-    let indices: Uint32Array | undefined;
-    if (sourceIndex) {
-      indices = new Uint32Array(sourceIndex.count);
-      for (let index = 0; index < sourceIndex.count; index += 1)
-        indices[index] = sourceIndex.getX(index);
-    }
-    const triangleCount = (indices?.length ?? positions.length / 3) / 3;
-    const triangleMaterialIndices = new Uint32Array(triangleCount);
-    for (const group of node.geometry.groups) {
-      const firstTriangle = Math.floor(group.start / 3);
-      const lastTriangle = Math.min(triangleCount, Math.ceil((group.start + group.count) / 3));
-      for (let index = firstTriangle; index < lastTriangle; index += 1)
-        triangleMaterialIndices[index] = group.materialIndex ?? 0;
-    }
-    const materialSlots = Array.isArray(node.material) ? node.material : [node.material];
-    meshes.push({
-      id: `${node.name || "mesh"}-${meshIndex++}`,
-      positions,
-      ...(normals ? { normals } : {}),
-      ...(indices ? { indices } : {}),
-      matrix: node.matrixWorld.elements.slice(),
-      materials: materialSlots.map(materialColor),
-      triangleMaterialIndices,
-      doubleSided: materialSlots.some((material) => material.side === THREE.DoubleSide),
-    });
-  });
-  if (meshes.length === 0) throw new Error("The loaded model contains no triangle meshes.");
-  return { meshes };
-}
-
-function drawSvg(svg: string): void {
+function drawSvgMarkup(svg: string): void {
   const parsed = new DOMParser().parseFromString(svg, "image/svg+xml");
   const error = parsed.querySelector("parsererror");
-  if (error)
+  if (error) {
     throw new Error(`Generated SVG failed to parse: ${error.textContent ?? "unknown error"}`);
+  }
   els.svgHost.replaceChildren(document.importNode(parsed.documentElement, true));
 }
 
-function fastVectorLineworkLabel(): string {
+function lineworkSummaryLabel(): string {
   const layers: string[] = [];
-  if (state.showHlrOutline) layers.push("FAST MESH-SHADOW");
-  if (state.showHlrDetail) layers.push("FAST DETAIL");
-  return layers.length > 0 ? layers.join(" + ") : "LINEWORK OFF";
+  if (state.showHlrOutline) layers.push("Outline");
+  if (state.showHlrDetail) layers.push("Detail");
+  return layers.length > 0 ? layers.join(" + ") : "No linework";
 }
 
-function redrawStyle(): void {
-  if (!state.scene) return;
+function redrawCurrentOutput(): void {
+  if (!state.nativeGeometry && !state.scene) return;
   const style = currentStyle();
   state.style = style;
+  els.svgHost.classList.toggle("hidden", state.output !== "svg");
+  els.illustrationCanvas.classList.toggle("hidden", state.output !== "canvas");
+  els.downloadSvg.disabled = false;
+  els.downloadStyle.disabled = false;
+  els.outputPane.dataset.output = state.output;
+  els.outputPane.dataset.shading = style.shading;
+  threeScene.background = new THREE.Color(style.background);
+  renderer.setClearColor(style.background, 1);
+
   if (state.nativeGeometry) {
-    const renderedSvg = renderNativeGeometrySvg(
-      state.nativeGeometry,
-      `${state.model?.name ?? "model"} ${state.view} illustration`,
-    );
-    state.svg = renderedSvg;
-    const svgBytes = new TextEncoder().encode(renderedSvg).byteLength;
-    drawSvg(renderedSvg);
-    const context = els.illustrationCanvas.getContext("2d");
-    if (!context) throw new Error("Canvas2D is unavailable.");
-    const commands = renderNativeGeometryCanvas(context, state.nativeGeometry);
-    const stats = state.nativeGeometry.stats;
-    els.counts.textContent = `${stats.triangles.toLocaleString()} front-facing triangles → ${stats.surface_draws.toLocaleString()} polygon regions/draws / ${stats.layered_surfaces.toLocaleString()} coplanar layers / SVG ${formatBytes(svgBytes)} / ${stats.details.toLocaleString()} HLR detail / ${stats.outlines.toLocaleString()} HLR outline segments / ${state.nativeGeometry.warnings.length} warnings`;
-    els.downloadSvg.disabled = false;
-    els.downloadStyle.disabled = false;
-    els.svgHost.classList.toggle("hidden", state.output !== "svg");
-    els.illustrationCanvas.classList.toggle("hidden", state.output !== "canvas");
-    els.outputPane.dataset.engine = "model-illustration-b0";
-    els.outputLabel.textContent =
-      state.output === "svg"
-        ? `MODEL ILLUSTRATION / C++ WASM CPU / SVG / ${fastVectorLineworkLabel()} / ${formatBytes(svgBytes)}`
-        : `MODEL ILLUSTRATION / C++ WASM CPU / CANVAS / ${fastVectorLineworkLabel()} / ${commands.toLocaleString()} DRAWS`;
-    els.outputPane.dataset.output = state.output;
-    els.outputPane.dataset.shading = style.shading;
+    const geometry = state.nativeGeometry;
+    const display = currentDisplayOverrides(style);
+    const title = `${state.model?.name ?? "model"} ${state.view} illustration`;
+    const stats = geometry.stats;
+    const curves = summarizeNativeGeometryCurves(geometry);
+    const curveText = `${curves.paths} paths · ${curves.lines} lines · ${curves.arcs} arcs · ${curves.beziers} beziers`;
+    els.curveTelemetry.textContent = curveText;
+    els.outputPane.dataset.engine = "mesh-illustration-c0";
+    els.outputPane.dataset.lineMode = els.lineMode.value;
+    els.outputPane.dataset.curvePaths = String(curves.paths);
+    els.outputPane.dataset.curveLines = String(curves.lines);
+    els.outputPane.dataset.curveArcs = String(curves.arcs);
+    els.outputPane.dataset.curveBeziers = String(curves.beziers);
     els.outputPane.dataset.canvasOutlines = String(stats.outlines + stats.details);
     els.outputPane.dataset.canvasDetails = String(stats.details);
     els.outputPane.dataset.visibleTriangles = String(stats.triangles);
     els.outputPane.dataset.surfaceDraws = String(stats.surface_draws);
     els.outputPane.dataset.layeredSurfaces = String(stats.layered_surfaces);
-    els.outputPane.dataset.svgBytes = String(svgBytes);
-    threeScene.background = new THREE.Color(style.background);
-    renderer.setClearColor(style.background, 1);
+
+    if (state.output === "svg") {
+      const svgElement = buildNativeGeometrySvgElement(geometry, title, display);
+      els.svgHost.replaceChildren(svgElement);
+      const svgBytes = svgElement.outerHTML.length;
+      els.outputPane.dataset.svgBytes = String(svgBytes);
+      els.outputLabel.textContent = `SVG · ${lineworkSummaryLabel()} · ${formatBytes(svgBytes)}`;
+      els.counts.textContent = `${stats.triangles.toLocaleString()} tris → ${stats.surface_draws.toLocaleString()} regions · ${stats.layered_surfaces.toLocaleString()} coplanar · ${curveText} · SVG ${formatBytes(svgBytes)}`;
+    } else {
+      const context = els.illustrationCanvas.getContext("2d");
+      if (!context) throw new Error("Canvas2D is unavailable.");
+      const commands = renderNativeGeometryCanvas(context, geometry, display);
+      els.outputLabel.textContent = `Canvas · ${lineworkSummaryLabel()} · ${commands.toLocaleString()} draws`;
+      els.counts.textContent = `${stats.triangles.toLocaleString()} tris → ${stats.surface_draws.toLocaleString()} regions · ${stats.layered_surfaces.toLocaleString()} coplanar · ${curveText}`;
+    }
     return;
   }
-  const rendered = renderMeshIllustrationSvg(
-    state.scene,
-    style,
-    `${state.model?.name ?? "model"} ${state.view} illustration`,
-  );
-  state.svg = rendered.svg;
-  const svgBytes = new TextEncoder().encode(rendered.svg).byteLength;
-  drawSvg(rendered.svg);
-  const context = els.illustrationCanvas.getContext("2d");
-  if (!context) throw new Error("Canvas2D is unavailable.");
-  const canvasStats = renderMeshIllustrationCanvas(context, state.scene, style);
-  els.counts.textContent = `${rendered.stats.triangles.toLocaleString()} front-facing triangles → ${rendered.stats.surfaceDraws.toLocaleString()} polygon regions/draws / ${rendered.stats.layeredSurfaces.toLocaleString()} coplanar layers / SVG ${formatBytes(svgBytes)} / ${rendered.stats.details.toLocaleString()} HLR detail / ${rendered.stats.outlines.toLocaleString()} HLR outline segments / ${state.scene.warnings.length} warnings`;
-  els.downloadSvg.disabled = false;
-  els.downloadStyle.disabled = false;
-  els.svgHost.classList.toggle("hidden", state.output !== "svg");
-  els.illustrationCanvas.classList.toggle("hidden", state.output !== "canvas");
-  els.outputPane.dataset.engine = "fast-vector";
-  els.outputLabel.textContent =
-    state.output === "svg"
-      ? `FAST VECTOR / C++ WASM CPU / SVG / ${fastVectorLineworkLabel()} / ${formatBytes(svgBytes)}`
-      : `FAST VECTOR / C++ WASM CPU / CANVAS / ${fastVectorLineworkLabel()} / ${canvasStats.commands.toLocaleString()} DRAWS`;
-  els.outputPane.dataset.output = state.output;
-  els.outputPane.dataset.shading = style.shading;
-  els.outputPane.dataset.canvasOutlines = String(canvasStats.outlines + canvasStats.details);
-  els.outputPane.dataset.canvasDetails = String(canvasStats.details);
-  els.outputPane.dataset.visibleTriangles = String(canvasStats.triangles);
-  els.outputPane.dataset.surfaceDraws = String(canvasStats.surfaceDraws);
-  els.outputPane.dataset.layeredSurfaces = String(canvasStats.layeredSurfaces);
-  els.outputPane.dataset.svgBytes = String(svgBytes);
-  threeScene.background = new THREE.Color(style.background);
-  renderer.setClearColor(style.background, 1);
+
+  if (!state.scene) return;
+  const title = `${state.model?.name ?? "model"} ${state.view} illustration`;
+  els.outputPane.dataset.engine = "mesh-illustration-ts";
+  if (state.output === "svg") {
+    const rendered = renderMeshIllustrationSvg(state.scene, style, title);
+    state.tsSvg = rendered.svg;
+    const svgBytes = new TextEncoder().encode(rendered.svg).byteLength;
+    drawSvgMarkup(rendered.svg);
+    els.outputLabel.textContent = `SVG · ${lineworkSummaryLabel()} · ${formatBytes(svgBytes)}`;
+    els.counts.textContent = `${rendered.stats.triangles.toLocaleString()} tris → ${rendered.stats.surfaceDraws.toLocaleString()} regions · ${rendered.stats.layeredSurfaces.toLocaleString()} coplanar · SVG ${formatBytes(svgBytes)}`;
+    els.outputPane.dataset.canvasOutlines = String(
+      rendered.stats.outlines + rendered.stats.details,
+    );
+    els.outputPane.dataset.canvasDetails = String(rendered.stats.details);
+    els.outputPane.dataset.visibleTriangles = String(rendered.stats.triangles);
+    els.outputPane.dataset.surfaceDraws = String(rendered.stats.surfaceDraws);
+    els.outputPane.dataset.layeredSurfaces = String(rendered.stats.layeredSurfaces);
+    els.outputPane.dataset.svgBytes = String(svgBytes);
+  } else {
+    const context = els.illustrationCanvas.getContext("2d");
+    if (!context) throw new Error("Canvas2D is unavailable.");
+    const canvasStats = renderMeshIllustrationCanvas(context, state.scene, style);
+    els.outputLabel.textContent = `Canvas · ${lineworkSummaryLabel()} · ${canvasStats.commands.toLocaleString()} draws`;
+    els.counts.textContent = `${canvasStats.triangles.toLocaleString()} tris → ${canvasStats.surfaceDraws.toLocaleString()} regions · ${canvasStats.layeredSurfaces.toLocaleString()} coplanar`;
+    els.outputPane.dataset.canvasOutlines = String(canvasStats.outlines + canvasStats.details);
+    els.outputPane.dataset.canvasDetails = String(canvasStats.details);
+    els.outputPane.dataset.visibleTriangles = String(canvasStats.triangles);
+    els.outputPane.dataset.surfaceDraws = String(canvasStats.surfaceDraws);
+    els.outputPane.dataset.layeredSurfaces = String(canvasStats.layeredSurfaces);
+  }
 }
 
-function cancelLazyHlrLinework(): void {
-  state.lineworkRequest += 1;
-  if (state.lineworkBusyRequest === null) return;
-  state.lineworkBusyRequest = null;
-  setBusy(null);
+function exportSvgString(): string {
+  if (state.nativeGeometry) {
+    const style = currentStyle();
+    const title = `${state.model?.name ?? "model"} ${state.view} illustration`;
+    const svgElement =
+      state.output === "svg"
+        ? (els.svgHost.querySelector("svg") ??
+          buildNativeGeometrySvgElement(
+            state.nativeGeometry,
+            title,
+            currentDisplayOverrides(style),
+          ))
+        : buildNativeGeometrySvgElement(
+            state.nativeGeometry,
+            title,
+            currentDisplayOverrides(style),
+          );
+    return serializeSvgElement(svgElement);
+  }
+  if (state.scene) {
+    if (state.output === "svg" && state.tsSvg) return state.tsSvg;
+    return renderMeshIllustrationSvg(
+      state.scene,
+      currentStyle(),
+      `${state.model?.name ?? "model"} ${state.view} illustration`,
+    ).svg;
+  }
+  return "";
 }
 
 function syncHlrControls(): void {
@@ -673,42 +668,119 @@ function syncHlrControls(): void {
   els.hlrDetail.checked = state.showHlrDetail;
 }
 
-async function prepareIllustration(reason: string): Promise<void> {
+function recordViewportDatasets(
+  view: MeshIllustrationView,
+  triangles: number,
+  meshSettings: MeshSettings,
+  clipping: IllustrationClipping | undefined,
+): void {
+  els.outputPane.dataset.view = state.view;
+  els.outputPane.dataset.direction = view.direction.map((value) => value.toFixed(6)).join(",");
+  els.outputPane.dataset.triangles = String(triangles);
+  els.outputPane.dataset.meshKey = surfaceMeshKey(meshSettings);
+  els.outputPane.dataset.cameraPosition = camera.position
+    .toArray()
+    .map((value) => value.toFixed(9))
+    .join(",");
+  els.outputPane.dataset.cameraTarget = controls.target
+    .toArray()
+    .map((value) => value.toFixed(9))
+    .join(",");
+  els.outputPane.dataset.cameraZoom = camera.zoom.toFixed(9);
+  els.outputPane.dataset.cameraHalfHeight = Number(camera.userData.halfHeight ?? 1).toFixed(9);
+  els.outputPane.dataset.prepareGeneration = String(state.prepareGeneration);
+  els.outputPane.dataset.clipping = clipping ? els.clipMode.value : "off";
+  els.outputPane.dataset.clipSide = clipping ? els.clipSide.value : "none";
+  els.outputPane.dataset.clipDistanceMm = clipping
+    ? String(clipping.planes[0]?.distance_mm ?? 0)
+    : "";
+  if (state.showHlrDetail) {
+    els.outputPane.dataset.fastVectorCrease = els.fastCrease.value;
+    els.outputPane.dataset.fastVectorCoplanarSeams = String(els.fastCoplanarSeams.checked);
+  }
+}
+
+async function runPrepareOnce(reason: string): Promise<void> {
   const root = state.root;
   const model = state.model;
-  if (!root) return;
+  if (!root || !model) return;
+  const loadId = state.activeLoad;
   const requestId = ++state.prepareRequest;
   cancelAmbientOcclusion();
-  cancelLazyHlrLinework();
   syncHlrControls();
   const started = performance.now();
-  setBusy(`Preparing ${reason} illustration...`, "indicator");
-  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  setBusy(`Updating ${reason}...`, "indicator");
+
   try {
-    const input = meshInput(root);
     const view = currentView();
     const clipping = currentClipping(root, view, els);
+    syncAoControls();
     const meshSettings = currentMeshSettings();
+    const curves = currentCurveSettings();
+    const style = currentStyle();
+
+    if (usesNativeC0Path(model)) {
+      els.outputPane.dataset.ambientOcclusion = "false";
+      delete els.outputPane.dataset.ambientOcclusionSamples;
+      delete els.outputPane.dataset.ambientOcclusionRadius;
+      delete els.outputPane.dataset.ambientOcclusionCached;
+
+      const native = await loadMeshIllustrationC0(model, view, style, curves, clipping);
+      if (
+        loadId !== state.activeLoad ||
+        requestId !== state.prepareRequest ||
+        state.root !== root
+      ) {
+        return;
+      }
+      if (state.pendingPrepareReason !== null) return;
+
+      state.scene = null;
+      state.nativeGeometry = native.geometry;
+      state.nativeBaseOutlineWidth = style.outlineWidth;
+      state.nativeSourceTriangles = native.sourceTriangles;
+      state.prepareGeneration += 1;
+      recordViewportDatasets(view, native.sourceTriangles, meshSettings, clipping);
+      redrawCurrentOutput();
+
+      const elapsed = performance.now() - started;
+      const t = native.timings;
+      const cacheTag =
+        t.meshCached && t.hlrCached
+          ? "mesh+hlr cache"
+          : t.meshCached
+            ? "mesh cache"
+            : `mesh ${formatMs(t.tessellateMs ?? 0)}`;
+      els.timing.textContent = `${formatMs(elapsed)} · ${cacheTag} · Render ${formatMs(t.illustrationMs ?? 0)} · ${native.sourceTriangles.toLocaleString()} tris`;
+      setStatus(`${model.name} · ${state.view} · ${state.output.toUpperCase()}`);
+      await validateIfRequested(loadId, requestId);
+      return;
+    }
+
+    // Fallback TS path: Experimental AO or GLB-only model without STEP.
+    const input = meshInput(root);
     let prepared = prepareMeshIllustration(input, view, { weldTolerance: 1e-5 });
-    let nativeGeometry: MeshIllustrationGeometryB0 | null = null;
-    let nativeIllustrationMs = 0;
     let aoMs = 0;
     let aoCached = true;
-    if (els.ambientOcclusion.checked && model) {
+    if (els.ambientOcclusion.checked) {
       const aoKey = ambientOcclusionCacheKey(model, meshSettings);
       if (!state.ambientOcclusion || state.ambientOcclusionKey !== aoKey) {
         const ao = ambientOcclusionSettings();
         const controller = new AbortController();
         state.ambientOcclusionAbort = controller;
-        setBusy(`Computing experimental ambient occlusion for ${model.name}...`, "indicator");
         const result = await prepareExperimentalAmbientOcclusion(input, {
           samples: ao.samples,
           radiusFraction: ao.radiusFraction,
           maxTriangles: 100_000,
           signal: controller.signal,
         });
-        if (requestId !== state.prepareRequest || state.root !== root || state.model !== model)
+        if (
+          loadId !== state.activeLoad ||
+          requestId !== state.prepareRequest ||
+          state.root !== root
+        ) {
           return;
+        }
         state.ambientOcclusion = result;
         state.ambientOcclusionKey = aoKey;
         state.ambientOcclusionAbort = null;
@@ -728,33 +800,10 @@ async function prepareIllustration(reason: string): Promise<void> {
         state.ambientOcclusion.stats.meanAccessibility.toFixed(6);
     } else {
       els.outputPane.dataset.ambientOcclusion = "false";
-      delete els.outputPane.dataset.ambientOcclusionSamples;
-      delete els.outputPane.dataset.ambientOcclusionRadius;
-      delete els.outputPane.dataset.ambientOcclusionCached;
     }
+
     let hlrMs = 0;
-    if (
-      model &&
-      (model.step || model.stepBuffer) &&
-      (!els.ambientOcclusion.checked || clipping !== undefined)
-    ) {
-      setBusy(`Illustrating ${model.name} with Geometer...`, "indicator");
-      const native = await loadModelIllustration(
-        model,
-        view,
-        currentModelIllustrationTransform(root),
-        clipping,
-      );
-      nativeGeometry = native.geometry;
-      nativeIllustrationMs = native.illustrationMs;
-    }
-    if (
-      !nativeGeometry &&
-      (state.showHlrOutline || state.showHlrDetail) &&
-      model &&
-      (model.step || model.stepBuffer)
-    ) {
-      setBusy(`Tracing ${model.name} with Geometer HLR...`, "indicator");
+    if ((state.showHlrOutline || state.showHlrDetail) && (model.step || model.stepBuffer)) {
       const linework = await loadHlrLinework(model, view, currentModelTransform(root));
       hlrMs = linework.hlrMs;
       prepared = {
@@ -763,120 +812,30 @@ async function prepareIllustration(reason: string): Promise<void> {
         detailSegments: linework.detailSegments,
       };
     }
-    if (requestId !== state.prepareRequest || state.root !== root || state.model !== model) return;
-    cancelLazyHlrLinework();
-    state.scene = prepared;
-    state.nativeGeometry = nativeGeometry;
-    state.prepareGeneration += 1;
-    els.outputPane.dataset.view = state.view;
-    els.outputPane.dataset.direction = state.scene.view.direction
-      .map((value) => value.toFixed(6))
-      .join(",");
-    els.outputPane.dataset.triangles = String(state.scene.stats.projectedTriangles);
-    els.outputPane.dataset.meshKey = surfaceMeshKey(meshSettings);
-    els.outputPane.dataset.cameraPosition = camera.position
-      .toArray()
-      .map((value) => value.toFixed(9))
-      .join(",");
-    els.outputPane.dataset.cameraTarget = controls.target
-      .toArray()
-      .map((value) => value.toFixed(9))
-      .join(",");
-    els.outputPane.dataset.cameraZoom = camera.zoom.toFixed(9);
-    els.outputPane.dataset.cameraHalfHeight = Number(camera.userData.halfHeight ?? 1).toFixed(9);
-    els.outputPane.dataset.prepareGeneration = String(state.prepareGeneration);
-    els.outputPane.dataset.clipping = clipping ? els.clipMode.value : "off";
-    els.outputPane.dataset.clipSide = clipping ? els.clipSide.value : "none";
-    els.outputPane.dataset.clipDistanceMm = clipping
-      ? String(clipping.planes[0]?.distance_mm ?? 0)
-      : "";
-    if (state.showHlrDetail) {
-      els.outputPane.dataset.fastVectorCrease = els.fastCrease.value;
-      els.outputPane.dataset.fastVectorCoplanarSeams = String(els.fastCoplanarSeams.checked);
+    if (loadId !== state.activeLoad || requestId !== state.prepareRequest || state.root !== root) {
+      return;
     }
-    redrawStyle();
+    if (state.pendingPrepareReason !== null) return;
+
+    state.nativeGeometry = null;
+    state.scene = prepared;
+    state.prepareGeneration += 1;
+    recordViewportDatasets(view, prepared.stats.projectedTriangles, meshSettings, clipping);
+    redrawCurrentOutput();
     const elapsed = performance.now() - started;
     const aoTiming = els.ambientOcclusion.checked
-      ? ` / AO ${aoMs > 0 ? formatMs(aoMs) : "cached"}`
+      ? ` · AO ${aoMs > 0 ? formatMs(aoMs) : "cached"}`
       : "";
-    const nativeTiming = nativeGeometry
-      ? ` / model illustration ${formatMs(nativeIllustrationMs)}`
-      : ` / HLR ${formatMs(hlrMs)}`;
-    els.timing.textContent = `prepare ${formatMs(elapsed)}${nativeTiming}${aoTiming} / ${state.scene.stats.sourceTriangles.toLocaleString()} triangles`;
-    setStatus(
-      `${state.model?.name ?? "Model"} / ${state.view} / ${state.output.toUpperCase()} ready`,
-    );
-    await validateIfRequested();
+    els.timing.textContent = `${formatMs(elapsed)} · HLR ${formatMs(hlrMs)}${aoTiming} · ${prepared.stats.sourceTriangles.toLocaleString()} tris`;
+    setStatus(`${model.name} · ${state.view} · ${state.output.toUpperCase()}`);
+    await validateIfRequested(loadId, requestId);
   } catch (error) {
-    if (requestId !== state.prepareRequest || state.root !== root || state.model !== model) return;
-    throw error;
-  } finally {
-    if (requestId === state.prepareRequest) setBusy(null);
-  }
-}
-
-async function updateHlrVisibility(): Promise<void> {
-  const scene = state.scene;
-  const model = state.model;
-  const root = state.root;
-  if (!scene) return;
-  if (state.nativeGeometry && root) {
-    await prepareIllustration("linework");
-    return;
-  }
-  if (!state.showHlrOutline && !state.showHlrDetail) {
-    cancelLazyHlrLinework();
-    redrawStyle();
-    return;
-  }
-  if (scene.outlineSegments !== undefined && scene.detailSegments !== undefined) {
-    cancelLazyHlrLinework();
-    redrawStyle();
-    return;
-  }
-  if (!model || !root || (!model.step && !model.stepBuffer)) {
-    cancelLazyHlrLinework();
-    redrawStyle();
-    return;
-  }
-
-  cancelLazyHlrLinework();
-  const requestId = state.lineworkRequest;
-  state.lineworkBusyRequest = requestId;
-  setBusy(`Tracing ${model.name} with Geometer HLR...`, "indicator");
-  try {
-    const view: MeshIllustrationView = {
-      direction: scene.view.direction,
-      up: scene.view.up,
-      mirrorX: scene.view.mirrorX,
-    };
-    const linework = await loadHlrLinework(model, view, currentModelTransform(root));
-    if (
-      requestId !== state.lineworkRequest ||
-      state.scene !== scene ||
-      state.model !== model ||
-      state.root !== root
-    )
+    if (loadId !== state.activeLoad || requestId !== state.prepareRequest || state.root !== root) {
       return;
-    scene.outlineSegments = linework.outlineSegments;
-    scene.detailSegments = linework.detailSegments;
-    if (state.showHlrDetail) {
-      els.outputPane.dataset.fastVectorCrease = els.fastCrease.value;
-      els.outputPane.dataset.fastVectorCoplanarSeams = String(els.fastCoplanarSeams.checked);
     }
-    redrawStyle();
-  } catch (error) {
-    if (
-      requestId !== state.lineworkRequest ||
-      state.scene !== scene ||
-      state.model !== model ||
-      state.root !== root
-    )
-      return;
     throw error;
   } finally {
-    if (state.lineworkBusyRequest === requestId) {
-      state.lineworkBusyRequest = null;
+    if (requestId === state.prepareRequest && state.pendingPrepareReason === null) {
       setBusy(null);
     }
   }
@@ -886,10 +845,7 @@ function scheduleCameraIllustration(): void {
   if (state.suppressCamera || !state.root) return;
   state.view = "camera";
   activateButtons(els.viewButtons, "view", state.view);
-  window.clearTimeout(state.renderTimer);
-  state.renderTimer = window.setTimeout(() => {
-    prepareIllustration("camera").catch(showError);
-  }, 180);
+  schedulePrepare("camera");
 }
 
 function updatePreviewLighting(): void {
@@ -903,6 +859,7 @@ function updatePreviewLighting(): void {
     .addScaledVector(previewLightUp, scale * 1.1)
     .addScaledVector(previewLightRight, scale * 0.65);
   threeKey.target.position.copy(controls.target);
+  threeCameraLight.position.copy(camera.position);
 }
 
 function renderLoop(): void {
@@ -932,8 +889,9 @@ async function modelGlbBuffer(model: DemoModel): Promise<{
     model.glbMeshKey = "fixed-glb";
     return { buffer, meshMs: 0, source: "fixed-glb" };
   }
-  if (model.glbBuffer && model.glbMeshKey === meshKey)
+  if (model.glbBuffer && model.glbMeshKey === meshKey) {
     return { buffer: model.glbBuffer, meshMs: 0, source: "cached" };
+  }
   if (!model.local && model.glb && meshKey === DEFAULT_SURFACE_MESH_KEY) {
     const buffer = await fetchArrayBuffer(model.glb);
     model.glbBuffer = buffer;
@@ -941,8 +899,9 @@ async function modelGlbBuffer(model: DemoModel): Promise<{
     model.glbBytes = buffer.byteLength;
     return { buffer, meshMs: 0, source: "prebuilt" };
   }
-  const source = await modelStepBuffer(model);
-  const converted = await convertStep(source.slice(0), settings);
+  const modelKey = model.cacheKey ?? model.name;
+  const source = state.workerCachedModels.has(modelKey) ? null : await modelStepBuffer(model);
+  const converted = await convertStep(modelKey, source, settings);
   model.glbBuffer = converted.buffer;
   model.glbMeshKey = meshKey;
   model.glbBytes = converted.buffer.byteLength;
@@ -956,8 +915,7 @@ async function selectModel(
   const preservedView = options.preserveCamera && state.root ? captureCameraView() : undefined;
   const loadId = ++state.activeLoad;
   state.prepareRequest += 1;
-  cancelLazyHlrLinework();
-  window.clearTimeout(state.renderTimer);
+  state.pendingPrepareReason = null;
   state.model = model;
   state.scene = null;
   state.nativeGeometry = null;
@@ -969,8 +927,9 @@ async function selectModel(
     els.angularDeflection,
     els.hlrDeflection,
     els.hlrAngularDeflection,
-  ])
+  ]) {
     control.disabled = !stepBacked;
+  }
   els.downloadSvg.disabled = true;
   els.modelSelect.value = model.cacheKey ?? model.name;
   setBusy(`Loading ${model.name}...`);
@@ -982,22 +941,24 @@ async function selectModel(
     if (loadId !== state.activeLoad) return;
     const root = await loadGlb(buffer.slice(0));
     if (loadId !== state.activeLoad) return;
+    applyPreviewLambertMaterials(root);
     clearModel();
     modelGroup.add(root);
     state.root = root;
     fitCamera(root, preservedView);
-    await prepareIllustration("mesh");
+    await drainPrepareQueue("mesh");
+    if (loadId !== state.activeLoad) return;
     const elapsed = performance.now() - started;
     const sourceLabel =
       meshResult.source === "fixed-glb"
         ? "fixed GLB"
         : meshResult.source === "prebuilt"
-          ? "balanced GLB"
+          ? "GLB"
           : meshResult.source === "cached"
-            ? "cached mesh"
-            : `STEP mesh ${formatMs(meshResult.meshMs)}`;
-    els.timing.textContent = `${sourceLabel} / ${formatBytes(buffer.byteLength)} / total ${formatMs(elapsed)}`;
-    updateMeshInfo(meshResult.source === "fixed-glb" ? "Source GLB is fixed" : "STEP mesh active");
+            ? "cached GLB"
+            : `STEP→GLB ${formatMs(meshResult.meshMs)}`;
+    els.timing.textContent = `${sourceLabel} · ${formatBytes(buffer.byteLength)} · ${formatMs(elapsed)}`;
+    updateMeshInfo(meshResult.source === "fixed-glb" ? "Fixed GLB" : "STEP mesh");
   } catch (error) {
     showError(error);
   } finally {
@@ -1008,15 +969,17 @@ async function selectModel(
 function workerUrl(): string {
   const embedded = window.GeometerIllustrationEmbedded;
   if (!embedded) return "/examples/wasm/illustration_step_worker.js";
-  if (!state.workerUrl)
+  if (!state.workerUrl) {
     state.workerUrl = URL.createObjectURL(
       new Blob([embedded.workerSource], { type: "text/javascript" }),
     );
+  }
   return state.workerUrl;
 }
 
 function stepWorker(): Worker {
   if (state.worker) return state.worker;
+  state.workerCachedModels.clear();
   const worker = new Worker(workerUrl());
   worker.onmessage = (event: MessageEvent) => {
     const data = event.data as IllustrationWorkerResponse;
@@ -1029,6 +992,7 @@ function stepWorker(): Worker {
   const failWorker = (error: Error): void => {
     for (const pending of state.pendingWorker.values()) pending.reject(error);
     state.pendingWorker.clear();
+    state.workerCachedModels.clear();
     worker.terminate();
     if (state.worker === worker) state.worker = null;
     showError(error);
@@ -1042,15 +1006,31 @@ function stepWorker(): Worker {
   return worker;
 }
 
+function markWorkerModelCached(modelKey: string): void {
+  if (!modelKey) return;
+  state.workerCachedModels.delete(modelKey);
+  state.workerCachedModels.add(modelKey);
+  while (state.workerCachedModels.size > 10) {
+    const oldest = state.workerCachedModels.values().next().value;
+    if (oldest === undefined) break;
+    state.workerCachedModels.delete(oldest);
+  }
+}
+
 function runStepWorker(
   message: Record<string, unknown>,
-  stepBuffer: ArrayBuffer,
+  stepBuffer: ArrayBuffer | null,
 ): Promise<IllustrationWorkerResponse> {
   const id = ++state.workerRequest;
   return new Promise((resolve, reject) => {
     state.pendingWorker.set(id, { resolve, reject });
     try {
-      stepWorker().postMessage({ id, ...message, stepBuffer }, [stepBuffer]);
+      if (stepBuffer) {
+        const transfer = stepBuffer.slice(0);
+        stepWorker().postMessage({ id, ...message, stepBuffer: transfer }, [transfer]);
+      } else {
+        stepWorker().postMessage({ id, ...message, stepBuffer: null });
+      }
     } catch (error) {
       state.pendingWorker.delete(id);
       reject(error instanceof Error ? error : new Error(String(error)));
@@ -1059,12 +1039,14 @@ function runStepWorker(
 }
 
 async function convertStep(
-  stepBuffer: ArrayBuffer,
+  modelKey: string,
+  stepBuffer: ArrayBuffer | null,
   settings: MeshSettings = currentMeshSettings(),
 ): Promise<{ buffer: ArrayBuffer; glbMs: number }> {
   const result = await runStepWorker(
     {
       operation: "step-to-glb",
+      modelKey,
       meshOptions: {
         linearDeflectionMm: settings.linearDeflectionMm,
         angularDeflectionRad: (settings.angularDeflectionDegrees * Math.PI) / 180,
@@ -1072,30 +1054,38 @@ async function convertStep(
     },
     stepBuffer,
   );
+  markWorkerModelCached(modelKey);
   if (!result.glbBuffer) throw new Error("STEP conversion Worker returned no GLB data.");
   return { buffer: result.glbBuffer, glbMs: result.timings?.glbMs ?? 0 };
 }
 
 async function modelStepBuffer(model: DemoModel): Promise<ArrayBuffer> {
   if (model.stepBuffer) return model.stepBuffer;
-  if (!model.step) throw new Error(`${model.name} has no STEP source for HLR linework.`);
+  if (!model.step) throw new Error(`${model.name} has no STEP source.`);
   model.stepBuffer = await fetchArrayBuffer(model.step);
   return model.stepBuffer;
 }
 
-async function loadModelIllustration(
+async function loadMeshIllustrationC0(
   model: DemoModel,
   view: MeshIllustrationView,
-  modelTransform: number[],
+  style: MeshIllustrationStyle,
+  curves: CurveSettings,
   clipping?: IllustrationClipping,
-): Promise<{ geometry: MeshIllustrationGeometryB0; illustrationMs: number }> {
-  const source = await modelStepBuffer(model);
+): Promise<{
+  geometry: MeshIllustrationGeometryC0;
+  sourceTriangles: number;
+  timings: IllustrationWorkerTimings;
+}> {
+  const modelKey = model.cacheKey ?? model.name;
+  stepWorker();
+  const source = state.workerCachedModels.has(modelKey) ? null : await modelStepBuffer(model);
   const settings = currentMeshSettings();
   const result = await runStepWorker(
     {
       operation: "model-illustration",
+      modelKey,
       view,
-      modelTransform,
       meshOptions: {
         linearDeflectionMm: settings.linearDeflectionMm,
         angularDeflectionRad: (settings.angularDeflectionDegrees * Math.PI) / 180,
@@ -1106,16 +1096,21 @@ async function loadModelIllustration(
         coplanarSeamAngleRad: (Number.parseFloat(els.fastSeamAngle.value) * Math.PI) / 180,
         coplanarSeamDepthTolerance: Number.parseFloat(els.fastSeamDepth.value),
       },
-      style: currentStyle(),
+      style,
+      curves,
       clipping,
     },
-    source.slice(0),
+    source,
   );
-  if (!result.illustration)
-    throw new Error("Model illustration Worker returned no drawing geometry.");
+  markWorkerModelCached(modelKey);
+  if (!result.illustration) {
+    throw new Error("Illustration Worker returned no drawing geometry.");
+  }
   return {
-    geometry: decodeMeshIllustrationGeometryB0Json(JSON.stringify(result.illustration.geometry)),
-    illustrationMs: result.timings?.illustrationMs ?? 0,
+    geometry: result.illustration.geometry,
+    sourceTriangles:
+      result.illustration.sourceTriangles ?? result.illustration.geometry.stats.triangles,
+    timings: result.timings ?? {},
   };
 }
 
@@ -1159,11 +1154,14 @@ async function loadHlrLinework(
   }
   let hlrMs = 0;
   if (!projection) {
-    const source = await modelStepBuffer(model);
+    const modelKey = model.cacheKey ?? model.name;
+    stepWorker();
+    const source = state.workerCachedModels.has(modelKey) ? null : await modelStepBuffer(model);
     const settings = currentMeshSettings();
     const result = await runStepWorker(
       {
         operation: "mesh-shadow",
+        modelKey,
         view,
         modelTransform,
         hlrOptions: {
@@ -1177,8 +1175,9 @@ async function loadHlrLinework(
           outputDetail: state.showHlrDetail,
         },
       },
-      source.slice(0),
+      source,
     );
+    markWorkerModelCached(modelKey);
     if (!result.projection) throw new Error("HLR Worker returned no projection data.");
     projection = result.projection;
     hlrMs = result.timings?.hlrMs ?? 0;
@@ -1218,17 +1217,19 @@ function appendModel(model: DemoModel): void {
 
 async function openStep(file: File): Promise<void> {
   if (!/\.(?:step|stp)$/iu.test(file.name)) throw new Error("Choose a .step or .stp model.");
-  if (file.size > 256 * 1024 * 1024)
-    throw new Error("STEP files larger than 256 MiB are not supported.");
+  if (file.size > 256 * 1024 * 1024) {
+    throw new Error("STEP files larger than 256 MB are not supported.");
+  }
   els.openButton.disabled = true;
-  setBusy(`Converting ${file.name} to a mesh in Geometer WASM...`);
+  setBusy(`Converting ${file.name}...`);
   try {
     const stepBuffer = await file.arrayBuffer();
-    const converted = await convertStep(stepBuffer.slice(0));
+    const cacheKey = `local:${Date.now()}:${file.name}`;
+    const converted = await convertStep(cacheKey, stepBuffer);
     const settings = currentMeshSettings();
     const model: DemoModel = {
       name: file.name,
-      cacheKey: `local:${Date.now()}:${file.name}`,
+      cacheKey,
       step: "",
       glb: "",
       stepBytes: file.size,
@@ -1241,7 +1242,7 @@ async function openStep(file: File): Promise<void> {
     state.models.push(model);
     appendModel(model);
     await selectModel(model);
-    els.timing.textContent = `STEP mesh ${formatMs(converted.glbMs)} / ${formatBytes(model.glbBytes)} / HLR ready`;
+    els.timing.textContent = `STEP→GLB ${formatMs(converted.glbMs)} · ${formatBytes(model.glbBytes)}`;
   } finally {
     els.openButton.disabled = false;
     els.stepInput.value = "";
@@ -1249,54 +1250,21 @@ async function openStep(file: File): Promise<void> {
   }
 }
 
-function download(name: string, content: BlobPart, type: string): void {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
-}
-
-function fileStem(): string {
-  return (state.model?.name ?? "model")
-    .replace(/\.(?:step|stp|glb|gltf)$/iu, "")
-    .replace(/[^a-z0-9._-]+/giu, "-");
-}
-
 function styleJson(): string {
   return `${JSON.stringify(toMeshIllustrationStyleA0(currentStyle()), null, 2)}\n`;
 }
 
-function canvasHasContent(canvas: HTMLCanvasElement): boolean {
-  const sample = document.createElement("canvas");
-  sample.width = 16;
-  sample.height = 16;
-  const context = sample.getContext("2d", { willReadFrequently: true });
-  if (!context) return false;
-  context.drawImage(canvas, 0, 0, 16, 16);
-  const pixels = context.getImageData(0, 0, 16, 16).data;
-  let first: string | null = null;
-  for (let index = 0; index < pixels.length; index += 4) {
-    const current = `${pixels[index]},${pixels[index + 1]},${pixels[index + 2]},${pixels[index + 3]}`;
-    if (first === null) first = current;
-    else if (current !== first) return true;
-  }
-  return false;
-}
-
-async function validateIfRequested(): Promise<void> {
-  if (!state.validation || !state.scene) return;
+async function validateIfRequested(loadId: number, requestId: number): Promise<void> {
+  if (!state.validation || (!state.nativeGeometry && !state.scene)) return;
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  if (loadId !== state.activeLoad || requestId !== state.prepareRequest) return;
+  if (!state.nativeGeometry && !state.scene) return;
   const svgDraws = els.svgHost.querySelectorAll("polygon, path").length;
   const visibleTriangles =
-    state.nativeGeometry?.stats.triangles ?? state.scene.stats.projectedTriangles;
-  const pass =
-    visibleTriangles > 0 &&
-    svgDraws > 0 &&
-    canvasHasContent(els.modelCanvas) &&
-    canvasHasContent(els.illustrationCanvas);
+    state.nativeGeometry?.stats.triangles ?? state.scene?.stats.projectedTriangles ?? 0;
+  const outputOk = state.output === "svg" ? svgDraws > 0 : canvasHasContent(els.illustrationCanvas);
+  const pass = visibleTriangles > 0 && outputOk && canvasHasContent(els.modelCanvas);
   const result = pass
     ? `PASS triangles=${visibleTriangles} svg=${svgDraws} view=${state.view}`
     : "FAIL nonblank illustration validation";
@@ -1325,23 +1293,35 @@ async function applyMeshQualityPreset(): Promise<void> {
   const quality = els.meshQuality.value as MeshQualityId;
   if (quality === "custom") return;
   applyMeshSettings(MESH_QUALITY_PRESETS[quality]);
-  updateMeshInfo(`${els.meshQuality.selectedOptions[0]?.textContent ?? quality} requested`);
+  updateMeshInfo(els.meshQuality.selectedOptions[0]?.textContent ?? quality);
   if (state.model) await selectModel(state.model, { preserveCamera: true });
 }
 
 async function rebuildSurfaceMesh(): Promise<void> {
   markMeshQualityCustom();
-  updateMeshInfo("Custom STEP mesh requested");
+  updateMeshInfo("Custom STEP");
   if (state.model) await selectModel(state.model, { preserveCamera: true });
 }
 
-async function rebuildHlrLinework(): Promise<void> {
+function rebuildHlrLinework(): void {
   markMeshQualityCustom();
-  updateMeshInfo("Custom HLR mesh requested");
-  if (state.root) await prepareIllustration("HLR mesh");
+  updateMeshInfo("Custom HLR");
+  schedulePrepare("HLR");
 }
 
 function wireEvents(): void {
+  els.workspace.addEventListener("geometer-demo-panel-layout-change", resize);
+  state.panelManager = new PanelManager(els.workspace, { rightSize: 340 });
+  state.panelManager.register(
+    {
+      id: "settings",
+      title: "Settings",
+      side: "right",
+      mount: (container) => container.append(els.settingsPanel),
+    },
+    "open",
+  );
+
   new ResizeObserver(resize).observe(els.modelPane);
   new ResizeObserver(resize).observe(els.outputPane);
   controls.addEventListener("change", scheduleCameraIllustration);
@@ -1364,10 +1344,9 @@ function wireEvents(): void {
       rebuildSurfaceMesh().catch(showError);
     });
   }
-  for (const control of [els.hlrDeflection, els.hlrAngularDeflection])
-    control.addEventListener("change", () => {
-      rebuildHlrLinework().catch(showError);
-    });
+  for (const control of [els.hlrDeflection, els.hlrAngularDeflection]) {
+    control.addEventListener("change", rebuildHlrLinework);
+  }
   els.viewButtons.addEventListener("click", (event) => {
     const button = (event.target as Element | null)?.closest<HTMLButtonElement>(
       "button[data-view]",
@@ -1376,7 +1355,7 @@ function wireEvents(): void {
     state.view = button.dataset.view as ViewId;
     activateButtons(els.viewButtons, "view", state.view);
     if (state.view !== "camera") moveCameraToView(state.view);
-    prepareIllustration(state.view).catch(showError);
+    schedulePrepare(state.view);
   });
   els.outputButtons.addEventListener("click", (event) => {
     const button = (event.target as Element | null)?.closest<HTMLButtonElement>(
@@ -1385,71 +1364,103 @@ function wireEvents(): void {
     if (!button) return;
     state.output = button.dataset.output as OutputId;
     activateButtons(els.outputButtons, "output", state.output);
-    window.clearTimeout(state.renderTimer);
-    if (!state.scene || state.view === "camera") {
-      prepareIllustration("camera").catch(showError);
+    if (!state.nativeGeometry && !state.scene) {
+      schedulePrepare("output");
     } else {
-      redrawStyle();
+      redrawCurrentOutput();
     }
   });
+
+  // Curve fitting (C0) controls: reuse BOTH cached mesh_collection AND cached hlr_projection.
+  els.lineMode.addEventListener("change", () => {
+    currentCurveSettings();
+    if (state.root && usesNativeC0Path()) schedulePrepare("curves");
+  });
+  els.arcTolerance.addEventListener("input", () => {
+    window.clearTimeout(state.arcTolTimer);
+    state.arcTolTimer = window.setTimeout(() => {
+      if (state.root && usesNativeC0Path()) schedulePrepare("curves");
+    }, 150);
+  });
+  els.arcTolerance.addEventListener("change", () => {
+    window.clearTimeout(state.arcTolTimer);
+    if (state.root && usesNativeC0Path()) schedulePrepare("curves");
+  });
+
+  // Geometry/shading controls: reuse cached mesh_collection + hlr_projection.
   for (const control of [
     els.shading,
     els.sourceColors,
     els.fuseSurfaces,
     els.layerCoplanar,
     els.fallback,
-    els.outlineColor,
     els.doubleSided,
-    els.background,
-    els.transparent,
   ]) {
-    control.addEventListener("change", refreshStyle);
+    control.addEventListener("change", handleStyleRecompute);
   }
+  for (const control of [els.bands, els.ambient, els.key, els.rim]) {
+    control.addEventListener("input", handleStyleRecompute);
+    control.addEventListener("change", handleStyleRecompute);
+  }
+
+  // Pure display controls: instant <1 ms local redraw with ZERO worker call!
+  for (const control of [els.background, els.transparent, els.outlineColor, els.outlineWidth]) {
+    control.addEventListener("input", redrawCurrentOutput);
+    control.addEventListener("change", redrawCurrentOutput);
+  }
+
   els.hlrOutline.addEventListener("change", () => {
     state.showHlrOutline = els.hlrOutline.checked;
-    updateHlrVisibility().catch(showError);
+    schedulePrepare("linework");
   });
   els.hlrDetail.addEventListener("change", () => {
     state.showHlrDetail = els.hlrDetail.checked;
-    updateHlrVisibility().catch(showError);
+    schedulePrepare("linework");
   });
   els.ambientOcclusion.addEventListener("change", () => {
-    if (state.root) prepareIllustration("ambient occlusion").catch(showError);
+    syncAoControls();
+    schedulePrepare("ambient occlusion");
   });
-  wireClippingControls(
-    els,
-    () => state.root && prepareIllustration("clipping").catch(showError),
-    cancelAmbientOcclusion,
-  );
+  wireClippingControls(els, () => schedulePrepare("clipping"), cancelAmbientOcclusion);
   for (const control of [els.aoRadius, els.aoSamples]) {
     control.addEventListener("change", () => {
       state.ambientOcclusion = null;
       state.ambientOcclusionKey = "";
-      if (state.root) prepareIllustration("ambient occlusion").catch(showError);
+      schedulePrepare("ambient occlusion");
     });
   }
-  for (const control of [els.aoStrength, els.aoBands])
-    control.addEventListener("input", redrawStyle);
-  for (const control of [els.bands, els.ambient, els.key, els.rim, els.outlineWidth]) {
-    control.addEventListener("input", refreshStyle);
+  for (const control of [els.aoStrength, els.aoBands]) {
+    control.addEventListener("input", redrawCurrentOutput);
+    control.addEventListener("change", redrawCurrentOutput);
   }
-  els.fastCrease.addEventListener("input", scheduleFastCreaseUpdate);
-  els.fastCoplanarSeams.addEventListener("change", scheduleFastVectorLineworkUpdate);
-  els.fastSeamAngle.addEventListener("input", scheduleFastVectorLineworkUpdate);
-  els.fastSeamDepth.addEventListener("input", scheduleFastVectorLineworkUpdate);
+
+  for (const control of [els.fastCrease, els.fastSeamAngle, els.fastSeamDepth]) {
+    control.addEventListener("input", handleFastLineworkChange);
+    control.addEventListener("change", handleFastLineworkChange);
+  }
+  els.fastCoplanarSeams.addEventListener("change", handleFastLineworkChange);
+
   els.downloadSvg.addEventListener("click", () =>
-    download(`${fileStem()}-${state.view}.svg`, state.svg, "image/svg+xml"),
+    downloadBlob(
+      `${sanitizeFileStem(state.model?.name)}-${state.view}.svg`,
+      exportSvgString(),
+      "image/svg+xml",
+    ),
   );
   els.downloadStyle.addEventListener("click", () =>
-    download(`${fileStem()}.illustration-style.json`, styleJson(), "application/json"),
+    downloadBlob(
+      `${sanitizeFileStem(state.model?.name)}.illustration-style.json`,
+      styleJson(),
+      "application/json",
+    ),
   );
   window.addEventListener("beforeunload", () => {
     state.worker?.terminate();
     if (state.workerUrl) URL.revokeObjectURL(state.workerUrl);
     for (const url of state.uploadedUrls) URL.revokeObjectURL(url);
     cancelAmbientOcclusion();
-    window.clearTimeout(fastCreaseLineworkTimer);
-    window.clearTimeout(styleIllustrationTimer);
+    window.clearTimeout(state.arcTolTimer);
+    state.panelManager?.destroy();
   });
 }
 
@@ -1466,6 +1477,9 @@ async function loadModels(): Promise<DemoModel[]> {
 }
 
 async function init(): Promise<void> {
+  currentCurveSettings();
+  syncFastLineworkOutputs();
+  syncAoControls();
   wireEvents();
   resize();
   renderLoop();

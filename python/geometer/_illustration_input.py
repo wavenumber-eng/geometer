@@ -11,8 +11,10 @@ from ._generated.contracts.models import (
     MODEL_TYPES,
     MeshIllustrationGeometryInputA0,
     MeshIllustrationGeometryInputB0,
+    MeshIllustrationGeometryInputC0,
     MeshIllustrationInputA0,
     MeshIllustrationInputB0,
+    MeshIllustrationInputC0,
 )
 
 
@@ -20,7 +22,9 @@ def _mesh_attachment(
     input: MeshIllustrationInputA0
     | MeshIllustrationGeometryInputA0
     | MeshIllustrationInputB0
-    | MeshIllustrationGeometryInputB0,
+    | MeshIllustrationGeometryInputB0
+    | MeshIllustrationInputC0
+    | MeshIllustrationGeometryInputC0,
     root: str,
 ) -> bytes:
     # Preserve full input validation and field/error order. The governed roots

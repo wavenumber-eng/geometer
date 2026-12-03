@@ -1,6 +1,5 @@
-// HLR projection worker. By default it loads the current Geometer browser build
-// from /dist/wasm/browser/. Tests can pass a custom backend directory, but the
-// old checked-in baseline build is no longer shipped.
+// HLR projection worker using cached model tessellation + C0 mesh HLR.
+// Loads the current Geometer browser build from /dist/wasm/browser/.
 
 importScripts("/examples/wasm/geometer_operation_worker.js");
 
@@ -16,8 +15,12 @@ function normalizeBackend(backend) {
       wasm: "geometer.wasm",
     };
   }
-  // Allow callers to point at any directory under /dist/...
-  return { dir: backend, factory: "createGeometerModule", script: "geometer.js", wasm: "geometer.wasm" };
+  return {
+    dir: backend,
+    factory: "createGeometerModule",
+    script: "geometer.js",
+    wasm: "geometer.wasm",
+  };
 }
 
 function geometerModule(backend) {
@@ -27,57 +30,211 @@ function geometerModule(backend) {
     importScripts(`${desc.dir}/${desc.script}`);
     activeBackend = key;
     modulePromise = self[desc.factory]({
-      locateFile: (path) => path.endsWith(".wasm") ? `${desc.dir}/${path}` : path,
+      locateFile: (path) => (path.endsWith(".wasm") ? `${desc.dir}/${path}` : path),
     });
   }
   return modulePromise;
 }
 
-function buildOptionsJson(views, options) {
-  const opts = options || {};
-  const payload = {
-    views: views.map(({ id, direction, up }) => ({ id, direction, up })),
-    round_digits: opts.round_digits ?? 3,
+// --- worker implementation ---
+const STEP_CACHE_LIMIT = 12;
+const MESH_CACHE_LIMIT = 8;
+const stepCache = new Map();
+const boundsCache = new Map();
+const meshCache = new Map();
+
+function lruGet(cache, key) {
+  if (!key || !cache.has(key)) return undefined;
+  const value = cache.get(key);
+  cache.delete(key);
+  cache.set(key, value);
+  return value;
+}
+
+function lruSet(cache, key, value, limit) {
+  if (!key) return;
+  if (cache.has(key)) cache.delete(key);
+  cache.set(key, value);
+  while (cache.size > limit) {
+    const oldest = cache.keys().next().value;
+    if (oldest === undefined) break;
+    cache.delete(oldest);
+  }
+}
+
+function resolveStepBytes(modelKey, stepBuffer) {
+  if (stepBuffer) {
+    const bytes = new Uint8Array(stepBuffer);
+    lruSet(stepCache, modelKey, bytes, STEP_CACHE_LIMIT);
+    return bytes;
+  }
+  const cached = lruGet(stepCache, modelKey);
+  if (!cached) throw new Error(`Missing STEP bytes in worker cache for ${modelKey || "model"}.`);
+  return cached;
+}
+
+function resolveMaxBboxExtentMm(module, modelKey, stepBytes) {
+  const cached = lruGet(boundsCache, modelKey);
+  if (cached !== undefined) return cached;
+  const result = self.GeometerOperationWorker.executeOneAttachment(
+    module,
+    "geometry.model_bounds.a0",
+    {},
+    { name: "model", mediaType: "model/step", data: stepBytes },
+  );
+  const size = result?.bounds?.size || [1, 1, 1];
+  const maxExtent = Math.max(size[0] || 0, size[1] || 0, size[2] || 0, 1e-3);
+  lruSet(boundsCache, modelKey, maxExtent, STEP_CACHE_LIMIT);
+  return maxExtent;
+}
+
+function resolveMeshCollection(
+  module,
+  modelKey,
+  stepBytes,
+  linearDeflectionMm,
+  angularDeflectionRad,
+  rootPlacement,
+  timings,
+) {
+  const key = modelKey
+    ? `${modelKey}|${linearDeflectionMm.toPrecision(10)}|${angularDeflectionRad.toPrecision(10)}|${rootPlacement}`
+    : "";
+  const cached = lruGet(meshCache, key);
+  if (cached) {
+    timings.meshCached = true;
+    timings.tessellateMs = 0;
+    return cached;
+  }
+  const tessStart = performance.now();
+  const response = self.GeometerOperationWorker.executeOneAttachmentWithOutputs(
+    module,
+    "geometry.model_tessellation.a0",
+    {
+      schema: "geometry.model_tessellation.request.a0",
+      linear_deflection_mm: linearDeflectionMm,
+      angular_deflection_rad: angularDeflectionRad,
+      root_placement: rootPlacement,
+      allow_partial: true,
+    },
+    { name: "model", mediaType: "model/step", data: stepBytes },
+  );
+  const attachment = response.attachments.find((item) => item.name === "mesh_collection");
+  if (!attachment) throw new Error("Model tessellation returned no mesh_collection attachment.");
+  const entry = {
+    bytes: new Uint8Array(attachment.data),
+    triangles: response.result?.triangles ?? 0,
+    meshes: response.result?.meshes ?? 0,
   };
-  if (Array.isArray(opts.model_transform)) {
-    payload.model_transform = opts.model_transform;
+  timings.tessellateMs = performance.now() - tessStart;
+  timings.meshCached = false;
+  lruSet(meshCache, key, entry, MESH_CACHE_LIMIT);
+  return entry;
+}
+
+function curveOptionsPayload(opts) {
+  const lineMode = opts.curves?.line_mode;
+  const normalizedMode = lineMode === "lines" || lineMode === "curves" ? lineMode : "arcs";
+  const arcTolerance = Number.isFinite(opts.curves?.arc_tolerance_mm)
+    ? opts.curves.arc_tolerance_mm
+    : 0.005;
+  return {
+    line_mode: normalizedMode,
+    arc_tolerance_mm: arcTolerance,
+  };
+}
+
+function project(module, modelKey, stepBytes, views, options, timings) {
+  const opts = options || {};
+  const curves = curveOptionsPayload(opts);
+  const viewList = views.map(({ id, direction, up }) => ({ id, direction, up }));
+
+  if (opts.outline_algorithm === "mesh-shadow") {
+    const payload = {
+      schema: "geometry.model_hlr_projection.request.c0",
+      views: viewList,
+      output_outline: true,
+      output_detail: true,
+      output_bbox: true,
+      round_digits: opts.round_digits ?? 3,
+      projection_algorithm: "fast",
+      outline_algorithm: "mesh-shadow",
+      curves,
+    };
+    if (Array.isArray(opts.model_transform)) payload.model_transform = opts.model_transform;
+    if (Number.isFinite(opts.mesh_linear_deflection)) {
+      payload.mesh_linear_deflection = opts.mesh_linear_deflection;
+    }
+    if (Number.isFinite(opts.mesh_angular_deflection)) {
+      payload.mesh_angular_deflection = opts.mesh_angular_deflection;
+    }
+    if (typeof opts.mesh_relative === "boolean") payload.mesh_relative = opts.mesh_relative;
+    if (opts.mesh_deflection_mode) payload.mesh_deflection_mode = opts.mesh_deflection_mode;
+    if (Number.isFinite(opts.mesh_deflection_coefficient)) {
+      payload.mesh_deflection_coefficient = opts.mesh_deflection_coefficient;
+    }
+    if (opts.fast && typeof opts.fast === "object" && !Array.isArray(opts.fast)) {
+      payload.fast = opts.fast;
+    }
+    timings.meshCached = false;
+    return self.GeometerOperationWorker.executeOneAttachment(
+      module,
+      "geometry.model_hlr_projection.c0",
+      payload,
+      { name: "model", mediaType: "model/step", data: stepBytes },
+    );
   }
-  if (opts.projection_algorithm) {
-    payload.projection_algorithm = opts.projection_algorithm;
+
+  let linearDeflectionMm;
+  if (opts.mesh_deflection_mode === "absolute") {
+    linearDeflectionMm = Number.isFinite(opts.mesh_linear_deflection)
+      ? opts.mesh_linear_deflection
+      : 0.01;
+  } else {
+    const maxExtentMm = resolveMaxBboxExtentMm(module, modelKey, stepBytes);
+    const coef = Number.isFinite(opts.mesh_deflection_coefficient)
+      ? opts.mesh_deflection_coefficient
+      : 0.004;
+    linearDeflectionMm = Math.max(1e-5, maxExtentMm * coef);
   }
-  if (opts.outline_algorithm) {
-    payload.outline_algorithm = opts.outline_algorithm;
-  }
-  if (Number.isFinite(opts.mesh_linear_deflection)) {
-    payload.mesh_linear_deflection = opts.mesh_linear_deflection;
-  }
-  if (Number.isFinite(opts.mesh_angular_deflection)) {
-    payload.mesh_angular_deflection = opts.mesh_angular_deflection;
-  }
-  if (typeof opts.mesh_relative === "boolean") {
-    payload.mesh_relative = opts.mesh_relative;
-  }
-  if (opts.mesh_deflection_mode) {
-    payload.mesh_deflection_mode = opts.mesh_deflection_mode;
-  }
-  if (Number.isFinite(opts.mesh_deflection_coefficient)) {
-    payload.mesh_deflection_coefficient = opts.mesh_deflection_coefficient;
-  }
+  const angularDeflectionRad = Number.isFinite(opts.mesh_angular_deflection)
+    ? opts.mesh_angular_deflection
+    : 0.5;
+  const meshEntry = resolveMeshCollection(
+    module,
+    modelKey,
+    stepBytes,
+    linearDeflectionMm,
+    angularDeflectionRad,
+    "preserve",
+    timings,
+  );
+  const payload = {
+    schema: "geometry.mesh_hlr_projection.request.c0",
+    views: viewList,
+    output_outline: true,
+    output_detail: true,
+    output_bbox: true,
+    round_digits: opts.round_digits ?? 3,
+    curves,
+  };
+  if (Array.isArray(opts.model_transform)) payload.model_transform = opts.model_transform;
   if (opts.fast && typeof opts.fast === "object" && !Array.isArray(opts.fast)) {
     payload.fast = opts.fast;
   }
-  return JSON.stringify(payload);
-}
-
-function project(module, stepBytes, views, options) {
-  const optionsJson = buildOptionsJson(views, options);
-  const result = self.GeometerOperationWorker.executeOneAttachment(
+  return self.GeometerOperationWorker.execute(
     module,
-    "geometry.model_hlr_projection.a0",
-    JSON.parse(optionsJson),
-    { name: "model", mediaType: "model/step", data: stepBytes },
+    "geometry.mesh_hlr_projection.c0",
+    payload,
+    [
+      {
+        name: "mesh_collection",
+        mediaType: "application/vnd.wavenumber.geometer.mesh-collection+json",
+        data: meshEntry.bytes,
+      },
+    ],
+    false,
   );
-  return JSON.stringify(result);
 }
 
 function stepToGlb(module, stepBytes) {
@@ -120,7 +277,7 @@ function stepToGlb(module, stepBytes) {
 }
 
 self.onmessage = async (event) => {
-  const { id, operation = "project", stepBuffer, views, options, backend } = event.data;
+  const { id, operation = "project", modelKey, stepBuffer, views, options, backend } = event.data;
   const timings = {};
 
   try {
@@ -128,7 +285,7 @@ self.onmessage = async (event) => {
     const module = await geometerModule(backend);
     timings.moduleMs = performance.now() - moduleStart;
 
-    const stepBytes = new Uint8Array(stepBuffer);
+    const stepBytes = resolveStepBytes(modelKey, stepBuffer);
     if (operation === "step-to-glb") {
       const glbStart = performance.now();
       const glbBuffer = stepToGlb(module, stepBytes);
@@ -139,14 +296,9 @@ self.onmessage = async (event) => {
     if (operation !== "project") throw new Error(`Unsupported worker operation: ${operation}`);
 
     const hlrStart = performance.now();
-    const json = project(module, stepBytes, views, options);
+    const projection = project(module, modelKey, stepBytes, views, options, timings);
     timings.hlrMs = performance.now() - hlrStart;
 
-    const parseStart = performance.now();
-    const projection = JSON.parse(json);
-    timings.jsonParseMs = performance.now() - parseStart;
-
-    // Surface per-phase native timings from the library if present.
     if (projection && projection.timings) {
       timings.stepReadMs = projection.timings.step_read_ms;
       timings.meshMs = projection.timings.mesh_ms;

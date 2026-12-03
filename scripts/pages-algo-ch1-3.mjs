@@ -2,13 +2,12 @@
 
 import { modelOptions, pageShell } from "./pages-algo-shell.mjs";
 
-export function renderShadowOutlinePage(catalogDigest) {
+export function renderShadowOutlinePage() {
   return pageShell({
     title: "Fast Mesh Shadow Outline",
     description:
       "C++ implementation deep dive into Geometer's fast_mesh_shadow_outline.cpp: per-face directed-edge cancellation, O(N log N) dual-Fenwick pair guard, and Clipper2 NonZero union.",
     activeSlug: "shadow",
-    catalogDigest,
     content: `    <section class="hero">
       <p class="eyebrow">Chapter 01 &middot; src/cpp/lib/fast_mesh_shadow_outline.cpp</p>
       <h1>Fast Mesh Shadow Outline</h1>
@@ -22,8 +21,8 @@ export function renderShadowOutlinePage(catalogDigest) {
 
     <section class="section" aria-labelledby="shadow-lab-heading">
       <div class="section-head">
+        <p class="section-kicker">Toggle per-face loops vs. final Clipper2 union boundary</p>
         <h2 id="shadow-lab-heading">Interactive Shadow Outline Visualizer</h2>
-        <span class="badge">Toggle per-face loops vs. final Clipper2 union boundary</span>
       </div>
       <div class="viz-shell" data-geometer-viz data-viz-preset="shadow" data-viz-model="bracket">
         <div class="viz-toolbar">
@@ -48,7 +47,7 @@ export function renderShadowOutlinePage(catalogDigest) {
         </div>
         <div class="viz-controls">
           <label class="viz-check"><input type="checkbox" data-ctrl="face-loops"> Overlay per-face loops (<code>patch_paths</code>, amber)</label>
-          <label class="viz-check"><input type="checkbox" data-ctrl="clip-toggle"> B0 Half-Space Clip</label>
+          <label class="viz-check"><input type="checkbox" data-ctrl="clip-toggle"> Half-Space Clip</label>
           <label class="viz-range">Clip Z <input type="range" min="-0.75" max="0.90" step="0.05" value="0.25" data-ctrl="clip-z"> <span data-readout="clip">0.25 mm</span></label>
         </div>
         <div class="viz-statusbar">
@@ -60,8 +59,8 @@ export function renderShadowOutlinePage(catalogDigest) {
 
     <section class="section" aria-labelledby="shadow-steps-heading">
       <div class="section-head">
+        <p class="section-kicker">fast_mesh_shadow_outline.cpp (657 lines)</p>
         <h2 id="shadow-steps-heading">Stage-by-Stage C++ Walkthrough</h2>
-        <span class="badge">fast_mesh_shadow_outline.cpp (657 lines)</span>
       </div>
 
       <div class="algo-step">
@@ -207,7 +206,7 @@ if (found-&gt;second.start == directed.end &amp;&amp; found-&gt;second.end == di
           <code>current</code> along Y without scanning them linearly, Geometer maintains two Binary Indexed Trees —
           <code>FenwickCounts active_min_y</code> and <code>active_max_y</code> — and subtracts two <em>O(log N)</em>
           prefix sums. If the running pair total ever exceeds <code>options.limits.max_candidate_pairs</code>, the call
-          fails closed immediately with status code <code>6</code> before Clipper2 runs.
+          stops immediately with a work-limit error (code <code>6</code>) before Clipper2 runs.
         </p>
         <aside class="algo-note">
           <p class="algo-note-title">How the Fenwick Tree &amp; Dual Prefix-Sum Formula Work</p>
@@ -259,7 +258,7 @@ if (found-&gt;second.start == directed.end &amp;&amp; found-&gt;second.end == di
             <text x="598" y="92" class="d-text">2. A = active_min_y.sum(max_y+1)</text>
             <text x="598" y="116" class="d-text">3. B = active_max_y.sum(min_y)</text>
             <text x="598" y="142" class="d-title">overlaps = A - B</text>
-            <text x="598" y="170" class="d-sub">Fail closed (code 6) if &gt; budget</text>
+            <text x="598" y="170" class="d-sub">Work-limit error (code 6) if &gt; budget</text>
           </svg>
           <figcaption>
             Figure 1.2 — <code>charge_union_pairs()</code> computes the exact 2D bounding-box intersection pair count in <em>O(N log N)</em> time before invoking Clipper2.
@@ -291,7 +290,7 @@ if (found-&gt;second.start == directed.end &amp;&amp; found-&gt;second.end == di
           </p>
         </aside>
         <p>
-          Final emission branches cleanly depending on whether <code>c0</code> curve chaining/fitting is requested. When
+          Final emission branches cleanly depending on whether curve chaining/fitting is requested. When
           <code>options.chain_paths || options.fit_arcs || options.fit_beziers</code> is active, Geometer applies a
           tight <code>5.0e-5</code> mm (<code>0.05 &mu;m</code>) pass of
           <code>Clipper2Lib::SimplifyPaths(solution, 5.0e-5, false)</code> to remove collinear Steiner points inserted
@@ -302,7 +301,7 @@ if (found-&gt;second.start == directed.end &amp;&amp; found-&gt;second.end == di
           estimates. Otherwise, on the plain segment path, <code>SimplifyPaths()</code> simplifies at
           <code>1.0 / scale</code> and <code>add_path_segments()</code> snaps every vertex via
           <code>std::llround(value * scale)</code> (guarded by <code>INT64_MAX * 0.5</code>), drops zero-length edges,
-          enforces <code>options.limits.max_output_segments</code> (status code <code>7</code>), and emits deterministic
+          enforces <code>options.limits.max_output_segments</code> (output-limit error, code <code>7</code>), and emits deterministic
           <code>ProjectedSegment</code>s.
         </p>
       </div>
@@ -310,8 +309,8 @@ if (found-&gt;second.start == directed.end &amp;&amp; found-&gt;second.end == di
 
     <section class="section" aria-labelledby="refs-ch1-heading">
       <div class="section-head">
+        <p class="section-kicker">Primary papers, textbooks &amp; libraries</p>
         <h2 id="refs-ch1-heading">References &amp; Further Reading</h2>
-        <span class="badge">Primary papers, textbooks &amp; libraries</span>
       </div>
       <ol class="ref-list">
         <li>
@@ -362,13 +361,12 @@ if (found-&gt;second.start == directed.end &amp;&amp; found-&gt;second.end == di
   });
 }
 
-export function renderFastHlrPage(catalogDigest, demos) {
+export function renderFastHlrPage(demos) {
   return pageShell({
     title: "Fast Vector HLR",
     description:
       "C++ implementation deep dive into Geometer's fast_hlr.cpp, fast_hlr_seams.cpp, and fast_hlr_reconstruct.cpp: 27-cell welding, silhouette/crease classification, 2D triangle clipping, 1D depth splitting, 3-probe coplanar seam suppression, and exact collinear reconstruction.",
     activeSlug: "hlr",
-    catalogDigest,
     content: `    <section class="hero">
       <p class="eyebrow">Chapter 02 &middot; src/cpp/lib/fast_hlr.cpp &middot; fast_hlr_seams.cpp &middot; fast_hlr_reconstruct.cpp</p>
       <h1>Fast Vector HLR (Hidden-Line Removal)</h1>
@@ -386,8 +384,8 @@ export function renderFastHlrPage(catalogDigest, demos) {
 
     <section class="section" aria-labelledby="hlr-lab-heading">
       <div class="section-head">
+        <p class="section-kicker">Adjust crease threshold, edge categories &amp; dashed hidden lines</p>
         <h2 id="hlr-lab-heading">Interactive Fast Vector HLR Lab</h2>
-        <span class="badge">Adjust crease threshold, edge categories &amp; dashed hidden lines</span>
       </div>
       <div class="viz-shell" data-geometer-viz data-viz-preset="hlr" data-viz-model="msop8">
         <div class="viz-toolbar">
@@ -415,20 +413,20 @@ export function renderFastHlrPage(catalogDigest, demos) {
           <label class="viz-range">Crease Angle <input type="range" min="5" max="85" step="1" value="28" data-ctrl="crease"> <span data-readout="crease">28°</span></label>
           <label class="viz-check"><input type="checkbox" checked data-ctrl="hidden"> Show hidden intervals (dashed)</label>
           <label class="viz-check"><input type="checkbox" checked data-ctrl="categories"> Color categories (<span class="legend-sil">Silhouette</span> / <span class="legend-cr">Crease</span> / <span class="legend-bnd">Boundary</span>)</label>
-          <label class="viz-check"><input type="checkbox" data-ctrl="clip-toggle"> B0 Clip (adds pink cut boundaries)</label>
+          <label class="viz-check"><input type="checkbox" data-ctrl="clip-toggle"> Half-Space Clip (adds pink cut boundaries)</label>
           <label class="viz-range">Clip Z <input type="range" min="-0.75" max="0.90" step="0.05" value="0.25" data-ctrl="clip-z"> <span data-readout="clip">0.25 mm</span></label>
         </div>
         <div class="viz-statusbar">
           <span data-role="stats">Running Fast HLR…</span>
-          <span class="viz-hint">Enable B0 Clip to watch newly cut open mesh edges automatically classified as Boundaries</span>
+          <span class="viz-hint">Enable Half-Space Clip to watch newly cut open mesh edges automatically classified as Boundaries</span>
         </div>
       </div>
     </section>
 
     <section class="section" aria-labelledby="hlr-steps-heading">
       <div class="section-head">
+        <p class="section-kicker">fast_hlr.cpp (1,154 lines) + seams (173) + reconstruct (347)</p>
         <h2 id="hlr-steps-heading">Stage-by-Stage C++ Walkthrough</h2>
-        <span class="badge">fast_hlr.cpp (1,154 lines) + seams (173) + reconstruct (347)</span>
       </div>
 
       <div class="algo-step">
@@ -485,7 +483,7 @@ export function renderFastHlrPage(catalogDigest, demos) {
           Walking through <code>prepared.edges</code>, <code>project_fast_hlr_detail_with_scale()</code> classifies each
           edge into a 3-bit category mask (<code>kBoundaryCategory = 1</code>, <code>kCreaseCategory = 2</code>,
           <code>kSilhouetteCategory = 4</code>) and skips edges matching no enabled category. Any edge whose
-          <code>incident_count != 2</code> is tagged as a <strong>boundary</strong> — capturing open sheets, B0 section
+          <code>incident_count != 2</code> is tagged as a <strong>boundary</strong> — capturing open sheets, section
           cuts, and non-manifold junctions. Manifold edges (<code>incident_count == 2</code>) are tagged as a
           <strong>crease</strong> by <code>edge_is_crease()</code> when their two incident triangles come from distinct
           <code>source_face</code>s (or <code>kFastHlrUnspecifiedSourceFace</code>) and satisfy
@@ -496,7 +494,7 @@ export function renderFastHlrPage(catalogDigest, demos) {
           <code>(f1 &gt; tol &amp;&amp; f2 &lt; -tol) || (f1 &lt; -tol &amp;&amp; f2 &gt; tol) || (first_grazing != second_grazing)</code>.
         </p>
         <p>
-          Every surviving edge carries a canonical <code>FragmentProvenance(category_mask, first_source_face,
+          Every surviving edge carries a normalized <code>FragmentProvenance(category_mask, first_source_face,
           second_source_face, unique_edge)</code> with <code>first_source_face &le; second_source_face</code>, keeping
           edges from distinct CAD face pairs separated through collinear reconstruction and curve fitting.
         </p>
@@ -509,7 +507,7 @@ export function renderFastHlrPage(catalogDigest, demos) {
             <polygon points="56,144 156,74 240,144" class="d-box-2" />
             <line x1="56" y1="144" x2="156" y2="74" class="d-rose-stroke" stroke-width="3" />
             <text x="156" y="170" text-anchor="middle" class="d-text">1 incident triangle</text>
-            <text x="156" y="188" text-anchor="middle" class="d-sub">Open shell / B0 clip edge</text>
+            <text x="156" y="188" text-anchor="middle" class="d-sub">Open shell / clip edge</text>
 
             <!-- Crease -->
             <rect x="320" y="16" width="280" height="184" class="d-box" />
@@ -564,7 +562,7 @@ export function renderFastHlrPage(catalogDigest, demos) {
         <p>
           Each candidate edge is parameterized as <code>P(t) = start + t * (end &minus; start)</code> for
           <code>t &isin; [0, 1]</code>, and tested against every non-incident triangle returned by
-          <code>grid.query()</code> (bounded by <code>max_candidate_pairs</code>, status code <code>6</code>). First,
+          <code>grid.query()</code> (bounded by <code>max_candidate_pairs</code>, work-limit error, code <code>6</code>). First,
           <code>clip_segment_to_triangle()</code> clips <code>[0, 1]</code> against the triangle's three 2D half-planes
           to produce the projected overlap <code>[t0, t1]</code>. Next, <code>hidden_subinterval()</code> evaluates the
           linear depth difference <code>&Delta;z(t) = z_tri(P(t)) &minus; z_edge(t) = diff_start + diff_slope * t</code>
@@ -699,7 +697,7 @@ export function renderFastHlrPage(catalogDigest, demos) {
           </p>
         </aside>
         <p>
-          When <code>c0</code> curve chaining or fitting is active
+          When curve chaining or fitting is active
           (<code>options.chain_paths || options.fit_arcs || options.fit_beziers</code>),
           <code>project_fast_hlr_detail_with_scale()</code> calls
           <code>reconstruct_collinear_fragments_grouped()</code> instead of flattening everything into one list. That
@@ -715,8 +713,8 @@ export function renderFastHlrPage(catalogDigest, demos) {
 
     <section class="section" aria-labelledby="refs-ch2-heading">
       <div class="section-head">
+        <p class="section-kicker">Primary papers, textbooks &amp; reference engines</p>
         <h2 id="refs-ch2-heading">References &amp; Further Reading</h2>
-        <span class="badge">Primary papers, textbooks &amp; reference engines</span>
       </div>
       <ol class="ref-list">
         <li>
@@ -773,16 +771,15 @@ export function renderFastHlrPage(catalogDigest, demos) {
   });
 }
 
-export function renderToonIllustrationPage(catalogDigest, demos) {
+export function renderToonIllustrationPage(demos) {
   return pageShell({
-    title: "Toon Shading, Clipping B0 & Surface Fusion",
+    title: "Toon Shading, Half-Space Clipping & Surface Fusion",
     description:
-      "C++ implementation deep dive into Geometer's mesh_illustration_*.cpp, illustration_clipping.cpp, and analytic_illustration_lowering.cpp: half-space clipping B0, 512-cell occlusion pre-cull, Kosaraju SCC painter order, linear-sRGB toon shading, and mobility-constrained surface fusion.",
+      "C++ implementation deep dive into Geometer's mesh_illustration_*.cpp, illustration_clipping.cpp, and analytic_illustration_lowering.cpp: 3D half-space clipping, 512-cell occlusion pre-cull, Kosaraju SCC painter order, linear-sRGB toon shading, and mobility-constrained surface fusion.",
     activeSlug: "toon",
-    catalogDigest,
     content: `    <section class="hero">
       <p class="eyebrow">Chapter 03 &middot; mesh_illustration_*.cpp &middot; illustration_clipping.cpp &middot; analytic_illustration_lowering.cpp</p>
-      <h1>Toon Shading, Clipping B0 &amp; Surface Fusion</h1>
+      <h1>Toon Shading, Half-Space Clipping &amp; Surface Fusion</h1>
       <p class="lede">
         Technical CAD drawings need clean flat or quantized shading, exact depth ordering without z-fighting,
         repeatable section cuts, and compact vector paths instead of tens of thousands of SVG triangles.
@@ -797,8 +794,8 @@ export function renderToonIllustrationPage(catalogDigest, demos) {
 
     <section class="section" aria-labelledby="toon-lab-heading">
       <div class="section-head">
-        <h2 id="toon-lab-heading">Interactive Toon Shading, B0 Clip &amp; Fusion Lab</h2>
-        <span class="badge">Live linear-sRGB shading, band quantization, rim light &amp; fused polygon loops</span>
+        <p class="section-kicker">Live linear-sRGB shading, band quantization, rim light &amp; fused polygon loops</p>
+        <h2 id="toon-lab-heading">Interactive Toon Shading, Half-Space Clip &amp; Fusion Lab</h2>
       </div>
       <div class="viz-shell" data-geometer-viz data-viz-preset="toon" data-viz-model="cap">
         <div class="viz-toolbar">
@@ -835,7 +832,7 @@ export function renderToonIllustrationPage(catalogDigest, demos) {
           <label class="viz-range">Rim <input type="range" min="0" max="1" step="0.05" value="0.35" data-ctrl="rim"> <span data-readout="rim">0.35</span></label>
           <label class="viz-check"><input type="checkbox" checked data-ctrl="fusion"> Highlight fused polygons (green)</label>
           <label class="viz-check"><input type="checkbox" data-ctrl="mesh-edges"> Show raw triangle seams</label>
-          <label class="viz-check"><input type="checkbox" data-ctrl="clip-toggle"> B0 Clip</label>
+          <label class="viz-check"><input type="checkbox" data-ctrl="clip-toggle"> Half-Space Clip</label>
           <label class="viz-range">Clip Z <input type="range" min="-0.75" max="0.90" step="0.05" value="0.25" data-ctrl="clip-z"> <span data-readout="clip">0.25 mm</span></label>
         </div>
         <div class="viz-statusbar">
@@ -847,14 +844,14 @@ export function renderToonIllustrationPage(catalogDigest, demos) {
 
     <section class="section" aria-labelledby="toon-steps-heading">
       <div class="section-head">
+        <p class="section-kicker">Six deterministic stages</p>
         <h2 id="toon-steps-heading">Stage-by-Stage C++ Walkthrough</h2>
-        <span class="badge">Six deterministic stages</span>
       </div>
 
       <div class="algo-step">
         <h3>1. Source Preparation: STEP/XCAF LRU &amp; Analytic 2.5D Lowering</h3>
         <p>
-          <code>geometry.model_illustration.c0</code> (and its <code>b0</code> predecessor) accepts either a raw STEP attachment (cached in a process-local
+          Geometer&rsquo;s model illustration pipeline accepts either a raw STEP attachment (cached in a process-local
           64-entry / 256 MiB deep-copy LRU keyed by exact STEP bytes and tessellation options) or an attachment-free
           <code>kind: "analytic"</code> scene lowered by <code>analytic_illustration_lowering.cpp</code>. Analytic
           definitions validate profile outer and hole rings against self-intersection and boundary contact (within a
@@ -867,13 +864,13 @@ export function renderToonIllustrationPage(catalogDigest, demos) {
       </div>
 
       <div class="algo-step">
-        <h3>2. Ordered 3D Half-Space Clipping B0 (<code>illustration_clipping.cpp</code>)</h3>
+        <h3>2. Ordered 3D Half-Space Clipping (<code>illustration_clipping.cpp</code>)</h3>
         <p>
           Before bounds calculation, HLR, or shading, <code>prepare_illustration_fragment()</code> clips the scene
           against 1–16 ordered 3D half-space planes. Each plane normal is normalized in <strong>two bounded division
           stages</strong> — dividing first by <code>max(|nx|, |ny|, |nz|)</code> and then by the scaled
           <code>std::hypot</code> — so even an extreme <code>DBL_MAX</code> normal across all three axes never overflows
-          during squaring, before canonicalizing normal, distance, and tolerance to <code>1e12</code> decimal precision.
+          during squaring, before rounding normal, distance, and tolerance to <code>1e12</code> decimal precision.
           A vertex stays inside a plane's retained half-space whenever:
         </p>
         <pre><code>dot(normal, point) &minus; distance_mm + tolerance_mm &ge; 0.0</code></pre>
@@ -899,14 +896,13 @@ export function renderToonIllustrationPage(catalogDigest, demos) {
           Every stage obeys hard ceilings (<code>2,000,000</code> output triangles, <code>6,000,000</code> generated
           vertices, <code>8,000,000</code> intersections, and <code>32,000,000</code> edge-plane tests), and
           <code>cap_policy = "none"</code> leaves freshly sliced edges as open mesh boundaries for Chapter 2's HLR.
-          Geometer hashes two SHA-256 content digests over the exact clipped output —
-          <code>geometer.illustration.fragment.b0</code> (positions, indices, normals, materials) and
-          <code>geometer.illustration.linework.b0</code> (geometry-only) — letting callers verify that fills and HLR
-          linework came from the identical clipped geometry.
+          Geometer hashes two SHA-256 content digests over the exact clipped output &mdash; a full fragment digest
+          (positions, indices, normals, materials) and a geometry-only linework digest &mdash; letting callers verify
+          that fills and HLR linework came from the identical clipped geometry.
         </p>
 
         <figure class="diagram">
-          <svg viewBox="0 0 920 205" role="img" aria-label="B0 3D half-space triangle clipping splitting a triangle into a retained quad and two output triangles with dual SHA-256 digests">
+          <svg viewBox="0 0 920 205" role="img" aria-label="3D half-space triangle clipping splitting a triangle into a retained quad and two output triangles with dual SHA-256 digests">
             <rect x="16" y="16" width="280" height="172" class="d-box" />
             <text x="156" y="39" text-anchor="middle" class="d-label-accent">INPUT TRIANGLE + PLANE</text>
             <polygon points="56,154 156,56 254,154" class="d-host" />
@@ -927,14 +923,14 @@ export function renderToonIllustrationPage(catalogDigest, demos) {
             <rect x="624" y="16" width="280" height="172" class="d-box-2" />
             <text x="764" y="39" text-anchor="middle" class="d-label-warn">DUAL CONTENT DIGESTS</text>
             <rect x="646" y="58" width="236" height="46" class="d-box" />
-            <text x="764" y="77" text-anchor="middle" class="d-text">fragment.b0 (SHA-256)</text>
+            <text x="764" y="77" text-anchor="middle" class="d-text">Fragment SHA-256</text>
             <text x="764" y="94" text-anchor="middle" class="d-sub">positions + normals + materials</text>
             <rect x="646" y="118" width="236" height="46" class="d-box" />
-            <text x="764" y="137" text-anchor="middle" class="d-text">linework.b0 (SHA-256)</text>
+            <text x="764" y="137" text-anchor="middle" class="d-text">Linework SHA-256</text>
             <text x="764" y="154" text-anchor="middle" class="d-sub">geometry-only HLR binding</text>
           </svg>
           <figcaption>
-            Figure 3.1 — B0 half-space clipping runs before bounds, HLR, and shading; an entirely removed mesh returns a valid empty result with <code>empty: true</code> and absent bounds.
+            Figure 3.1 — Half-space clipping runs before bounds, HLR, and shading; an entirely removed mesh returns a valid empty result with <code>empty: true</code> and absent bounds.
           </figcaption>
         </figure>
       </div>
@@ -1188,8 +1184,8 @@ area = next;</code></pre>
 
     <section class="section" aria-labelledby="refs-ch3-heading">
       <div class="section-head">
+        <p class="section-kicker">Primary papers, standards &amp; rendering texts</p>
         <h2 id="refs-ch3-heading">References &amp; Further Reading</h2>
-        <span class="badge">Primary papers, standards &amp; rendering texts</span>
       </div>
       <ol class="ref-list">
         <li>

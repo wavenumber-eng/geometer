@@ -2,7 +2,13 @@ import * as THREE from "three";
 import { TrackballControls } from "three/addons/controls/TrackballControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PanelManager } from "/dist/wasm/demos/demo-tooling/panels.js";
-import { AXIS_VECTORS, buildProjectionViews } from "./hlr_projection_views.js";
+import {
+  AXIS_VECTORS,
+  buildCompoundPathD,
+  buildProjectionViews,
+  extendBoundsFromGeometry,
+  summarizeModeGeometry,
+} from "./hlr_projection_views.js";
 
 const manifestUrl = "/tests/fixtures/embedded_models_manifest.json";
 let topAxisId = "+y";
@@ -18,19 +24,23 @@ const state = {
   backend: "current",
   projectionWorker: null,
   workerBackend: null,
+  workerCachedModels: new Set(),
   projectionRequests: new Map(),
   nextProjectionRequestId: 1,
   projectionCache: new Map(),
   displayedProjection: null,
   displayedViewId: null,
+  svgStyleEl: null,
   stepCache: new Map(),
   uploadedObjectUrls: [],
   uploadCounter: 0,
   exportReady: false,
   activeLoad: 0,
   activeProjection: 0,
-  cameraReprojectTimer: 0,
+  projectionInFlight: false,
+  projectionPending: null,
   settingsReprojectTimer: 0,
+  busyOverlayTimer: 0,
   suppressCameraChange: false,
   cameraLens: "orthographic",
   viewportAspect: 1,
@@ -46,19 +56,20 @@ const els = {
   openStepButton: document.getElementById("openStepButton"),
   exportSvgButton: document.getElementById("exportSvgButton"),
   viewButtons: document.getElementById("viewButtons"),
+  moreViewsSelect: document.getElementById("moreViewsSelect"),
   modeButtons: document.getElementById("modeButtons"),
   status: document.getElementById("status"),
+  curveTelemetry: document.getElementById("curveTelemetry"),
   canvas: document.getElementById("modelCanvas"),
   projectionSvg: document.getElementById("projectionSvg"),
-  modelMetric: document.getElementById("modelMetric"),
-  meshMetric: document.getElementById("meshMetric"),
   projectionMetric: document.getElementById("projectionMetric"),
-  sourceMetric: document.getElementById("sourceMetric"),
   workOverlay: document.getElementById("workOverlay"),
   workTitle: document.getElementById("workTitle"),
   workSubtitle: document.getElementById("workSubtitle"),
   validationResult: document.getElementById("validationResult"),
   cameraLensSelect: document.getElementById("cameraLensSelect"),
+  lineModeSelect: document.getElementById("lineModeSelect"),
+  arcToleranceInput: document.getElementById("arcToleranceInput"),
   outlineAlgoSelect: document.getElementById("outlineAlgoSelect"),
   meshDeflectionModeSelect: document.getElementById("meshDeflectionModeSelect"),
   linDeflInput: document.getElementById("linDeflInput"),
@@ -106,20 +117,22 @@ const els = {
 };
 
 const GEOMETRY_DEFAULTS = Object.freeze({
+  lineMode: "arcs",
+  arcTolerance: "0.005",
   outlineAlgorithm: "fast-mesh-shadow",
   meshDeflectionMode: "bbox-relative",
   deflectionCoefficient: "0.004",
   linearDeflection: "0.01",
-  angularDeflection: "0.5",
+  angularDeflection: "28.65",
   fastBoundaries: true,
   fastCreases: true,
   fastSilhouettes: true,
   fastHidden: false,
   fastCoplanarSeams: false,
   fastCreaseAngleDegrees: "30",
-  fastWeldTolerance: "0.0000001",
-  fastProjectedTolerance: "0.00000001",
-  fastDepthTolerance: "0.0000001",
+  fastWeldTolerance: "",
+  fastProjectedTolerance: "",
+  fastDepthTolerance: "",
 });
 
 const THREE_DEFAULTS = Object.freeze({
@@ -137,14 +150,16 @@ const THREE_DEFAULTS = Object.freeze({
 
 let panelManager = null;
 
-// OCCT HLR edge categories. Order matches the C++ HlrProjectionOptions struct.
 function syncGeometryControls() {
   const relative = els.meshDeflectionModeSelect.value === "bbox-relative";
   els.deflCoeffInput.disabled = !relative;
   els.linDeflInput.disabled = relative;
+  els.arcToleranceInput.disabled = els.lineModeSelect.value === "lines";
 }
 
 function resetGeometryDefaults({ reproject = true } = {}) {
+  els.lineModeSelect.value = GEOMETRY_DEFAULTS.lineMode;
+  els.arcToleranceInput.value = GEOMETRY_DEFAULTS.arcTolerance;
   els.outlineAlgoSelect.value = GEOMETRY_DEFAULTS.outlineAlgorithm;
   els.meshDeflectionModeSelect.value = GEOMETRY_DEFAULTS.meshDeflectionMode;
   els.deflCoeffInput.value = GEOMETRY_DEFAULTS.deflectionCoefficient;
@@ -160,7 +175,7 @@ function resetGeometryDefaults({ reproject = true } = {}) {
   els.fastProjectedToleranceInput.value = GEOMETRY_DEFAULTS.fastProjectedTolerance;
   els.fastDepthToleranceInput.value = GEOMETRY_DEFAULTS.fastDepthTolerance;
   syncGeometryControls();
-  if (reproject && state.selectedModel) reprojectCurrent({ force: true });
+  if (reproject && state.selectedModel) scheduleProjection({ force: true });
 }
 
 const renderer = new THREE.WebGLRenderer({
@@ -181,8 +196,7 @@ const controls = new TrackballControls(camera, renderer.domElement);
 controls.rotateSpeed = 1.0;
 controls.zoomSpeed = 1.2;
 controls.panSpeed = 0.3;
-controls.staticMoving = false;
-controls.dynamicDampingFactor = 0.18;
+controls.staticMoving = true;
 
 const ambient = new THREE.AmbientLight(0xffffff, 0.2);
 scene.add(ambient);
@@ -219,34 +233,57 @@ function formatMs(ms) {
 }
 
 function projectionTimingText(timings) {
-  if (timings.cached) return "HLR cache";
-  const stepText = timings.cachedStep ? "STEP cache" : `STEP ${formatMs(timings.stepFetchMs)}`;
+  if (timings.cached) return "cached";
+  const meshText = timings.meshCached
+    ? "mesh cache"
+    : Number.isFinite(timings.tessellateMs) && timings.tessellateMs > 0
+      ? `mesh ${formatMs(timings.tessellateMs)}`
+      : timings.cachedStep
+        ? "STEP cache"
+        : `STEP ${formatMs(timings.stepFetchMs)}`;
   const phases = [];
-  if (Number.isFinite(timings.meshMs)) phases.push(`mesh ${formatMs(timings.meshMs)}`);
-  if (Number.isFinite(timings.nativeHlrMs)) phases.push(`hlr ${formatMs(timings.nativeHlrMs)}`);
-  if (Number.isFinite(timings.extractMs)) phases.push(`ext ${formatMs(timings.extractMs)}`);
+  if (Number.isFinite(timings.nativeHlrMs)) phases.push(`HLR ${formatMs(timings.nativeHlrMs)}`);
+  if (Number.isFinite(timings.extractMs)) phases.push(`extract ${formatMs(timings.extractMs)}`);
   const phaseText = phases.length ? ` (${phases.join(" / ")})` : "";
-  return `${stepText} - HLR ${formatMs(timings.hlrMs)} worker${phaseText}`;
+  return `${meshText} · HLR ${formatMs(timings.hlrMs)}${phaseText}`;
 }
 
 function moduleTimingText(timings) {
   return Number.isFinite(timings.moduleMs) && timings.moduleMs > 1
-    ? ` - WASM ${formatMs(timings.moduleMs)}`
+    ? ` · WASM ${formatMs(timings.moduleMs)}`
     : "";
 }
 
-function setStatus(text, busy = false, detail = "") {
+function setStatus(text, busy = false, detail = "", { immediateIndicator = false } = {}) {
   els.status.textContent = text;
   document.body.classList.toggle("busy", busy);
-  els.workOverlay.classList.toggle("visible", busy);
-  els.workTitle.textContent = busy ? text : "Idle";
-  els.workSubtitle.textContent = busy ? detail : "";
+  window.clearTimeout(state.busyOverlayTimer);
+  if (!busy) {
+    els.workOverlay.classList.remove("visible");
+    els.workOverlay.setAttribute("aria-busy", "false");
+    els.workTitle.textContent = "Idle";
+    els.workSubtitle.textContent = "";
+    return;
+  }
+  els.workTitle.textContent = text;
+  els.workSubtitle.textContent = detail;
+  if (immediateIndicator) {
+    els.workOverlay.classList.add("visible");
+    els.workOverlay.setAttribute("aria-busy", "true");
+    return;
+  }
+  state.busyOverlayTimer = window.setTimeout(() => {
+    if (!document.body.classList.contains("busy")) return;
+    els.workOverlay.classList.add("visible");
+    els.workOverlay.setAttribute("aria-busy", "true");
+  }, 150);
 }
 
 function setValidation(text, pass) {
   els.validationResult.textContent = text;
-  if (state.validation)
+  if (state.validation) {
     document.title = text.startsWith("RUNNING") ? "RUNNING" : pass ? "PASS" : "FAIL";
+  }
 }
 
 function cssNumber(value) {
@@ -276,6 +313,14 @@ function projectionAppearanceCss() {
     .bbox { ${projectionLayerStyle("bbox")} }
     line, path, circle { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   `;
+}
+
+function updateProjectionAppearanceStyle() {
+  if (state.svgStyleEl) {
+    state.svgStyleEl.textContent = projectionAppearanceCss();
+    return;
+  }
+  redrawCurrentProjection();
 }
 
 function resizeRenderer() {
@@ -473,9 +518,6 @@ function clearModel() {
 }
 
 function meshBounds(root) {
-  // Compute bounds only from Mesh nodes inside the GLB. Lights, cameras, empty
-  // groups, or helper objects can have huge implicit positions that inflate
-  // the bounding box and push the camera unnecessarily far back.
   const box = new THREE.Box3();
   let empty = true;
   root.updateMatrixWorld(true);
@@ -503,8 +545,6 @@ function fitCamera(root) {
   const sphere = new THREE.Sphere();
   meshBounds(root).getBoundingSphere(sphere);
   const radius = Math.max(sphere.radius, Math.max(size.x, size.y, size.z) * 0.5, 0.001);
-  // Aspect-aware bounding-sphere fit. Use whichever (vertical or horizontal)
-  // FOV is the limiting dimension so the sphere fits regardless of pane shape.
   const halfFovV = (perspectiveCamera.fov * Math.PI) / 180 / 2;
   const halfFovH = Math.atan(Math.tan(halfFovV) * Math.max(state.viewportAspect, 0.01));
   const halfFov = Math.min(halfFovV, halfFovH);
@@ -531,23 +571,36 @@ function fitCamera(root) {
   grid.scale.setScalar(Math.max(radius / 10, 1));
   grid.visible = false;
 
-  // Fitting establishes the new model's scale and orbit target. A named
-  // preset must then be restored because fitCamera's fallback isometric
-  // direction is only appropriate for the live Camera view.
   if (state.viewId === "camera") els.canvas.dataset.cameraView = "camera";
   else moveCameraToView(projectionView(state.viewId));
 }
 
+function parseAutoTolerance(input, fallback) {
+  const parsed = Number.parseFloat(input.value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
 function currentOptions() {
   const creaseAngleDegrees = Number.parseFloat(els.fastCreaseAngleInput.value);
+  const angularDeflectionDegrees = Number.parseFloat(els.angDeflInput.value);
+  const rawArcTol = Number.parseFloat(els.arcToleranceInput.value);
+  const arcToleranceMm = Number.isFinite(rawArcTol)
+    ? Math.min(1, Math.max(0.0001, rawArcTol))
+    : 0.005;
   return {
     projection_algorithm: "fast",
     outline_algorithm: els.outlineAlgoSelect.value,
     mesh_linear_deflection: Number.parseFloat(els.linDeflInput.value) || 0.01,
-    mesh_angular_deflection: Number.parseFloat(els.angDeflInput.value) || 0.5,
+    mesh_angular_deflection:
+      ((Number.isFinite(angularDeflectionDegrees) ? angularDeflectionDegrees : 28.65) * Math.PI) /
+      180,
     mesh_relative: false,
     mesh_deflection_mode: els.meshDeflectionModeSelect.value,
     mesh_deflection_coefficient: Number.parseFloat(els.deflCoeffInput.value) || 0.004,
+    curves: {
+      line_mode: els.lineModeSelect.value || "arcs",
+      arc_tolerance_mm: arcToleranceMm,
+    },
     fast: {
       include_boundaries: els.fastBoundariesInput.checked,
       include_creases: els.fastCreasesInput.checked,
@@ -556,9 +609,9 @@ function currentOptions() {
       suppress_coplanar_seams: els.fastCoplanarSeamsInput.checked,
       crease_angle_rad:
         ((Number.isFinite(creaseAngleDegrees) ? creaseAngleDegrees : 30) * Math.PI) / 180,
-      weld_tolerance: Number.parseFloat(els.fastWeldToleranceInput.value) || 0.0000001,
-      projected_tolerance: Number.parseFloat(els.fastProjectedToleranceInput.value) || 0.00000001,
-      depth_tolerance: Number.parseFloat(els.fastDepthToleranceInput.value) || 0.0000001,
+      weld_tolerance: parseAutoTolerance(els.fastWeldToleranceInput, 0.0000001),
+      projected_tolerance: parseAutoTolerance(els.fastProjectedToleranceInput, 0.00000001),
+      depth_tolerance: parseAutoTolerance(els.fastDepthToleranceInput, 0.0000001),
     },
   };
 }
@@ -569,6 +622,7 @@ function ensureProjectionWorker(backend) {
     state.projectionWorker.terminate();
     state.projectionRequests.clear();
   }
+  state.workerCachedModels.clear();
   state.projectionWorker = new Worker("/examples/wasm/hlr_projection_worker.js");
   state.workerBackend = backend;
   state.projectionWorker.onmessage = (event) => {
@@ -599,10 +653,6 @@ function ensureProjectionWorker(backend) {
 }
 
 function cameraViewSpec() {
-  // Build a ProjectionViewSpec from the live three.js camera. OCCT's HLR
-  // wants the outward plane normal (pointing from origin toward the viewer),
-  // which is (camera.position - target). For the "up" we use camera.up â€” the
-  // orthogonalization happens inside gp_Ax2::SetYDirection.
   const dir = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
   const up = camera.up.clone().normalize();
   if (!Number.isFinite(dir.x) || dir.length() < 1e-6) {
@@ -638,8 +688,9 @@ function defaultFrontAxis(topId) {
 
 function syncPresetAxes({ reproject = false } = {}) {
   topAxisId = els.topAxisSelect.value;
-  for (const option of els.frontAxisSelect.options)
+  for (const option of els.frontAxisSelect.options) {
     option.disabled = axesAreParallel(topAxisId, option.value);
+  }
   if (axesAreParallel(topAxisId, els.frontAxisSelect.value)) {
     els.frontAxisSelect.value = defaultFrontAxis(topAxisId);
   }
@@ -655,15 +706,11 @@ function syncPresetAxes({ reproject = false } = {}) {
   state.projectionCache.clear();
   if (reproject && state.selectedModel && state.viewId !== "camera") {
     moveCameraToView(projectionView(state.viewId));
-    renderProjectionForCurrentView().catch(console.error);
+    scheduleProjection({ force: false });
   }
 }
 
 function moveCameraToView(viewSpec) {
-  // Place the camera along viewSpec.direction at the same distance from the
-  // orbit target as it currently is, so toggling Top/Front/etc snaps the 3D
-  // view to match the 2D projection direction. Camera button is excluded â€”
-  // it reads the live camera position instead of moving it.
   if (!viewSpec || viewSpec.id === "camera") return;
   const target = controls.target.clone();
   const currentDistance = camera.position.distanceTo(target);
@@ -692,6 +739,8 @@ function optionsCacheTag(opts) {
     opts.mesh_relative,
     opts.mesh_deflection_mode,
     opts.mesh_deflection_coefficient,
+    opts.curves?.line_mode,
+    opts.curves?.arc_tolerance_mm,
   ];
   const fast = JSON.stringify(opts.fast || {});
   return [...base, fast].join(":");
@@ -719,29 +768,49 @@ async function loadStepBuffer(model) {
   return { stepBuffer, stepFetchMs, cachedStep: false };
 }
 
+function markWorkerModelCached(modelKey) {
+  if (!modelKey) return;
+  state.workerCachedModels.delete(modelKey);
+  state.workerCachedModels.add(modelKey);
+  while (state.workerCachedModels.size > 10) {
+    const oldest = state.workerCachedModels.values().next().value;
+    if (oldest === undefined) break;
+    state.workerCachedModels.delete(oldest);
+  }
+}
+
 function runWorkerRequest(message, transferBuffer, backend) {
   const id = state.nextProjectionRequestId++;
   const worker = ensureProjectionWorker(backend);
   return new Promise((resolve, reject) => {
     state.projectionRequests.set(id, { resolve, reject });
-    worker.postMessage({ id, backend, ...message }, [transferBuffer]);
+    if (transferBuffer) {
+      worker.postMessage({ id, backend, ...message }, [transferBuffer]);
+    } else {
+      worker.postMessage({ id, backend, ...message });
+    }
   });
 }
 
-function runProjectionInWorker(stepBuffer, views, backend, options) {
+function runProjectionInWorker(modelKey, stepBuffer, views, backend, options) {
+  const transferBuffer = stepBuffer ? stepBuffer.slice(0) : null;
   return runWorkerRequest(
-    { operation: "project", stepBuffer, views, options },
-    stepBuffer,
+    { operation: "project", modelKey, stepBuffer: transferBuffer, views, options },
+    transferBuffer,
     backend,
   );
 }
 
-function runStepToGlbInWorker(stepBuffer, backend) {
-  return runWorkerRequest({ operation: "step-to-glb", stepBuffer }, stepBuffer, backend);
+function runStepToGlbInWorker(modelKey, stepBuffer, backend) {
+  const transferBuffer = stepBuffer.slice(0);
+  return runWorkerRequest(
+    { operation: "step-to-glb", modelKey, stepBuffer: transferBuffer },
+    transferBuffer,
+    backend,
+  );
 }
 
 async function loadProjection(model, viewId, opts, backend) {
-  // Camera view depends on live orbit state; never cache it.
   const cacheable = viewId !== "camera";
   const cacheKey = projectionCacheKey(model, viewId, opts, backend);
   if (cacheable) {
@@ -749,19 +818,25 @@ async function loadProjection(model, viewId, opts, backend) {
     if (cached) {
       return {
         projection: cached,
-        timings: { cached: true, stepFetchMs: 0, moduleMs: 0, hlrMs: 0, jsonParseMs: 0 },
+        timings: { cached: true, stepFetchMs: 0, moduleMs: 0, hlrMs: 0 },
       };
     }
   }
 
-  const step = await loadStepBuffer(model);
-  const transferBuffer = step.stepBuffer.slice(0);
+  const key = modelCacheKey(model);
+  ensureProjectionWorker(backend);
+  const workerHasStep = state.workerCachedModels.has(key);
+  const step = workerHasStep
+    ? { stepBuffer: null, stepFetchMs: 0, cachedStep: true }
+    : await loadStepBuffer(model);
   const workerResult = await runProjectionInWorker(
-    transferBuffer,
+    key,
+    step.stepBuffer,
     [projectionView(viewId)],
     backend,
     opts,
   );
+  markWorkerModelCached(key);
   const projection = workerResult.projection;
   if (cacheable) state.projectionCache.set(cacheKey, projection);
   return {
@@ -775,7 +850,34 @@ async function loadProjection(model, viewId, opts, backend) {
   };
 }
 
-async function renderProjectionForCurrentView() {
+function scheduleProjection({ force = true } = {}) {
+  if (!state.selectedModel) return;
+  if (state.projectionInFlight) {
+    state.projectionPending = { force: Boolean(force || state.projectionPending?.force) };
+    return;
+  }
+  drainProjectionQueue(force).catch((error) => {
+    setStatus(`Error: ${error?.message ? error.message : error}`, false);
+    console.error(error);
+  });
+}
+
+async function drainProjectionQueue(initialForce) {
+  state.projectionInFlight = true;
+  let force = initialForce;
+  try {
+    while (state.selectedModel) {
+      await renderProjectionForCurrentView({ force });
+      if (!state.projectionPending) break;
+      force = state.projectionPending.force;
+      state.projectionPending = null;
+    }
+  } finally {
+    state.projectionInFlight = false;
+  }
+}
+
+async function renderProjectionForCurrentView({ force = false } = {}) {
   const model = state.selectedModel;
   if (!model) return null;
 
@@ -784,100 +886,73 @@ async function renderProjectionForCurrentView() {
   const viewId = state.viewId;
   const backend = state.backend;
   const opts = currentOptions();
+  if (force) {
+    state.projectionCache.delete(projectionCacheKey(model, viewId, opts, backend));
+  }
   const started = performance.now();
-  state.exportReady = false;
-  els.exportSvgButton.disabled = true;
-  setStatus(
-    `Projecting ${model.name}: ${viewId}`,
-    true,
-    "HLR runs in a browser Worker; 3D view stays interactive.",
-  );
+  setStatus(`Projecting ${model.name}: ${viewId}`, true);
   const projectionResult = await loadProjection(model, viewId, opts, backend);
-  if (
-    loadId !== state.activeLoad ||
-    projectionId !== state.activeProjection ||
-    viewId !== state.viewId
-  )
+  if (loadId !== state.activeLoad || projectionId !== state.activeProjection) {
     return null;
+  }
 
   const counts = drawProjection(projectionResult.projection, viewId);
   els.projectionSvg.dataset.projectionAlgorithm = opts.projection_algorithm;
   els.projectionSvg.dataset.outlineAlgorithm = opts.outline_algorithm;
+  els.projectionSvg.dataset.lineMode = opts.curves.line_mode;
   const timings = projectionResult.timings || {};
   const hlrText = projectionTimingText(timings);
   const totalMs = performance.now() - started;
-  els.sourceMetric.textContent = `STEP ${formatBytes(model.stepBytes)} - ${hlrText}${moduleTimingText(timings)}`;
-  setStatus(`${model.name} ${viewId} ready - ${hlrText} - ${formatMs(totalMs)}`, false);
+  setStatus(
+    `${model.name} (${formatBytes(model.stepBytes)}) · ${viewId} · ${hlrText}${moduleTimingText(timings)} · ${formatMs(totalMs)}`,
+    false,
+  );
   return { counts, projectionResult };
-}
-
-function collectPrimitives(viewGeometry, mode) {
-  const result = [];
-  const addMode = (name, className) => {
-    const geometry = viewGeometry.modes?.[name];
-    if (!geometry) return;
-    for (const segment of geometry.segments || [])
-      result.push({ type: "segment", className, value: segment });
-    for (const arc of geometry.arcs || []) result.push({ type: "arc", className, value: arc });
-  };
-  if (mode === "both") {
-    addMode("detail", "detail");
-    addMode("outline", "outline");
-  } else addMode(mode, mode);
-  if (els.bboxToggleInput.checked && mode !== "bbox") addMode("bbox", "bbox");
-  return result;
-}
-
-function transformedPoints(primitive, mirrorX = false) {
-  const sx = mirrorX ? -1 : 1;
-  if (primitive.type === "segment") {
-    const [x1, y1, x2, y2] = primitive.value;
-    return [
-      [sx * x1, -y1],
-      [sx * x2, -y2],
-    ];
-  }
-  const arc = primitive.value;
-  const center = [sx * arc.center[0], -arc.center[1]];
-  if (arc.full_circle) {
-    return [
-      [center[0] - arc.radius, center[1] - arc.radius],
-      [center[0] + arc.radius, center[1] + arc.radius],
-    ];
-  }
-  return [
-    [sx * arc.start[0], -arc.start[1]],
-    [sx * arc.end[0], -arc.end[1]],
-    [center[0] - arc.radius, center[1] - arc.radius],
-    [center[0] + arc.radius, center[1] + arc.radius],
-  ];
-}
-
-function projectionBounds(primitives, mirrorX = false) {
-  const bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
-  for (const primitive of primitives) {
-    for (const [x, y] of transformedPoints(primitive, mirrorX)) {
-      bounds.minX = Math.min(bounds.minX, x);
-      bounds.minY = Math.min(bounds.minY, y);
-      bounds.maxX = Math.max(bounds.maxX, x);
-      bounds.maxY = Math.max(bounds.maxY, y);
-    }
-  }
-  if (!Number.isFinite(bounds.minX)) return { minX: -1, minY: -1, maxX: 1, maxY: 1 };
-  return bounds;
 }
 
 function drawProjection(projection, viewId = state.viewId, mode = state.mode) {
   const viewGeometry = (projection.views || []).find((view) => view.id === viewId);
   if (!viewGeometry) throw new Error(`Projection view not found: ${viewId}`);
 
-  // Altium convention: horizontally mirror Back and Left ortho views so all 6 sides read left-to-right consistently.
   const viewSpec = projectionView(viewId);
   const mirrorX = !!viewSpec?.mirrorX;
-  const sx = mirrorX ? -1 : 1;
 
-  const primitives = collectPrimitives(viewGeometry, mode);
-  const bounds = projectionBounds(primitives, mirrorX);
+  const activeLayers = [];
+  if (mode === "both") {
+    activeLayers.push("detail", "outline");
+  } else {
+    activeLayers.push(mode);
+  }
+  if (els.bboxToggleInput.checked && mode !== "bbox") activeLayers.push("bbox");
+
+  const bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  const layerPaths = [];
+  let visiblePaths = 0;
+  let visibleLines = 0;
+  let visibleArcs = 0;
+  let visibleBeziers = 0;
+
+  for (const layerName of activeLayers) {
+    const geometry = viewGeometry.modes?.[layerName];
+    if (!geometry) continue;
+    extendBoundsFromGeometry(bounds, geometry, mirrorX);
+    const d = buildCompoundPathD(geometry, mirrorX);
+    const summary = summarizeModeGeometry(geometry);
+    if (d) {
+      layerPaths.push({ layerName, d, summary });
+      visiblePaths += summary.paths;
+      visibleLines += summary.lines;
+      visibleArcs += summary.arcs;
+      visibleBeziers += summary.beziers;
+    }
+  }
+
+  if (!Number.isFinite(bounds.minX)) {
+    bounds.minX = -1;
+    bounds.minY = -1;
+    bounds.maxX = 1;
+    bounds.maxY = 1;
+  }
   const width = Math.max(bounds.maxX - bounds.minX, 1);
   const height = Math.max(bounds.maxY - bounds.minY, 1);
   const pad = Math.max(width, height) * 0.08;
@@ -894,53 +969,42 @@ function drawProjection(projection, viewId = state.viewId, mode = state.mode) {
   const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
   const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
   style.textContent = projectionAppearanceCss();
+  state.svgStyleEl = style;
   defs.append(style);
   svg.append(defs);
 
-  for (const primitive of primitives) {
-    if (primitive.type === "segment") {
-      const [x1, y1, x2, y2] = primitive.value;
-      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      line.setAttribute("class", primitive.className);
-      line.setAttribute("x1", sx * x1);
-      line.setAttribute("y1", -y1);
-      line.setAttribute("x2", sx * x2);
-      line.setAttribute("y2", -y2);
-      svg.append(line);
-    } else {
-      const arc = primitive.value;
-      if (arc.full_circle) {
-        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circle.setAttribute("class", primitive.className);
-        circle.setAttribute("cx", sx * arc.center[0]);
-        circle.setAttribute("cy", -arc.center[1]);
-        circle.setAttribute("r", arc.radius);
-        svg.append(circle);
-      } else {
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        const largeArc = Math.abs(arc.extent_rad) > Math.PI ? 1 : 0;
-        // Mirroring flips arc orientation, so flip the SVG sweep flag too.
-        const sweep = arc.ccw ? (mirrorX ? 1 : 0) : mirrorX ? 0 : 1;
-        path.setAttribute("class", primitive.className);
-        path.setAttribute(
-          "d",
-          `M ${sx * arc.start[0]} ${-arc.start[1]} A ${arc.radius} ${arc.radius} 0 ${largeArc} ${sweep} ${sx * arc.end[0]} ${-arc.end[1]}`,
-        );
-        svg.append(path);
-      }
-    }
+  for (const { layerName, d, summary } of layerPaths) {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("class", layerName);
+    path.setAttribute("d", d);
+    path.dataset.primitiveCount = String(summary.total);
+    svg.append(path);
   }
 
-  const detail = viewGeometry.modes.detail || { segments: [], arcs: [] };
-  const outline = viewGeometry.modes.outline || { segments: [], arcs: [] };
-  const bbox = viewGeometry.modes.bbox || { segments: [], arcs: [] };
-  const detailCount = (detail.segments || []).length + (detail.arcs || []).length;
-  const outlineCount = (outline.segments || []).length + (outline.arcs || []).length;
-  const bboxCount = (bbox.segments || []).length + (bbox.arcs || []).length;
-  els.projectionMetric.textContent = `${viewId} detail ${detailCount} outline ${outlineCount} bbox ${bboxCount}`;
-  state.exportReady = primitives.length > 0;
+  const detailSummary = summarizeModeGeometry(viewGeometry.modes?.detail);
+  const outlineSummary = summarizeModeGeometry(viewGeometry.modes?.outline);
+  const bboxSummary = summarizeModeGeometry(viewGeometry.modes?.bbox);
+  const detailCount = detailSummary.total;
+  const outlineCount = outlineSummary.total;
+  const bboxCount = bboxSummary.total;
+
+  svg.dataset.detailCount = String(detailCount);
+  svg.dataset.outlineCount = String(outlineCount);
+  svg.dataset.bboxCount = String(bboxCount);
+  svg.dataset.pathCount = String(visiblePaths);
+  svg.dataset.lineCount = String(visibleLines);
+  svg.dataset.arcCount = String(visibleArcs);
+  svg.dataset.bezierCount = String(visibleBeziers);
+
+  const telemetryText = `${visiblePaths} paths · ${visibleLines} lines · ${visibleArcs} arcs · ${visibleBeziers} beziers`;
+  els.curveTelemetry.textContent = telemetryText;
+  els.projectionMetric.dataset.view = viewId;
+  els.projectionMetric.textContent = `2D Projection · ${detailCount} detail, ${outlineCount} outline`;
+
+  const primitiveCount = visibleLines + visibleArcs + visibleBeziers;
+  state.exportReady = primitiveCount > 0;
   els.exportSvgButton.disabled = !state.exportReady;
-  return { detailCount, outlineCount, bboxCount, primitiveCount: primitives.length };
+  return { detailCount, outlineCount, bboxCount, primitiveCount };
 }
 
 function exportCurrentSvg() {
@@ -973,25 +1037,30 @@ function activateSegmented(container, attribute, value) {
   }
 }
 
+function syncActiveViewControls(viewId) {
+  activateSegmented(els.viewButtons, "view", viewId);
+  const moreMatch = Array.from(els.moreViewsSelect.options).some(
+    (option) => option.value === viewId && option.value !== "",
+  );
+  els.moreViewsSelect.value = moreMatch ? viewId : "";
+  els.moreViewsSelect.classList.toggle("active", moreMatch);
+}
+
 async function loadSelectedModel() {
   const model = state.selectedModel;
   if (!model) return;
 
   const loadId = ++state.activeLoad;
+  state.projectionPending = null;
   const viewId = state.viewId;
   const backend = state.backend;
   const opts = currentOptions();
   const totalStart = performance.now();
   state.exportReady = false;
   els.exportSvgButton.disabled = true;
-  setStatus(
-    `Loading ${model.name}`,
-    true,
-    "Loading the 3D mesh. HLR continues in a browser Worker.",
-  );
-  els.sourceMetric.textContent = `STEP ${formatBytes(model.stepBytes)}`;
-  els.meshMetric.textContent = `GLB ${formatBytes(model.glbBytes)}`;
-  els.projectionMetric.textContent = `${viewId} pending`;
+  setStatus(`Loading ${model.name}`, true);
+  els.projectionMetric.dataset.view = "";
+  els.projectionMetric.textContent = "2D Projection · pending";
   setValidation("RUNNING", false);
 
   try {
@@ -1004,11 +1073,7 @@ async function loadSelectedModel() {
 
     const glbResult = await loadGlb(model, loadId);
     if (loadId !== state.activeLoad) return;
-    setStatus(
-      `${model.name} 3D ready - projecting ${viewId}`,
-      true,
-      "Use the 3D controls while HLR finishes.",
-    );
+    setStatus(`Projecting ${model.name}: ${viewId}`, true);
     if (viewId === "camera") {
       projectionPromise = loadProjection(model, viewId, opts, backend)
         .then((projectionResult) => ({ projectionResult }))
@@ -1023,14 +1088,18 @@ async function loadSelectedModel() {
     const projectionResult = projectionOutcome.projectionResult;
     const projection = projectionResult.projection;
     const counts = drawProjection(projection, viewId);
+    els.projectionSvg.dataset.projectionAlgorithm = opts.projection_algorithm;
+    els.projectionSvg.dataset.outlineAlgorithm = opts.outline_algorithm;
+    els.projectionSvg.dataset.lineMode = opts.curves.line_mode;
     const totalMs = performance.now() - totalStart;
     const timings = projectionResult.timings || {};
     const hlrText = projectionTimingText(timings);
     const moduleText = moduleTimingText(timings);
     const glbText = `GLB ${formatMs(glbResult.glbMs)}`;
-    els.sourceMetric.textContent = `STEP ${formatBytes(model.stepBytes)} - ${hlrText}${moduleText}`;
-    els.meshMetric.textContent = `GLB ${formatBytes(model.glbBytes)} - ${formatMs(glbResult.glbMs)}`;
-    setStatus(`${model.name} ready - ${glbText} - ${hlrText} - total ${formatMs(totalMs)}`, false);
+    setStatus(
+      `${model.name} (${formatBytes(model.stepBytes)}) · ${glbText} · ${hlrText}${moduleText} · ${formatMs(totalMs)}`,
+      false,
+    );
 
     if (state.validation) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -1067,8 +1136,6 @@ function loadGlb(model, loadId) {
         modelGroup.add(gltf.scene);
         fitCamera(gltf.scene);
         applyThreeMaterials(gltf.scene);
-        els.modelMetric.textContent = model.name;
-        els.meshMetric.textContent = `GLB ${formatBytes(model.glbBytes)} - ${formatMs(glbMs)}`;
         renderOnce();
         resolve({ loaded: true, glbMs });
       },
@@ -1102,22 +1169,20 @@ function appendModelOption(model, local = false) {
 async function openStepFile(file) {
   if (!file) return;
   if (!/\.(?:step|stp)$/iu.test(file.name)) throw new Error("Choose a .step or .stp model.");
-  if (file.size > 256 * 1024 * 1024)
-    throw new Error("STEP files larger than 256 MB are not supported by this demo.");
+  if (file.size > 256 * 1024 * 1024) {
+    throw new Error("STEP files larger than 256 MB are not supported.");
+  }
 
   els.openStepButton.disabled = true;
   state.exportReady = false;
   els.exportSvgButton.disabled = true;
-  setStatus(
-    `Opening ${file.name}`,
-    true,
-    "Converting the local STEP model to a 3D preview in the browser.",
-  );
+  setStatus(`Opening ${file.name}`, true, "STEP → GLB", { immediateIndicator: true });
   try {
     const stepBuffer = await file.arrayBuffer();
     const cacheKey = `local:${++state.uploadCounter}:${file.name}`;
     state.stepCache.set(cacheKey, stepBuffer);
-    const converted = await runStepToGlbInWorker(stepBuffer.slice(0), state.backend);
+    const converted = await runStepToGlbInWorker(cacheKey, stepBuffer, state.backend);
+    markWorkerModelCached(cacheKey);
     const glbUrl = URL.createObjectURL(
       new Blob([converted.glbBuffer], { type: "model/gltf-binary" }),
     );
@@ -1149,24 +1214,13 @@ function selectModelByName(name) {
   return loadSelectedModel();
 }
 
-function reprojectCurrent({ force = true } = {}) {
-  if (!state.selectedModel) return;
-  const opts = currentOptions();
-  if (force) {
-    state.projectionCache.delete(
-      projectionCacheKey(state.selectedModel, state.viewId, opts, state.backend),
-    );
-  }
-  renderProjectionForCurrentView().catch(console.error);
-}
-
-function scheduleSettingsReprojection({ immediate = false } = {}) {
+function scheduleNumberInputReprojection({ immediate = false } = {}) {
   window.clearTimeout(state.settingsReprojectTimer);
   if (immediate) {
-    reprojectCurrent({ force: true });
+    scheduleProjection({ force: true });
     return;
   }
-  state.settingsReprojectTimer = window.setTimeout(() => reprojectCurrent({ force: true }), 250);
+  state.settingsReprojectTimer = window.setTimeout(() => scheduleProjection({ force: true }), 150);
 }
 
 function redrawCurrentProjection() {
@@ -1180,7 +1234,7 @@ function redrawCurrentProjection() {
     projectionCacheKey(state.selectedModel, state.viewId, opts, state.backend),
   );
   if (cached) drawProjection(cached);
-  else renderProjectionForCurrentView().catch(console.error);
+  else scheduleProjection({ force: false });
 }
 
 function scheduleCameraProjection() {
@@ -1188,14 +1242,13 @@ function scheduleCameraProjection() {
   els.canvas.dataset.cameraView = "camera";
   if (state.viewId !== "camera") {
     state.viewId = "camera";
-    activateSegmented(els.viewButtons, "view", state.viewId);
+    syncActiveViewControls(state.viewId);
   }
-  window.clearTimeout(state.cameraReprojectTimer);
-  state.cameraReprojectTimer = window.setTimeout(() => reprojectCurrent({ force: true }), 160);
+  scheduleProjection({ force: true });
 }
 
 async function init() {
-  setStatus("Loading manifest", true, "Reading embedded model fixture list.");
+  setStatus("Loading manifest", true, "");
   const response = await fetch(manifestUrl);
   if (!response.ok) throw new Error(`Manifest fetch failed: ${response.status}`);
   state.models = await response.json();
@@ -1259,6 +1312,7 @@ async function init() {
   els.cameraLensSelect.addEventListener("change", () => setCameraLens(els.cameraLensSelect.value));
   window.addEventListener("pagehide", () => {
     window.clearTimeout(state.settingsReprojectTimer);
+    window.clearTimeout(state.busyOverlayTimer);
     for (const url of state.uploadedObjectUrls) URL.revokeObjectURL(url);
     panelManager?.destroy();
   });
@@ -1269,11 +1323,18 @@ async function init() {
     const button = event.target.closest("button[data-view]");
     if (!button) return;
     state.viewId = button.dataset.view;
-    activateSegmented(els.viewButtons, "view", state.viewId);
-    // Snap the 3D camera to the equivalent direction so the 3D pane mirrors
-    // the chosen ortho/ISO view. The "camera" button skips this.
+    syncActiveViewControls(state.viewId);
     moveCameraToView(projectionView(state.viewId));
-    renderProjectionForCurrentView().catch(console.error);
+    scheduleProjection({ force: false });
+  });
+
+  els.moreViewsSelect.addEventListener("change", () => {
+    const selected = els.moreViewsSelect.value;
+    if (!selected) return;
+    state.viewId = selected;
+    syncActiveViewControls(state.viewId);
+    moveCameraToView(projectionView(state.viewId));
+    scheduleProjection({ force: false });
   });
 
   els.modeButtons.addEventListener("click", (event) => {
@@ -1284,28 +1345,31 @@ async function init() {
     redrawCurrentProjection();
   });
 
-  els.meshDeflectionModeSelect.addEventListener("change", () => {
+  els.lineModeSelect.addEventListener("change", () => {
     syncGeometryControls();
-    reprojectCurrent({ force: true });
+    scheduleProjection({ force: true });
   });
 
-  els.outlineAlgoSelect.addEventListener("change", () =>
-    scheduleSettingsReprojection({ immediate: true }),
-  );
-  for (const input of [els.linDeflInput, els.angDeflInput, els.deflCoeffInput]) {
-    input.addEventListener("input", () => scheduleSettingsReprojection());
-    input.addEventListener("change", () => scheduleSettingsReprojection({ immediate: true }));
-  }
+  els.meshDeflectionModeSelect.addEventListener("change", () => {
+    syncGeometryControls();
+    scheduleProjection({ force: true });
+  });
+
+  els.outlineAlgoSelect.addEventListener("change", () => scheduleProjection({ force: true }));
   for (const input of [
+    els.arcToleranceInput,
+    els.linDeflInput,
+    els.angDeflInput,
+    els.deflCoeffInput,
     els.fastCreaseAngleInput,
     els.fastWeldToleranceInput,
     els.fastProjectedToleranceInput,
     els.fastDepthToleranceInput,
   ]) {
-    input.addEventListener("input", () => scheduleSettingsReprojection());
-    input.addEventListener("change", () => scheduleSettingsReprojection({ immediate: true }));
+    input.addEventListener("input", () => scheduleNumberInputReprojection());
+    input.addEventListener("change", () => scheduleNumberInputReprojection({ immediate: true }));
   }
-  els.fastEdgeRow.addEventListener("change", () => reprojectCurrent({ force: true }));
+  els.fastEdgeRow.addEventListener("change", () => scheduleProjection({ force: true }));
 
   for (const input of [
     els.detailColorInput,
@@ -1318,12 +1382,11 @@ async function init() {
     els.bboxWidthInput,
     els.bboxStyleSelect,
   ]) {
-    input.addEventListener("input", redrawCurrentProjection);
-    input.addEventListener("change", redrawCurrentProjection);
+    input.addEventListener("input", updateProjectionAppearanceStyle);
+    input.addEventListener("change", updateProjectionAppearanceStyle);
   }
 
   els.bboxToggleInput.addEventListener("change", redrawCurrentProjection);
-
   els.resetGeometryButton.addEventListener("click", () => resetGeometryDefaults());
 
   const params = new URLSearchParams(window.location.search);
@@ -1338,19 +1401,27 @@ async function init() {
   const requestedView = params.get("view");
   if (requestedView === "camera" || projectionViews.some((view) => view.id === requestedView)) {
     state.viewId = requestedView;
-    activateSegmented(els.viewButtons, "view", state.viewId);
+    syncActiveViewControls(state.viewId);
   }
   const requestedMode = params.get("mode");
   if (["detail", "outline", "both"].includes(requestedMode)) {
     state.mode = requestedMode;
     activateSegmented(els.modeButtons, "mode", state.mode);
   }
+  const requestedLineMode = params.get("lineMode") || params.get("line_mode");
+  if (["lines", "arcs", "curves"].includes(requestedLineMode)) {
+    els.lineModeSelect.value = requestedLineMode;
+  }
+  const arcTol = params.get("arcTol") || params.get("arc_tolerance_mm");
+  if (arcTol) els.arcToleranceInput.value = arcTol;
   const requestedOutlineAlgo = params.get("outlineAlgo") || params.get("outline_algorithm");
-  if (["mesh-shadow", "fast-mesh-shadow"].includes(requestedOutlineAlgo))
+  if (["mesh-shadow", "fast-mesh-shadow"].includes(requestedOutlineAlgo)) {
     els.outlineAlgoSelect.value = requestedOutlineAlgo;
+  }
   const requestedMeshMode = params.get("meshMode") || params.get("mesh_deflection_mode");
-  if (["bbox-relative", "absolute"].includes(requestedMeshMode))
+  if (["bbox-relative", "absolute"].includes(requestedMeshMode)) {
     els.meshDeflectionModeSelect.value = requestedMeshMode;
+  }
   const lin = params.get("lin");
   if (lin) els.linDeflInput.value = lin;
   const ang = params.get("ang");

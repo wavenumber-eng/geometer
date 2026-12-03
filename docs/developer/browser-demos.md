@@ -21,47 +21,31 @@ REQ-009 defines the supported release surface.
 Demo code is a consumer of Geometer. Product-specific UI behavior must not move
 into `src/cpp/lib/`, the C ABI, or generated contracts merely to support a page.
 
-Promoted operations use their typed operation IDs and production
-package APIs. The HLR and Illustration Lab Workers invoke
-`geometry.model_hlr_projection.a0` through the generic C ABI adapter; the
-illustration application imports the production illustration modules. The
-remaining focused STEP-to-GLB call is a compatibility conversion
-surface, not illustration or HLR policy.
-
-The HLR and Illustration Labs use the same Fast HLR resource defaults as stable
-API consumers. They do not carry demo-only limit overrides.
+Both demos invoke promoted C0/A0/B0 operations through the generic C ABI
+(`examples/wasm/geometer_operation_worker.js`) using the same Fast HLR resource
+defaults as stable API consumers. The remaining STEP-to-GLB call is a preview
+compatibility conversion for Three.js, not illustration or HLR policy.
 
 ## Build Layers
 
-A single-HTML hosted demo has two explicit build layers.
+A single-HTML hosted demo has two explicit build layers:
 
-1. A demo-specific builder creates a literal standalone HTML file. It owns the
-   application bundle and embeds all required Workers, WASM, models, images,
-   fonts, third-party notices, and styles.
+1. A demo-specific builder creates a standalone HTML file embedding the
+   application bundle, Workers, WASM, models, images, fonts, third-party
+   licenses, and styles.
 2. `scripts/package_single_html_site.py` verifies that file and stages the
    hosted directory atomically.
 
-The generic packager does not know the application's assets or JavaScript
-framework. It provides:
-
-- rejection of external `src`, `href`, `poster`, and `data` references;
-- rejection of remaining ESM/import-map runtime dependencies;
-- CSP hashes for executable inline scripts;
-- `worker-src blob:` and the minimum data/blob policies used by standalone
-  browser/WASM pages;
-- Cloudflare-compatible `_headers`;
-- reproducible `wn.geometer.single_html_site.a0` manifest metadata; and
-- atomic replacement of the destination directory.
-
-`asset-manifest.json` is verification metadata and is not fetched by the page.
-Its `files` closure contains `_headers` and `index.html`; the manifest excludes
-itself to avoid a recursive digest. `runtime_files` must be exactly
-`["index.html"]`.
+The generic packager rejects external `src`/`href`/`poster`/`data` references
+and ESM/import-map runtime dependencies, emits CSP script hashes and
+`worker-src blob:` headers, writes a `wn.geometer.single_html_site.a0` manifest
+(`runtime_files: ["index.html"]`), and replaces the destination directory
+atomically.
 
 ## HLR Lab
 
-Build the current HLR artifact and hosted directory after the browser WASM
-artifacts are available:
+Build the HLR Lab artifact and hosted directory after the browser WASM runtime
+is available:
 
 ```powershell
 python scripts\build_hlr_site.py
@@ -76,158 +60,109 @@ dist/wasm/demos/hlr/_headers
 dist/wasm/demos/hlr/asset-manifest.json
 ```
 
-Review it locally:
+Review locally:
 
 ```powershell
 python -m http.server 8123 --bind 127.0.0.1 --directory dist\wasm\demos\hlr
 ```
 
-Then open `http://127.0.0.1:8123/`. Building and reviewing do not publish the
-directory.
+Architecture (`examples/wasm/embedded_model_viewer.{html,js}`,
+`examples/wasm/hlr_projection_worker.js`):
 
-The HLR Lab embeds:
-
-- the full OCCT-backed Geometer browser WASM and factory;
-- a blob-backed Worker for STEP-to-GLB and HLR work;
-- Three.js, TrackballControls, GLTFLoader, and the exact Three.js license;
-- local STEP/GLB example fixtures and Wavenumber presentation assets; and
-- all application and reusable-panel JavaScript/CSS.
-
-Its maintainable shell and application module are
-`examples/wasm/embedded_model_viewer.html` and
-`examples/wasm/embedded_model_viewer.js`. The standalone builder inlines the
-module after replacing its development-only imports and asset references.
-
-Local `.step` and `.stp` files stay in the browser. The Worker converts their
-bytes to the 3D preview and projection data; no upload endpoint exists.
+- **Worker-side mesh cache:** tessellates each STEP model once per
+  `(model, linearDeflection, angularDeflection, rootPlacement)` via
+  `geometry.model_tessellation.a0` (`root_placement: "preserve"`) and caches the
+  `mesh_collection` bytes in the Worker.
+- **C0 curve projection:** orbit, view, Fast HLR, and curve-fitting changes call
+  `geometry.mesh_hlr_projection.c0` against the cached mesh (`lines`, `arcs`, or
+  `curves` mode + `arc_tolerance_mm`), falling back to
+  `geometry.model_hlr_projection.c0` only for the legacy `mesh-shadow` outline
+  option.
+- **Compound SVG rendering & coalescing:** each visible layer (`detail`,
+  `outline`, `bbox`) renders into one compound `<path>` emitting native SVG
+  `M`/`L`/`A`/`C` commands. Appearance tweaks update `<style>` directly without
+  rebuilding DOM; orbit and control changes use a 1-slot in-flight coalescing
+  queue.
+- **Local files:** `.step` and `.stp` files opened via the file picker stay in
+  the browser.
 
 ## Reusable Panel System
 
-`examples/wasm/demo-tooling/panels.ts` exports a typed `PanelManager` with:
-
-- left, right, and bottom activity rails;
-- hidden, collapsed, and open panel states;
-- resizable side and bottom docks;
-- predictable content-inset CSS variables;
-- a small `mount`/`onStateChange`/`destroy` panel lifecycle; and
-- no application state-manager or third-party runtime dependency.
-
-`panels.css` supplies the generic presentation. Consumers may override the
-`--gdm-panel-*` variables. Empty rails remain hidden so they do not obscure or
-reserve viewport pixels.
-
-Panels should contain secondary controls. Primary workflow actions and compact
-view presets may stay in the page toolbar. Settings that affect geometry should
-recompute automatically; typed numeric inputs should be debounced. Pure display
-changes should redraw cached geometry instead of rerunning WASM.
+`examples/wasm/demo-tooling/panels.ts` exports a dependency-free `PanelManager`
+with collapsible and resizable side/bottom docks, activity rails, and
+`--gdm-content-*` layout insets. Both HLR Lab and STEP Illustration Lab share
+the Wavenumber `#eeeeea` / `#b45309` / `JetBrains Mono` tokens from
+`examples/wasm/geometer_demo.css` and `examples/wasm/demo-tooling/panels.css`.
 
 ## STEP Illustration Lab
 
-The generic mesh-illustration engine is a production TypeScript package module
-at `@wavenumber/geometer/mesh-illustration`. Its serialized input, style, and
-SVG result start at A0. `illustrateMesh` is the one-shot entry point;
-`createIllustrator` prepares once, supports repeated SVG or Canvas rendering,
-and has explicit disposal. The Illustration Lab in
-`examples/wasm/illustration_demo.*` consumes that package implementation and
-retains only STEP/glTF adaptation, controls, and review presentation.
-
-The production implementation has these boundaries:
-
-- the core projector consumes generic mesh buffers, transforms, materials, and
-  normals rather than STEP objects;
-- the current STEP adapter converts browser-local bytes through the existing
-  compatibility STEP-to-GLB symbol and calls
-  `geometry.model_hlr_projection.a0` for its hierarchical
-  `fast-mesh-shadow` Outline and Fast Detail layers;
-- SVG and Canvas2D consume one prepared projected scene and a separate style,
-  so lighting or palette changes do not redo mesh preparation;
-- the shared renderer offers unlit, flat, unquantized Lambert diffuse, banded (2-32),
-  and toon surface shading;
-- STEP-backed demo inputs can be remeshed through Draft, Balanced, Fine, Extra
-  fine, or custom linear/angular deflection settings, with separately grouped
-  HLR relative chord/angular tolerances and no demo-imposed triangle-count cap;
-- remeshing the active STEP model preserves its orthographic camera pose,
-  target, zoom, and framing scale;
-- filled triangles use spatially culled overlap tests and depth-plane ordering
-  rather than a global average-depth painter sort, and cache that geometry-only
-  order across style-only SVG/Canvas redraws;
-- an optional conservative fusion pass contracts opaque, depth-connected
-  triangles with identical rendered fill into even-odd polygon regions after
-  visibility ordering; mobility intervals allow fusion across unrelated paint
-  commands without crossing an overlapping different-style surface, and fused
-  surfaces are then ordered by their overlaps of different paint, while
-  projected folds, overlaps, non-manifold edges, and invalid boundaries retain
-  their original triangles;
-- when enabled with fusion, coplanar-material layering groups opaque,
-  same-plane partitions connected by complete mesh edges, underpaints their
-  union with the largest-area style, and overpaints the remaining fused styles;
-  the group is accepted only when all members share a safe paint-order interval,
-  otherwise the normal surface commands are kept;
-- SVG output uses shared palette/line classes, a configurable normalized integer
-  coordinate grid, compact polygon paths, and chained compound HLR paths; Canvas
-  consumes the same cached render-command preparation;
-- the Three.js pane and glTF adapter are demo concerns, not dependencies of the
-  generic illustration algorithm; and
-- STEP-backed surfaces can composite that HLR outline in both SVG and Canvas;
-  generic mesh-only sources remain surface-only unless an adapter supplies a
-  compatible linework layer; and
-- a separate HLR Detail checkbox composites fast visible boundary, crease, and
-  silhouette segments beneath the independently computed fast mesh-shadow
-  outline.
-
-Build its hosted review directory with:
+Build the Illustration Lab artifact and hosted directory:
 
 ```powershell
 python scripts\build_illustration_site.py
 ```
 
-The output is `dist/wasm/demos/illustration/`; its only runtime file is
-`index.html`. The single-file form is
-`dist/wasm/demos/illustration_demo.html`. Neither builder publishes artifacts.
+Outputs are `dist/wasm/demos/illustration_demo.html` and
+`dist/wasm/demos/illustration/` (`runtime_files: ["index.html"]`).
+
+Architecture (`examples/wasm/illustration_demo.{html,ts}`,
+`examples/wasm/illustration_step_worker.js`,
+`examples/wasm/illustration_geometry_renderers.ts`):
+
+- **Two-level Worker cache:** caches `mesh_collection` bytes from
+  `geometry.model_tessellation.a0` (`root_placement: "strip"`) and raw polyline
+  `hlr_projection` bytes from `geometry.mesh_hlr_projection.b0` keyed by
+  `(meshKey, view, clipping, fastOptions)`.
+- **C0 illustration geometry:** calls `geometry.mesh_illustration_geometry.c0`
+  with the cached mesh and HLR attachments. Curve mode (`lines`/`arcs`/`curves`),
+  `arc_tolerance_mm`, shading, bands, lighting, fusion, and coplanar-layering
+  changes reuse both caches without rerunning OCCT or HLR.
+- **Local display redraws & direct DOM:** `background`, `transparentBackground`,
+  `outlineColor`, `outlineWidth`, and SVG/Canvas output switches redraw locally
+  with zero Worker roundtrip. SVG builds compound `<path>` DOM directly with
+  native `A`/`C` curve segments and `outer`/`holes` regions; Canvas 2D renders
+  the active view with native `arc()` and `bezierCurveTo()`.
+- **Fallback path:** `@wavenumber/geometer/mesh-illustration` and
+  `@wavenumber/geometer/mesh-illustration-ao-experimental` run only when
+  Experimental AO is enabled or for GLB-only models without STEP.
+
+For the underlying shading, clipping, surface-fusion, coplanar-layering, and
+curve-fitting contracts and algorithms, see
+[mesh-illustration-geometry.md](../design/mesh-illustration-geometry.md) and
+the generated Pages walkthrough (`algorithms/toon-illustration.html` and
+`algorithms/curve-fitting.html`).
 
 ## Adding A Single-HTML Demo
 
-1. Add the maintained page/application source under `examples/wasm/`.
+1. Add maintained page/application source under `examples/wasm/`.
 2. Put generic behavior in `demo-tooling`; keep domain-specific controls with
    the demo.
-3. Add the TypeScript entry/output to `examples/wasm/tsconfig.json` and
+3. Add TypeScript entries to `examples/wasm/tsconfig.json` and
    `scripts/build-typescript-examples.mjs` when applicable.
-4. Add `scripts/build_self_contained_<demo>.py`. Use the shared helpers in
-   `scripts/standalone_html.py`, embed required third-party licenses, and call
-   `assert_self_contained` before writing the artifact.
-5. Add `scripts/build_<demo>_site.py` as the thin wrapper around the standalone
-   builder and `package_single_html_site`.
-6. Add a static validation script under `tests/typescript/`, a real-browser test
-   under `tests/wasm/`, and the corresponding Rack stratum entries.
-7. Add the builder and validation paths to `.github/workflows/wasm.yml`.
-8. Build locally, inspect desktop and narrow screenshots, and obtain explicit
-   publication approval before copying the output directory to a host.
+4. Add `scripts/build_self_contained_<demo>.py` using `scripts/standalone_html.py`,
+   embedding required third-party licenses and calling `assert_self_contained`.
+5. Add `scripts/build_<demo>_site.py` wrapping the standalone builder and
+   `package_single_html_site`.
+6. Add static validation under `tests/typescript/`, browser tests under
+   `tests/wasm/`, and Rack stratum entries.
+7. Add builder and validation paths to `.github/workflows/wasm.yml`.
 
 ## Validation
 
-Focused HLR/demo-platform checks are:
-
 ```powershell
-python scripts\build_hlr_site.py
-python scripts\build_illustration_site.py
-node tests\typescript\hlr_static_site_validation.mjs
-node tests\typescript\illustration_static_site_validation.mjs
-uv run pytest tests\python\test_package_single_html_site.py -q
-uv run pytest tests\wasm\test_hlr_static_site.py -q
-uv run pytest tests\wasm\test_illustration_static_site.py -q
-npm run check:typescript
+node scripts/build-typescript-examples.mjs
+python scripts/build_hlr_site.py
+python scripts/build_illustration_site.py
+node tests/typescript/hlr_static_site_validation.mjs
+node tests/typescript/illustration_static_site_validation.mjs
+node tests/typescript/shared_demo_theme_validation.mjs
+uv run pytest tests/python/test_package_single_html_site.py -q
+uv run pytest tests/wasm/test_hlr_static_site.py -q
+uv run pytest tests/wasm/test_illustration_static_site.py -q
 ```
-
-The Chrome test covers startup, panel lifecycle and resizing, selectable model
-axes, model changes that preserve a named view, Trackball camera projection,
-geometry auto-reprojection/reset, 3D material/light/shading controls, local STEP
-conversion, independent projection appearances, and SVG export. It also rejects
-uncaught exceptions and unexpected network requests.
 
 ## Publication Boundary
 
-The repository intentionally has no automatic upload in these builders or
-tests. A future publishing workflow must name the exact hosted directory,
-preserve the checked closure, and require explicit authorization. DNS, Cloudflare
-project selection, aliases, and cache invalidation are deployment concerns and
-must not be inferred from a successful local build.
+Builders and tests never upload artifacts automatically. Publishing a hosted
+directory requires explicit authorization and preserves the checked asset
+closure.

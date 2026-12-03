@@ -1,3 +1,4 @@
+import type { MeshIllustrationGeometryC0 } from "@wavenumber/geometer";
 import type { Rgb, Vec3 } from "@wavenumber/geometer/mesh-illustration";
 import type * as THREE from "three";
 
@@ -24,15 +25,30 @@ export interface HlrProjection {
   }>;
 }
 
+export interface IllustrationWorkerTimings {
+  moduleMs?: number;
+  glbMs?: number;
+  tessellateMs?: number;
+  hlrMs?: number;
+  illustrationMs?: number;
+  totalMs?: number;
+  meshCached?: boolean;
+  hlrCached?: boolean;
+}
+
 export interface IllustrationWorkerResponse {
   id: number;
   ok: boolean;
   operation?: "step-to-glb" | "mesh-shadow" | "model-illustration";
   glbBuffer?: ArrayBuffer;
   projection?: HlrProjection;
-  illustration?: { metadata: unknown; geometry: unknown };
+  illustration?: {
+    metadata: unknown;
+    geometry: MeshIllustrationGeometryC0;
+    sourceTriangles?: number;
+  };
   error?: string;
-  timings?: { glbMs?: number; hlrMs?: number; illustrationMs?: number };
+  timings?: IllustrationWorkerTimings;
 }
 
 export interface EmbeddedDemoData {
@@ -51,6 +67,12 @@ export type OutputId = "svg" | "canvas";
 export type MeshQualityId = "draft" | "balanced" | "fine" | "extra-fine" | "custom";
 export type ClipMode = "off" | "x" | "y" | "z" | "view";
 export type ClipSide = "positive" | "negative";
+export type LineMode = "lines" | "arcs" | "curves";
+
+export interface CurveSettings {
+  lineMode: LineMode;
+  arcToleranceMm: number;
+}
 
 export interface IllustrationClipping {
   planes: Array<{
@@ -88,9 +110,9 @@ export const MESH_QUALITY_PRESETS: Readonly<
   },
   balanced: {
     linearDeflectionMm: 0.1,
-    angularDeflectionDegrees: (0.5 * 180) / Math.PI,
+    angularDeflectionDegrees: 28.65,
     hlrDeflectionCoefficient: 0.004,
-    hlrAngularDeflectionDegrees: (0.5 * 180) / Math.PI,
+    hlrAngularDeflectionDegrees: 28.65,
   },
   fine: {
     linearDeflectionMm: 0.03,
@@ -116,8 +138,12 @@ export const DEMO_MODEL_ORDER = [
 
 export function formatBytes(value: number): string {
   return value >= 1024 * 1024
-    ? `${(value / (1024 * 1024)).toFixed(2)} MiB`
-    : `${Math.max(1, Math.round(value / 1024))} KiB`;
+    ? `${(value / (1024 * 1024)).toFixed(2)} MB`
+    : `${Math.max(1, Math.round(value / 1024))} KB`;
+}
+
+export function formatDecimal(value: number, maxDecimals: number): string {
+  return String(Number(value.toFixed(maxDecimals)));
 }
 
 export function formatMs(value: number): string {
@@ -140,4 +166,30 @@ export const DEFAULT_SURFACE_MESH_KEY = surfaceMeshKey(MESH_QUALITY_PRESETS.bala
 export function normalizeTuple(value: Vec3): Vec3 {
   const length = Math.hypot(value[0], value[1], value[2]) || 1;
   return [value[0] / length, value[1] / length, value[2] / length];
+}
+
+export function assetUrl(path: string): string {
+  if (path.startsWith("data:") || path.startsWith("blob:")) return path;
+  return `/${path.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+export async function fetchArrayBuffer(path: string): Promise<ArrayBuffer> {
+  const response = await fetch(assetUrl(path));
+  if (!response.ok) throw new Error(`Asset fetch failed (${response.status}): ${path}`);
+  return response.arrayBuffer();
+}
+
+export function downloadBlob(name: string, content: BlobPart, type: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+export function sanitizeFileStem(name: string | undefined): string {
+  return (name ?? "model")
+    .replace(/\.(?:step|stp|glb|gltf)$/iu, "")
+    .replace(/[^a-z0-9._-]+/giu, "-");
 }

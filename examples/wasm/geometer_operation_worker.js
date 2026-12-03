@@ -2,6 +2,16 @@
 // Geometry behavior remains in the production C++ operation registry.
 (function installGeometerOperationWorker(global) {
   const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+
+  function asBytes(data) {
+    if (data instanceof Uint8Array) return data;
+    if (data instanceof ArrayBuffer) return new Uint8Array(data);
+    if (ArrayBuffer.isView(data)) {
+      return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    }
+    throw new TypeError("Attachment data must be a Uint8Array or ArrayBuffer.");
+  }
 
   function allocate(module, bytes, allocations) {
     if (bytes.byteLength === 0) return 0;
@@ -20,42 +30,51 @@
     return pointer;
   }
 
-  function execute(module, operation, request, attachment, includeOutputs) {
+  function normalizeAttachments(attachments) {
+    if (!attachments) return [];
+    return Array.isArray(attachments) ? attachments.filter(Boolean) : [attachments];
+  }
+
+  function execute(module, operation, request, attachments, includeOutputs = false) {
     const allocations = [];
     let resultPointer = 0;
     let errorPointer = 0;
     try {
       const operationBytes = encoder.encode(operation);
       const requestBytes = encoder.encode(JSON.stringify(request));
-      const nameBytes = encoder.encode(attachment.name);
-      const mediaTypeBytes = encoder.encode(attachment.mediaType);
       const operationPointer = allocate(module, operationBytes, allocations);
       const requestPointer = allocate(module, requestBytes, allocations);
-      const namePointer = allocate(module, nameBytes, allocations);
-      const mediaTypePointer = allocate(module, mediaTypeBytes, allocations);
-      const dataPointer = allocate(module, attachment.data, allocations);
+      const list = normalizeAttachments(attachments);
       let descriptorPointer = 0;
-      let attachmentCount = 0;
-      if (attachment) {
-        descriptorPointer = module._malloc(36);
-        if (!descriptorPointer)
-          throw new Error("Could not allocate the WASM attachment descriptor.");
+      if (list.length > 0) {
+        descriptorPointer = module._malloc(36 * list.length);
+        if (!descriptorPointer) {
+          throw new Error("Could not allocate WASM attachment descriptors.");
+        }
         allocations.push(descriptorPointer);
-        module.HEAPU32.set(
-          [
-            36,
-            0,
-            namePointer,
-            nameBytes.byteLength,
-            mediaTypePointer,
-            mediaTypeBytes.byteLength,
-            dataPointer,
-            attachment.data.byteLength,
-            0,
-          ],
-          descriptorPointer >>> 2,
-        );
-        attachmentCount = 1;
+        for (let index = 0; index < list.length; index += 1) {
+          const item = list[index];
+          const nameBytes = encoder.encode(item.name);
+          const mediaTypeBytes = encoder.encode(item.mediaType);
+          const dataBytes = asBytes(item.data);
+          const namePointer = allocate(module, nameBytes, allocations);
+          const mediaTypePointer = allocate(module, mediaTypeBytes, allocations);
+          const dataPointer = allocate(module, dataBytes, allocations);
+          module.HEAPU32.set(
+            [
+              36,
+              0,
+              namePointer,
+              nameBytes.byteLength,
+              mediaTypePointer,
+              mediaTypeBytes.byteLength,
+              dataPointer,
+              dataBytes.byteLength,
+              0,
+            ],
+            (descriptorPointer >>> 2) + index * 9,
+          );
+        }
       }
       const resultOut = allocateSlot(module, allocations);
       const errorOut = allocateSlot(module, allocations);
@@ -65,7 +84,7 @@
         requestPointer,
         requestBytes.byteLength,
         descriptorPointer,
-        attachmentCount,
+        list.length,
         resultOut,
         errorOut,
       );
@@ -78,7 +97,7 @@
       const jsonPointer = module._geometer_operation_result_json_data(resultPointer);
       const jsonSize = module._geometer_operation_result_json_size(resultPointer);
       const outcome = JSON.parse(
-        new TextDecoder().decode(module.HEAPU8.slice(jsonPointer, jsonPointer + jsonSize)),
+        decoder.decode(module.HEAPU8.slice(jsonPointer, jsonPointer + jsonSize)),
       );
       if (!outcome.ok) {
         const detail = outcome.diagnostics
@@ -98,16 +117,14 @@
           sizeOut,
         );
         const nameSize = module.HEAPU32[sizeOut >>> 2];
-        const name = new TextDecoder().decode(
-          module.HEAPU8.slice(namePointer, namePointer + nameSize),
-        );
+        const name = decoder.decode(module.HEAPU8.slice(namePointer, namePointer + nameSize));
         const mediaTypePointer = module._geometer_operation_result_attachment_media_type(
           resultPointer,
           index,
           sizeOut,
         );
         const mediaTypeSize = module.HEAPU32[sizeOut >>> 2];
-        const mediaType = new TextDecoder().decode(
+        const mediaType = decoder.decode(
           module.HEAPU8.slice(mediaTypePointer, mediaTypePointer + mediaTypeSize),
         );
         const dataPointer = module._geometer_operation_result_attachment_data(
@@ -131,14 +148,15 @@
   }
 
   function executeOneAttachment(module, operation, request, attachment) {
-    return execute(module, operation, request, attachment, false);
+    return execute(module, operation, request, attachment ? [attachment] : [], false);
   }
 
   function executeOneAttachmentWithOutputs(module, operation, request, attachment) {
-    return execute(module, operation, request, attachment, true);
+    return execute(module, operation, request, attachment ? [attachment] : [], true);
   }
 
   global.GeometerOperationWorker = Object.freeze({
+    execute,
     executeOneAttachment,
     executeOneAttachmentWithOutputs,
   });

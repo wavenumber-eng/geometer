@@ -242,3 +242,10 @@ file = "test_tls_toolchain.py"
 name = "TLS Build Toolchain"
 description = "Checks removal of affected roots, rejection of old uv before downloads, safe pip bootstrapping, and exclusion of cached SDK Node."
 test_case_type = "unit"
+
+[[subtests]]
+id = "PY_038"
+file = "test_public_exports.py"
+name = "Public Export Completeness And Ergonomics"
+description = "Checks geometer.__all__ and geometer.codecs completeness against the contract catalog, C0 transitive reachability, default-literal dataclasses, unversioned aliases, C0 geometry validation, and legacy A0/B0 deprecation warnings."
+test_case_type = "unit"

@@ -6,8 +6,10 @@ const themePath = resolve(root, "examples/wasm/geometer_demo.css");
 const theme = readFileSync(themePath, "utf8");
 const designTheme = readFileSync(resolve(root, "docs/design/styles.css"), "utf8");
 const pages = [
+  "embedded_model_viewer.html",
   "illustration_demo.html",
   "model_bounds_demo.html",
+  "planar_ring_solver_demo.html",
 ];
 
 if (!theme.includes('font-family: "JetBrains Mono"')) {
@@ -27,7 +29,7 @@ for (const [stylesheet, accent, background, label] of [
     throw new Error(`${label} highlights must use their governed palette.`);
   }
 }
-for (const rootSelector of [".illustration-app", ".bounds-app"]) {
+for (const rootSelector of [".hlr-app", ".illustration-app", ".bounds-app", ".planar-app"]) {
   if (!theme.includes(rootSelector)) {
     throw new Error(`Shared demo theme is missing the ${rootSelector} layout namespace.`);
   }
@@ -54,16 +56,34 @@ for (const page of pages) {
   }
 }
 
-const illustrationSource = readFileSync(resolve(root, "examples/wasm/illustration_demo.html"), "utf8");
+for (const demoPage of [
+  "embedded_model_viewer.html",
+  "illustration_demo.html",
+  "planar_ring_solver_demo.html",
+]) {
+  const demoHtml = readFileSync(resolve(root, "examples/wasm", demoPage), "utf8");
+  if (!demoHtml.includes('rel="icon" type="image/svg+xml" href="data:image/svg+xml,')) {
+    throw new Error(`${demoPage} must embed an inline SVG data-URI favicon.`);
+  }
+}
+
+const illustrationSource = readFileSync(
+  resolve(root, "examples/wasm/illustration_demo.html"),
+  "utf8",
+);
 if (!illustrationSource.includes('<body class="illustration-demo" data-wn-watermark="true">')) {
   throw new Error("Illustration demo must opt into its viewer-local watermark treatment.");
 }
 for (const rule of [
   'body.illustration-demo[data-wn-watermark="true"]::after',
+  'body.hlr-demo[data-wn-watermark="true"]::after',
+  'body.planar-demo[data-wn-watermark="true"]::after',
+  "#projectionPane::after",
   "#illustrationOutputPane::after",
+  "#planarOutputPane::after",
 ]) {
   if (!theme.includes(rule)) {
-    throw new Error(`Shared demo theme is missing the illustration watermark rule ${rule}.`);
+    throw new Error(`Shared demo theme is missing the pane watermark rule ${rule}.`);
   }
 }
 
@@ -75,6 +95,4 @@ if (/0x[\da-f]{6}|#[\da-f]{3,8}/iu.test(modelBoundsSource)) {
   throw new Error("Model-bounds scene colors must resolve from shared CSS variables.");
 }
 
-process.stdout.write(
-  "Shared illustration and model-bounds demo theme validated.\n",
-);
+process.stdout.write("Shared illustration and model-bounds demo theme validated.\n");

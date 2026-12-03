@@ -26,6 +26,7 @@
     "illustration_demo.ts",
     "illustration_demo_support.ts",
     "illustration_geometry_renderers.ts",
+    "illustration_request_geometry.ts",
     "model_bounds_demo.ts",
     "model_bounds_worker.ts",
   ]

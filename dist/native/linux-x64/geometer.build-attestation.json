@@ -1,19 +1,19 @@
 {
   "artifact": {
     "name": "geometer",
-    "sha256": "210cfee897bcea5e18cf3954ed66c5dde115ace9d946a03a9989747399617036"
+    "sha256": "54456109fc6099b8cecb809acce6512c946eb844840de5281885daeba9ddcf4f"
   },
   "build": {
     "arch": "x64",
     "build_type": "Release",
-    "c_abi_version": 20261122,
+    "c_abi_version": 20261203,
     "compiler": {
       "authority": "cmake_compiler_id_and_version",
       "id": "GNU",
       "version": "11.4.0"
     },
     "generator": "Ninja",
-    "geometer_version": "2026.11.22",
+    "geometer_version": "2026.12.3",
     "occt": {
       "authority": "geometer_occt_profile_verified",
       "profile_sha256": "6cc4ee799fe58a1eb12a7799786df5f4712bc2f5e4c190361ed725ba94c57866",
@@ -24,7 +24,7 @@
     "platform": "linux",
     "source": {
       "authority": "git_head_and_source_worktree_excluding_dist_build_deps_out",
-      "revision": "1dd57397486dc4bb28c206fb00c25cbf8f79e233",
+      "revision": "8efaf317b63c228e377ef6d334f7a3c1eca83189",
       "tree_state": "clean"
     }
   },

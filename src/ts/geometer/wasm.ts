@@ -13,11 +13,13 @@ import type {
   ModelBoundsResultA0,
   OperationOutcomeA0,
   OperationOutcomeB0,
+  OperationOutcomeC0,
 } from "./generated/index.js";
 import {
   decodeMeshIllustrationGeometryB0Json,
   decodeOperationOutcomeA0Json,
   decodeOperationOutcomeB0Json,
+  decodeOperationOutcomeC0Json,
   encodeHlrProjectionOptionsA0Json,
   encodeHlrProjectionResultB0Json,
   encodeMeshCollectionA0Json,
@@ -90,7 +92,7 @@ export interface GeometerOperationAttachment {
 
 export interface GeometerOperationResponse {
   readonly attachments: readonly GeometerOperationAttachment[];
-  readonly outcome: OperationOutcomeA0 | OperationOutcomeB0;
+  readonly outcome: OperationOutcomeA0 | OperationOutcomeB0 | OperationOutcomeC0;
 }
 
 export interface ModelBoundsRequest {
@@ -484,9 +486,11 @@ function executeOperation(
     const jsonPointer = module._geometer_operation_result_json_data(resultPointer);
     const jsonSize = module._geometer_operation_result_json_size(resultPointer);
     const jsonBytes = copyBytes(module, jsonPointer, jsonSize, "response JSON");
-    const outcome = resultContractUsesB0(declaration.result_contract)
-      ? decodeOperationOutcomeB0Json(jsonBytes)
-      : decodeOperationOutcomeA0Json(jsonBytes);
+    const outcome = resultContractUsesC0(declaration.result_contract)
+      ? decodeOperationOutcomeC0Json(jsonBytes)
+      : resultContractUsesB0(declaration.result_contract)
+        ? decodeOperationOutcomeB0Json(jsonBytes)
+        : decodeOperationOutcomeA0Json(jsonBytes);
     const outputAttachments = copyResultAttachments(module, resultPointer, allocations);
     validateOutputAttachments(declaration, outputAttachments, outcome);
     return { attachments: outputAttachments, outcome };
@@ -533,6 +537,17 @@ function resultContractUsesB0(contract: string): boolean {
     "geometry.mesh_illustration.result.b0",
     "geometry.mesh_illustration_geometry.result.b0",
     "geometry.hlr_projection.result.b0",
+  ]).has(contract);
+}
+
+function resultContractUsesC0(contract: string): boolean {
+  return new Set([
+    "geometry.model_illustration.result.c0",
+    "geometry.model_illustration_geometry.result.c0",
+    "geometry.mesh_illustration.result.c0",
+    "geometry.mesh_illustration_geometry.result.c0",
+    "geometry.hlr_projection.result.c0",
+    "geometry.model_hlr_projection.result.c0",
   ]).has(contract);
 }
 
@@ -813,7 +828,7 @@ function validateInputAttachments(
 function validateOutputAttachments(
   operation: RuntimeCatalog["operations"][number],
   attachments: readonly GeometerOperationAttachment[],
-  outcome: OperationOutcomeA0 | OperationOutcomeB0,
+  outcome: OperationOutcomeA0 | OperationOutcomeB0 | OperationOutcomeC0,
 ): void {
   if (outcome.operation !== operation.identity) {
     throw new GeometerWasmTransportError(

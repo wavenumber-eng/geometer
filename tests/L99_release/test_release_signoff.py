@@ -95,6 +95,10 @@ def test_release_version_surfaces_agree() -> None:
     run_checked([sys.executable, "scripts/ci_release_metadata.py", "check-surfaces"])
 
 
+def test_release_notes_and_changelog_are_current() -> None:
+    run_checked([sys.executable, "scripts/ci_release_metadata.py", "check-notes"])
+
+
 def test_clang_format_passes() -> None:
     files = cxx_files()
     assert files, "No C++ files found for clang-format validation."

@@ -29,9 +29,11 @@ VIEW_SOURCE = ROOT / "examples" / "wasm" / "hlr_projection_views.js"
 WORKER_SOURCE = ROOT / "examples" / "wasm" / "hlr_projection_worker.js"
 OPERATION_WORKER_SOURCE = ROOT / "examples" / "wasm" / "geometer_operation_worker.js"
 PANEL_SOURCE = ROOT / "examples" / "wasm" / "demo-tooling" / "panels.ts"
-PANEL_STYLES = ROOT / "examples" / "wasm" / "demo-tooling" / "panels.css"
+SHARED_STYLES = ROOT / "examples" / "wasm" / "geometer_demo.css"
+FONT_REGULAR = ROOT / "docs" / "design" / "assets" / "fonts" / "JetBrainsMono" / "JetBrainsMono-Regular.woff2"
+FONT_BOLD = ROOT / "docs" / "design" / "assets" / "fonts" / "JetBrainsMono" / "JetBrainsMono-Bold.woff2"
+SHARED_LOGO_SVG = ROOT / "docs" / "design" / "assets" / "wn_logo_w_text__for_light.svg"
 SOURCE_MANIFEST = ROOT / "tests" / "fixtures" / "embedded_models_manifest.json"
-LOGO_SVG = ROOT / "tests" / "wasm" / "vendor" / "wn" / "logo.svg"
 GEOMETER_BROWSER = ROOT / "dist" / "wasm" / "browser"
 GEOMETER_JS = GEOMETER_BROWSER / "geometer.js"
 GEOMETER_WASM = GEOMETER_BROWSER / "geometer.wasm"
@@ -41,8 +43,7 @@ THREE_BUNDLE = JS_DEPS_DIR / "three_hlr_bundle.js"
 PANEL_BUNDLE = JS_DEPS_DIR / "demo_panels_bundle.js"
 THREE_LICENSE = ROOT / "node_modules" / "three" / "LICENSE"
 
-LOGO_ATTR = 'src="/tests/wasm/vendor/wn/logo.svg"'
-PANEL_STYLESHEET = '<link rel="stylesheet" href="/examples/wasm/demo-tooling/panels.css">'
+SHARED_STYLESHEET = '<link rel="stylesheet" href="/examples/wasm/geometer_demo.css">'
 DEMO_MODEL_NAMES = {
     "ABM8-272-T3.STEP",
     "BGA90-8X13mm.step",
@@ -114,10 +115,24 @@ def embedded_manifest() -> list[dict[str, object]]:
     return result
 
 
+def embedded_shared_styles() -> str:
+    styles = SHARED_STYLES.read_text(encoding="utf-8")
+    replacements = {
+        "/docs/design/assets/fonts/JetBrainsMono/JetBrainsMono-Regular.woff2": data_uri(FONT_REGULAR, "font/woff2"),
+        "/docs/design/assets/fonts/JetBrainsMono/JetBrainsMono-Bold.woff2": data_uri(FONT_BOLD, "font/woff2"),
+        "/docs/design/assets/wn_logo_w_text__for_light.svg": data_uri(SHARED_LOGO_SVG, "image/svg+xml"),
+    }
+    for source, target in replacements.items():
+        if source not in styles:
+            raise SystemExit(f"Shared demo style URL not found: {source}")
+        styles = styles.replace(source, target)
+    return styles
+
+
 def self_contained_worker_source() -> str:
     worker = WORKER_SOURCE.read_text(encoding="utf-8")
     operation_worker = OPERATION_WORKER_SOURCE.read_text(encoding="utf-8")
-    worker_tail = worker[worker.index("function buildOptionsJson"):]
+    worker_tail = worker[worker.index("// --- worker implementation ---"):]
     return "\n".join(
         [
             f'const GEOMETER_JS_B64 = "{b64(GEOMETER_JS.read_bytes())}";',
@@ -191,9 +206,11 @@ def main() -> None:
         WORKER_SOURCE,
         OPERATION_WORKER_SOURCE,
         PANEL_SOURCE,
-        PANEL_STYLES,
+        SHARED_STYLES,
+        FONT_REGULAR,
+        FONT_BOLD,
+        SHARED_LOGO_SVG,
         SOURCE_MANIFEST,
-        LOGO_SVG,
         GEOMETER_JS,
         GEOMETER_WASM,
         THREE_LICENSE,
@@ -208,10 +225,14 @@ def main() -> None:
 
     html = SOURCE.read_text(encoding="utf-8")
     view_source = VIEW_SOURCE.read_text(encoding="utf-8").replace("export ", "")
-    app_text = APP_SOURCE.read_text(encoding="utf-8").replace(
-        'import { AXIS_VECTORS, buildProjectionViews } from "./hlr_projection_views.js";\n',
-        view_source,
+    app_text, import_count = re.subn(
+        r'import \{[^}]*\} from "\./hlr_projection_views\.js";\n',
+        lambda _match: view_source + "\n",
+        APP_SOURCE.read_text(encoding="utf-8"),
+        count=1,
     )
+    if import_count != 1:
+        raise SystemExit("Expected hlr_projection_views.js import in embedded_model_viewer.js.")
     app_source = textwrap.indent(app_text, "    ")
     html = replace_once(
         html,
@@ -221,8 +242,8 @@ def main() -> None:
     html = strip_importmap(html)
     html = replace_once(
         html,
-        f"  {PANEL_STYLESHEET}",
-        f"  <style>\n{PANEL_STYLES.read_text(encoding='utf-8')}\n  </style>",
+        f"  {SHARED_STYLESHEET}",
+        f"  <style>\n{embedded_shared_styles()}\n  </style>",
     )
     html = replace_once(
         html,
@@ -266,17 +287,13 @@ def main() -> None:
     )
     html = replace_once(
         html,
-        '      setStatus("Loading manifest", true, "Reading embedded model fixture list.");\n'
+        '      setStatus("Loading manifest", true, "");\n'
         "      const response = await fetch(manifestUrl);\n"
         "      if (!response.ok) throw new Error(`Manifest fetch failed: ${response.status}`);\n"
         "      state.models = await response.json();",
-        '      setStatus("Loading bundled models", true, "Preparing embedded demo model list.");\n'
+        '      setStatus("Loading bundled models", true, "");\n'
         "      state.models = embeddedManifest;",
     )
-    if LOGO_ATTR in html:
-        logo_uri = f"data:image/svg+xml;base64,{b64(LOGO_SVG.read_bytes())}"
-        html = html.replace(LOGO_ATTR, f'src="{logo_uri}"', 1)
-
     three_license = THREE_LICENSE.read_text(encoding="utf-8")
     license_digest = hashlib.sha256(three_license.encode("utf-8")).hexdigest()
     html = replace_once(

@@ -4,468 +4,185 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Geometer HLR Lab</title>
-  <link rel="stylesheet" href="/examples/wasm/demo-tooling/panels.css">
-  <style>
-    :root {
-      color-scheme: light;
-      font-family: ui-monospace, "JetBrains Mono", "Fira Code", Consolas, "SF Mono", Menlo, monospace;
-      font-size: 11px;
-      background: #f5f5f5;
-      color: #18202a;
-    }
-
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: #f5f5f5; }
-    button, select, input { font: inherit; }
-
-    .app { height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
-    .workspace { min-width: 0; min-height: 0; }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 10px;
-      align-items: center;
-      padding: 6px 10px;
-      background: #f5f5f5;
-      border: 0;
-    }
-
-    .appearance-row, .tunables {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 10px;
-      align-items: center;
-      padding: 4px 10px 6px;
-      background: #f5f5f5;
-      border: 0;
-      font-size: 11px;
-      color: #4a5565;
-    }
-
-    .appearance-row .control, .tunables .control {
-      display: inline-flex;
-      gap: 4px;
-      align-items: center;
-    }
-
-    .appearance-row input, .appearance-row select, .tunables input, .tunables select {
-      height: 22px;
-      padding: 0 4px;
-      border: 0;
-      border-radius: 0;
-      background: #fff;
-      color: #17202a;
-      font-size: 11px;
-    }
-
-    .tunables input[type=number] { width: 64px; }
-
-    .appearance-row {
-      padding: 8px 10px;
-      color: #344154;
-    }
-    .layer-appearance {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      min-height: 24px;
-      padding: 1px 5px;
-      background: #fff;
-    }
-    .layer-appearance .layer-name { font-weight: 600; }
-    .layer-appearance input[type=color] { width: 26px; padding: 2px; }
-    .layer-appearance input[type=number] { width: 42px; }
-    .layer-appearance select { max-width: 68px; }
-
-    .advanced-settings {
-      background: #f5f5f5;
-      color: #4a5565;
-    }
-    .advanced-settings > summary {
-      margin: 8px 10px 4px;
-      width: max-content;
-      cursor: pointer;
-      color: #344154;
-      font-weight: 600;
-      user-select: none;
-    }
-    .advanced-settings .setting-help {
-      padding: 0 10px 6px;
-      color: #647184;
-      font-size: 10px;
-    }
-    .advanced-settings :disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .backend-settings { border-top: 1px solid #dfe3e8; }
-    .backend-settings[hidden] { display: none; }
-    .backend-heading {
-      padding: 7px 10px 0;
-      color: #344154;
-      font-weight: 700;
-    }
-
-    .three-settings { padding: 8px 10px 12px; color: #344154; }
-    .three-settings h3 {
-      margin: 8px 0 6px;
-      color: #344154;
-      font-size: 11px;
-    }
-    .three-settings h3:first-child { margin-top: 0; }
-    .three-control {
-      display: grid;
-      grid-template-columns: 92px minmax(0, 1fr) 38px;
-      gap: 6px;
-      align-items: center;
-      min-height: 28px;
-    }
-    .three-control select, .three-control input[type=color] { width: 100%; }
-    .three-control input[type=range] { width: 100%; min-width: 0; }
-    .three-control output { color: #647184; text-align: right; }
-    .three-check { display: flex; gap: 6px; align-items: center; min-height: 26px; }
-    .three-help { margin: 8px 0; color: #647184; font-size: 10px; line-height: 1.35; }
-
-    .edge-row {
-      padding: 0 10px 6px;
-      background: #f5f5f5;
-      font-size: 11px;
-      color: #4a5565;
-    }
-    .edge-group + .edge-group { margin-top: 8px; }
-    .edge-row .group-label {
-      display: block;
-      margin-bottom: 4px;
-      font-weight: 700;
-      color: #344154;
-    }
-    .edge-flags { display: flex; flex-wrap: wrap; gap: 4px; }
-    .edge-row label.flag {
-      display: inline-flex;
-      gap: 3px;
-      align-items: center;
-      padding: 2px 4px;
-      background: #fff;
-      cursor: pointer;
-      user-select: none;
-    }
-    .edge-row input[type=checkbox] { margin: 0; }
-
-    .select-wrap { display: inline-flex; gap: 4px; align-items: center; min-width: 0; }
-    .label { color: #4a5565; font-size: 11px; line-height: 1; }
-
-    select {
-      min-width: 0;
-      height: 24px;
-      border: 0;
-      border-radius: 0;
-      background: #fff;
-      color: #17202a;
-      padding: 0 18px 0 6px;
-      font-size: 11px;
-    }
-    #modelSelect { min-width: 200px; max-width: 320px; }
-
-    .segmented {
-      display: inline-flex;
-      border: 0;
-      border-radius: 0;
-      overflow: hidden;
-      background: #fff;
-    }
-    .segmented button {
-      height: 24px;
-      min-width: 0;
-      padding: 0 8px;
-      border: 0;
-      border-right: 1px solid #e0e0e0;
-      background: #fff;
-      color: #344154;
-      cursor: pointer;
-      font-size: 11px;
-      white-space: nowrap;
-    }
-    .segmented button:last-child { border-right: 0; }
-    .segmented button.active { background: #1f6feb; color: #fff; }
-
-    .status { display: none; }
-
-    .toolbar-check {
-      display: inline-flex;
-      gap: 4px;
-      align-items: center;
-      height: 24px;
-      padding: 0 6px;
-      background: #fff;
-      color: #344154;
-      font-size: 11px;
-      user-select: none;
-    }
-    .toolbar-check input { margin: 0; }
-
-    button.toolbar-action {
-      height: 24px;
-      padding: 0 10px;
-      border: 0;
-      background: #1f6feb;
-      color: #fff;
-      border-radius: 0;
-      cursor: pointer;
-      font-size: 11px;
-    }
-    button.toolbar-action.secondary { background: #fff; color: #344154; }
-    button.toolbar-action:disabled { color: #8a96a6; background: #e9edf1; cursor: not-allowed; }
-    #stepFileInput { display: none; }
-
-    .main {
-      position: absolute;
-      top: 0;
-      right: var(--gdm-content-right, 0px);
-      bottom: var(--gdm-content-bottom, 0px);
-      left: var(--gdm-content-left, 0px);
-      display: grid;
-      grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr);
-      min-width: 0;
-      min-height: 0;
-    }
-    .pane { position: relative; min-width: 0; min-height: 0; background: #fff; }
-    .pane + .pane { border: 0; }
-    #modelPane { background: #fff; }
-    #projectionPane { background: #fff; }
-    #modelCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    #projectionSvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-
-    .overlay {
-      display: none;
-      position: absolute;
-      left: 8px;
-      right: 8px;
-      bottom: 8px;
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      justify-content: space-between;
-      pointer-events: none;
-    }
-
-    .metric-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .info-overlay {
-      position: absolute;
-      left: 8px;
-      bottom: 8px;
-      z-index: 4;
-      max-width: min(720px, calc(100vw - 180px));
-      pointer-events: none;
-    }
-    .metric {
-      min-height: 14px;
-      padding: 1px 4px;
-      border: 0;
-      border-radius: 0;
-      background: rgba(255, 255, 255, 0.82);
-      color: #253244;
-      font-size: 9px;
-      line-height: 1.15;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    #wnWatermark { position: absolute; right: 12px; bottom: 12px; z-index: 3; pointer-events: none; opacity: 0.25; }
-    #wnWatermarkImg { display: block; width: 132px; height: auto; }
-
-    body.busy #projectionSvg { opacity: 0.72; }
-
-    .work-overlay {
-      position: fixed;
-      top: 8px;
-      right: 8px;
-      z-index: 20;
-      width: min(360px, calc(100vw - 16px));
-      padding: 0;
-      background: transparent;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-4px);
-      transition: opacity 120ms ease, transform 120ms ease;
-    }
-    .work-overlay.visible { opacity: 1; transform: translateY(0); pointer-events: none; }
-    .work-panel {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 10px;
-      align-items: center;
-      min-height: 48px;
-      border: 0;
-      border-radius: 0;
-      background: rgba(255, 255, 255, 0.96);
-      box-shadow: 0 4px 12px rgba(24, 32, 42, 0.14);
-      padding: 8px 10px;
-    }
-    .spinner {
-      width: 22px;
-      height: 22px;
-      border: 3px solid #d6d6d6;
-      border-top-color: #1f6feb;
-      border-radius: 50%;
-      animation: spin 900ms linear infinite;
-    }
-    .work-title { color: #18202a; font-size: 11px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
-    .work-subtitle { margin-top: 2px; color: #647184; font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    #validationResult { position: fixed; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
-
-    @media (max-width: 1100px) {
-      .main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
-    }
-  </style>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23181818'/%3E%3Crect x='4' y='4' width='24' height='24' fill='none' stroke='%23b45309' stroke-width='2.5'/%3E%3Cpath d='M9 16L16 9L23 16L16 23Z' fill='%23b45309'/%3E%3Crect x='14' y='14' width='4' height='4' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/examples/wasm/geometer_demo.css">
 </head>
-<body>
-  <div class="app">
-    <div class="toolbar">
+<body class="hlr-demo" data-wn-watermark="true">
+  <div class="app demo-app hlr-app">
+    <header class="toolbar demo-toolbar">
+      <span class="hlr-brand demo-brand">GEOMETER / HLR LAB</span>
       <input id="stepFileInput" type="file" accept=".step,.stp,model/step,application/step">
-      <button type="button" class="toolbar-action" id="openStepButton">Open STEP</button>
-      <label class="select-wrap">
-        <span class="label">Model</span>
-        <select id="modelSelect"></select>
-      </label>
-      <label class="select-wrap" title="World direction from the model origin toward the viewer for the Top preset.">
-        <span class="label">Top axis</span>
-        <select id="topAxisSelect" aria-label="Top axis">
-          <option value="+y" selected>+Y</option><option value="-y">-Y</option>
-          <option value="+x">+X</option><option value="-x">-X</option>
-          <option value="+z">+Z</option><option value="-z">-Z</option>
-        </select>
-      </label>
-      <label class="select-wrap" title="World direction from the model origin toward the viewer for the Front preset. Must be perpendicular to Top.">
-        <span class="label">Front axis</span>
-        <select id="frontAxisSelect" aria-label="Front axis">
-          <option value="+x">+X</option><option value="-x">-X</option>
-          <option value="+y">+Y</option><option value="-y">-Y</option>
-          <option value="+z" selected>+Z</option><option value="-z">-Z</option>
-        </select>
-      </label>
+      <select id="modelSelect" aria-label="Model"></select>
+      <button type="button" class="toolbar-action secondary" id="openStepButton">Open STEP</button>
       <div class="segmented" id="viewButtons" aria-label="Projection view">
+        <button type="button" data-view="isoFront">ISO</button>
         <button type="button" data-view="top">Top</button>
-        <button type="button" data-view="bottom">Bot</button>
         <button type="button" data-view="front">Front</button>
-        <button type="button" data-view="back">Back</button>
-        <button type="button" data-view="left">Left</button>
         <button type="button" data-view="right">Right</button>
-        <button type="button" data-view="isoTop">ISO T</button>
-        <button type="button" data-view="isoBottom">ISO B</button>
-        <button type="button" data-view="isoFront">ISO F</button>
-        <button type="button" data-view="isoBack">ISO K</button>
-        <button type="button" data-view="camera" class="active" title="Project from the live 3D trackball camera direction.">Cam</button>
+        <button type="button" data-view="camera" class="active" title="Project from live 3D camera.">Camera</button>
       </div>
-      <button type="button" class="toolbar-action secondary" id="exportSvgButton" disabled>Export SVG</button>
-      <div class="status" id="status">Idle</div>
-    </div>
-    <div class="workspace" id="workspace">
+      <select id="moreViewsSelect" aria-label="More views" title="Additional orthographic and isometric views">
+        <option value="" selected disabled>More views…</option>
+        <option value="bottom">Bottom</option>
+        <option value="back">Back</option>
+        <option value="left">Left</option>
+        <option value="isoTop">ISO Top</option>
+        <option value="isoBottom">ISO Bottom</option>
+        <option value="isoBack">ISO Back</option>
+      </select>
+      <span class="demo-toolbar-spacer"></span>
+      <button type="button" class="primary" id="exportSvgButton" disabled>Export SVG</button>
+    </header>
+    <div class="workspace demo-workspace" id="workspace">
       <div id="panelContentBank" hidden>
         <div id="settingsPanelContent">
-    <div class="appearance-row" aria-label="Projection display and appearance">
-      <label class="control" title="The HLR pane is orthographic. Choose Orthographic to match it in 3D, or Perspective for depth inspection.">
-        <span>3D lens</span>
-        <select id="cameraLensSelect">
-          <option value="orthographic">Orthographic (matches HLR)</option>
-          <option value="perspective">Perspective</option>
-        </select>
-      </label>
-      <div class="segmented" id="modeButtons" aria-label="Projection layers">
-        <button type="button" data-mode="detail">Detail</button>
-        <button type="button" data-mode="outline">Outline</button>
-        <button type="button" data-mode="both" class="active">Both</button>
-      </div>
-      <label class="layer-appearance" title="Detail-layer appearance in Detail and Both modes.">
-        <span class="layer-name">Detail</span>
-        <input id="detailColorInput" aria-label="Detail color" type="color" value="#000000">
-        <input id="detailWidthInput" aria-label="Detail line width" type="number" min="0.25" max="5" step="0.25" value="2.4">
-        <select id="detailStyleSelect" aria-label="Detail line style"><option value="solid">Solid</option><option value="dashed">Dash</option><option value="dotted">Dot</option></select>
-      </label>
-      <label class="layer-appearance" title="Outline-layer appearance in Outline and Both modes.">
-        <span class="layer-name">Outline</span>
-        <input id="outlineColorInput" aria-label="Outline color" type="color" value="#000000">
-        <input id="outlineWidthInput" aria-label="Outline line width" type="number" min="0.25" max="5" step="0.25" value="3.6">
-        <select id="outlineStyleSelect" aria-label="Outline line style"><option value="solid">Solid</option><option value="dashed">Dash</option><option value="dotted">Dot</option></select>
-      </label>
-      <label class="layer-appearance" title="Optional projected bounding-box overlay and its appearance.">
-        <input id="bboxToggleInput" aria-label="Show bounding box" type="checkbox">
-        <span class="layer-name">BBox</span>
-        <input id="bboxColorInput" aria-label="Bounding box color" type="color" value="#d97706">
-        <input id="bboxWidthInput" aria-label="Bounding box line width" type="number" min="0.25" max="5" step="0.25" value="1.8">
-        <select id="bboxStyleSelect" aria-label="Bounding box line style"><option value="solid">Solid</option><option value="dashed" selected>Dash</option><option value="dotted">Dot</option></select>
-      </label>
-    </div>
-    <details class="advanced-settings" open>
-      <summary>Geometry settings</summary>
-      <div class="tunables">
-        <label class="control" title="Geometer outline_algorithm. This builds the independent Outline layer and is unrelated to the Detail edge checkboxes.">
-          <span>Silhouette source</span>
-          <select id="outlineAlgoSelect"><option value="mesh-shadow">Mesh shadow</option><option value="fast-mesh-shadow">Fast</option></select>
-        </label>
-        <label class="control" title="Geometer mesh_deflection_mode. Model-relative multiplies the largest model dimension by the quality coefficient.">
-          <span>Tessellation</span>
-          <select id="meshDeflectionModeSelect"><option value="bbox-relative">Model-relative</option><option value="absolute">Absolute tolerance</option></select>
-        </label>
-        <label class="control" title="mesh_deflection_coefficient. Used only for model-relative tessellation; smaller values produce finer meshes.">
-          <span>Quality coef</span>
-          <input id="deflCoeffInput" type="number" min="0.00001" step="0.0005" value="0.004">
-        </label>
-        <label class="control" title="mesh_linear_deflection in millimeters. Used only for absolute tessellation; smaller values produce finer meshes.">
-          <span>Linear tol (mm)</span>
-          <input id="linDeflInput" type="number" min="0.0001" step="0.001" value="0.01" disabled>
-        </label>
-        <label class="control" title="mesh_angular_deflection in radians. Used by OCCT tessellation; smaller values preserve curved surfaces more closely.">
-          <span>Angular tol (rad)</span>
-          <input id="angDeflInput" type="number" min="0.001" step="0.05" value="0.5">
-        </label>
-        <button type="button" class="toolbar-action secondary" id="resetGeometryButton">Reset geometry defaults</button>
-      </div>
-      <div class="backend-settings" id="fastSettings">
-        <div class="backend-heading">Fast detail settings</div>
-        <div class="tunables">
-          <label class="control" title="Minimum angle in degrees between adjacent triangle normals for a shared edge to become a crease candidate. The UI converts this to radians for Geometer.">
-            <span>Crease angle (deg)</span>
-            <input id="fastCreaseAngleInput" type="number" min="0" max="180" step="1" value="30">
-          </label>
-          <label class="control" title="Model-space tolerance used by the STEP-to-indexed-mesh adapter when joining tessellated face vertices.">
-            <span>Weld tol</span>
-            <input id="fastWeldToleranceInput" type="number" min="0.000000001" step="0.0000001" value="0.0000001">
-          </label>
-          <label class="control" title="Projected-space tolerance used for clipping and output simplification.">
-            <span>Projected tol</span>
-            <input id="fastProjectedToleranceInput" type="number" min="0.000000001" step="0.00000001" value="0.00000001">
-          </label>
-          <label class="control" title="Depth comparison tolerance used while classifying visible and hidden intervals.">
-            <span>Depth tol</span>
-            <input id="fastDepthToleranceInput" type="number" min="0.000000001" step="0.0000001" value="0.0000001">
-          </label>
-        </div>
-        <div class="edge-row" id="fastEdgeRow">
-          <div class="edge-group">
-            <span class="group-label">Candidate lines</span>
-            <div class="edge-flags">
-              <label class="flag" title="Include open mesh boundaries as detail candidates."><input id="fastBoundariesInput" type="checkbox" checked><span>Boundaries</span></label>
-              <label class="flag" title="Include shared edges whose adjacent triangle normals exceed the crease angle."><input id="fastCreasesInput" type="checkbox" checked><span>Creases</span></label>
-              <label class="flag" title="Include view-dependent triangle silhouette edges."><input id="fastSilhouettesInput" type="checkbox" checked><span>Silhouettes</span></label>
-              <label class="flag" title="Return hidden candidate intervals along with visible detail."><input id="fastHiddenInput" type="checkbox"><span>Hidden</span></label>
-              <label class="flag" title="Suppress coincident coplanar seams between touching components."><input id="fastCoplanarSeamsInput" type="checkbox"><span>Suppress coplanar seams</span></label>
+          <details class="demo-section" open>
+            <summary>View &amp; Orientation</summary>
+            <div class="demo-section-body">
+              <label class="hlr-control">
+                <span>3D lens</span>
+                <select id="cameraLensSelect">
+                  <option value="orthographic">Orthographic (matches HLR)</option>
+                  <option value="perspective">Perspective</option>
+                </select>
+              </label>
+              <label class="hlr-control" title="World axis pointing toward viewer in Top view.">
+                <span>Top axis</span>
+                <select id="topAxisSelect" aria-label="Top axis">
+                  <option value="+y" selected>+Y</option><option value="-y">-Y</option>
+                  <option value="+x">+X</option><option value="-x">-X</option>
+                  <option value="+z">+Z</option><option value="-z">-Z</option>
+                </select>
+              </label>
+              <label class="hlr-control" title="World axis pointing toward viewer in Front view (perpendicular to Top).">
+                <span>Front axis</span>
+                <select id="frontAxisSelect" aria-label="Front axis">
+                  <option value="+x">+X</option><option value="-x">-X</option>
+                  <option value="+y">+Y</option><option value="-y">-Y</option>
+                  <option value="+z" selected>+Z</option><option value="-z">-Z</option>
+                </select>
+              </label>
             </div>
-          </div>
-        </div>
-      </div>
-      <div class="setting-help">Silhouette source controls the Outline layer. Use Both to view it with Fast HLR detail.</div>
-    </details>
+          </details>
+          <details class="demo-section" open>
+            <summary>Projection Layers</summary>
+            <div class="demo-section-body">
+              <div class="appearance-row" aria-label="Projection display and appearance">
+                <div class="segmented" id="modeButtons" aria-label="Projection layers">
+                  <button type="button" data-mode="detail">Detail</button>
+                  <button type="button" data-mode="outline">Outline</button>
+                  <button type="button" data-mode="both" class="active">Both</button>
+                </div>
+                <label class="layer-appearance">
+                  <span class="layer-name">Detail</span>
+                  <input id="detailColorInput" aria-label="Detail color" type="color" value="#000000">
+                  <input id="detailWidthInput" aria-label="Detail line width" type="number" min="0.25" max="5" step="0.25" value="2.4">
+                  <select id="detailStyleSelect" aria-label="Detail line style"><option value="solid">Solid</option><option value="dashed">Dash</option><option value="dotted">Dot</option></select>
+                </label>
+                <label class="layer-appearance">
+                  <span class="layer-name">Outline</span>
+                  <input id="outlineColorInput" aria-label="Outline color" type="color" value="#000000">
+                  <input id="outlineWidthInput" aria-label="Outline line width" type="number" min="0.25" max="5" step="0.25" value="3.6">
+                  <select id="outlineStyleSelect" aria-label="Outline line style"><option value="solid">Solid</option><option value="dashed">Dash</option><option value="dotted">Dot</option></select>
+                </label>
+                <label class="layer-appearance">
+                  <input id="bboxToggleInput" aria-label="Show bounding box" type="checkbox">
+                  <span class="layer-name">BBox</span>
+                  <input id="bboxColorInput" aria-label="Bounding box color" type="color" value="#d97706">
+                  <input id="bboxWidthInput" aria-label="Bounding box line width" type="number" min="0.25" max="5" step="0.25" value="1.8">
+                  <select id="bboxStyleSelect" aria-label="Bounding box line style"><option value="solid">Solid</option><option value="dashed" selected>Dash</option><option value="dotted">Dot</option></select>
+                </label>
+              </div>
+            </div>
+          </details>
+          <details class="demo-section advanced-settings" open>
+            <summary>Geometry Settings</summary>
+            <div class="demo-section-body">
+              <div class="backend-heading">Curve fitting</div>
+              <div class="tunables">
+                <label class="control" title="Output geometry mode for projected linework.">
+                  <span>Line mode</span>
+                  <select id="lineModeSelect">
+                    <option value="lines">Lines</option>
+                    <option value="arcs" selected>Arcs</option>
+                    <option value="curves">Curves</option>
+                  </select>
+                </label>
+                <label class="control" title="Maximum chord deviation in mm when fitting arcs or Beziers.">
+                  <span>Arc tol (mm)</span>
+                  <input id="arcToleranceInput" type="number" min="0.0001" max="1" step="0.001" value="0.005">
+                </label>
+              </div>
+              <div class="backend-settings">
+                <div class="backend-heading">Tessellation &amp; silhouette</div>
+                <div class="tunables">
+                  <label class="control" title="Algorithm used to extract the outer silhouette outline.">
+                    <span>Silhouette outline</span>
+                    <select id="outlineAlgoSelect"><option value="mesh-shadow">Mesh shadow</option><option value="fast-mesh-shadow">Fast</option></select>
+                  </label>
+                  <label class="control" title="How STEP surface deflection tolerance is computed.">
+                    <span>Tessellation</span>
+                    <select id="meshDeflectionModeSelect"><option value="bbox-relative">Model-relative</option><option value="absolute">Absolute tolerance</option></select>
+                  </label>
+                  <label class="control" title="Bounding-box-relative chord tolerance factor.">
+                    <span>Quality coef</span>
+                    <input id="deflCoeffInput" type="number" min="0.00001" step="0.0005" value="0.004">
+                  </label>
+                  <label class="control" title="Absolute chord deflection in mm.">
+                    <span>Linear tol (mm)</span>
+                    <input id="linDeflInput" type="number" min="0.0001" step="0.001" value="0.01" disabled>
+                  </label>
+                  <label class="control" title="Angular deflection tolerance in degrees.">
+                    <span>Angular tol (deg)</span>
+                    <input id="angDeflInput" type="number" min="1" max="60" step="0.5" value="28.65">
+                  </label>
+                  <button type="button" class="toolbar-action secondary" id="resetGeometryButton">Reset geometry defaults</button>
+                </div>
+              </div>
+              <div class="backend-settings" id="fastSettings">
+                <div class="backend-heading">Detail edge settings</div>
+                <div class="tunables">
+                  <label class="control" title="Minimum dihedral angle to classify a feature crease.">
+                    <span>Crease angle (deg)</span>
+                    <input id="fastCreaseAngleInput" type="number" min="0" max="180" step="1" value="30">
+                  </label>
+                  <label class="control" title="Vertex welding tolerance before edge classification (blank for Auto).">
+                    <span>Weld tol</span>
+                    <input id="fastWeldToleranceInput" type="number" min="0.000000001" step="0.0000001" value="" placeholder="Auto">
+                  </label>
+                  <label class="control" title="2D projected deduplication tolerance (blank for Auto).">
+                    <span>Projected tol</span>
+                    <input id="fastProjectedToleranceInput" type="number" min="0.000000001" step="0.00000001" value="" placeholder="Auto">
+                  </label>
+                  <label class="control" title="Depth bias used for hidden-line visibility tests (blank for Auto).">
+                    <span>Depth tol</span>
+                    <input id="fastDepthToleranceInput" type="number" min="0.000000001" step="0.0000001" value="" placeholder="Auto">
+                  </label>
+                </div>
+                <div class="edge-row" id="fastEdgeRow">
+                  <div class="edge-group">
+                    <span class="group-label">Edge classes</span>
+                    <div class="edge-flags">
+                      <label class="flag"><input id="fastBoundariesInput" type="checkbox" checked><span>Boundaries</span></label>
+                      <label class="flag"><input id="fastCreasesInput" type="checkbox" checked><span>Creases</span></label>
+                      <label class="flag"><input id="fastSilhouettesInput" type="checkbox" checked><span>Silhouettes</span></label>
+                      <label class="flag"><input id="fastHiddenInput" type="checkbox"><span>Hidden</span></label>
+                      <label class="flag"><input id="fastCoplanarSeamsInput" type="checkbox"><span>Hide coplanar seams</span></label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
         <div class="three-settings" id="threePanelContent">
-          <h3>Materials and shading</h3>
-          <label class="three-control" title="Viz Lambert converts imported meshes to a matte technical-view material. Source PBR preserves the OCCT glTF materials. Basic is unlit.">
+          <h3>Materials &amp; shading</h3>
+          <label class="three-control">
             <span>Material</span>
             <select id="materialModeSelect">
-              <option value="lambert">Viz Lambert</option>
-              <option value="source">Source glTF PBR</option>
-              <option value="basic">Unlit Basic</option>
+              <option value="lambert">Lambert</option>
+              <option value="source">Source PBR</option>
+              <option value="basic">Unlit</option>
             </select>
             <span></span>
           </label>
@@ -483,42 +200,38 @@
 
           <h3>Lighting</h3>
           <label class="three-control"><span>Ambient</span><input id="ambientLightInput" type="range" min="0" max="3" step="0.05" value="0.2"><output id="ambientLightValue">0.20</output></label>
-          <label class="three-control"><span>Fixed key</span><input id="keyLightInput" type="range" min="0" max="3" step="0.05" value="0.5"><output id="keyLightValue">0.50</output></label>
+          <label class="three-control"><span>Key light</span><input id="keyLightInput" type="range" min="0" max="3" step="0.05" value="0.5"><output id="keyLightValue">0.50</output></label>
           <label class="three-control"><span>Camera light</span><input id="cameraLightInput" type="range" min="0" max="3" step="0.05" value="0.75"><output id="cameraLightValue">0.75</output></label>
 
           <h3>Rendering</h3>
           <label class="three-control"><span>Background</span><input id="backgroundColorInput" type="color" value="#ffffff"><span></span></label>
           <label class="three-control"><span>Tone mapping</span><select id="toneMappingSelect"><option value="none">None</option><option value="aces">ACES filmic</option></select><span></span></label>
           <label class="three-control"><span>Exposure</span><input id="exposureInput" type="range" min="0.1" max="3" step="0.05" value="1" disabled><output id="exposureValue">1.00</output></label>
-          <p class="three-help">The Viz-style light rig uses ambient, fixed directional, and camera-following directional lights. Basic materials ignore all three lights.</p>
           <button type="button" class="toolbar-action secondary" id="resetThreeButton">Reset 3D defaults</button>
         </div>
       </div>
-    <main class="main">
-      <section class="pane" id="modelPane">
-        <canvas id="modelCanvas"></canvas>
-      </section>
-      <section class="pane" id="projectionPane">
-        <svg id="projectionSvg" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
-      </section>
-      <div class="info-overlay" id="infoOverlay">
-        <div class="metric" id="modelMetric">Model</div>
-        <div class="metric" id="meshMetric">GLB</div>
-        <div class="metric" id="projectionMetric">Projection</div>
-        <div class="metric" id="sourceMetric">STEP</div>
-      </div>
-      <div id="wnWatermark" aria-hidden="true">
-        <img id="wnWatermarkImg" alt="" src="/tests/wasm/vendor/wn/logo.svg">
-      </div>
-    </main>
+      <main class="main demo-panes">
+        <section class="pane demo-pane" id="modelPane">
+          <span class="pane-label">3D Source</span>
+          <canvas id="modelCanvas"></canvas>
+        </section>
+        <section class="pane demo-pane" id="projectionPane">
+          <span class="pane-label pane-label--accent" id="projectionMetric">2D Projection</span>
+          <svg id="projectionSvg" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
+        </section>
+      </main>
     </div>
+    <footer class="hlr-status demo-status">
+      <span id="status">Idle</span>
+      <span id="curveTelemetry">Ready</span>
+    </footer>
   </div>
-  <div class="work-overlay" id="workOverlay" aria-live="polite" aria-busy="true">
+  <div class="work-overlay" id="workOverlay" aria-live="polite" aria-busy="false">
     <div class="work-panel">
       <div class="spinner"></div>
       <div>
         <div class="work-title" id="workTitle">Working</div>
-        <div class="work-subtitle" id="workSubtitle">Preparing model</div>
+        <div class="work-subtitle" id="workSubtitle"></div>
       </div>
     </div>
   </div>

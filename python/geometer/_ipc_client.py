@@ -6,6 +6,7 @@ import math
 import subprocess
 import threading
 import time
+import warnings
 from dataclasses import dataclass, replace
 from pathlib import Path
 from queue import Empty, Queue
@@ -45,12 +46,22 @@ from ._generated.contracts.models import (
     HlrProjectionOptionsA0,
     HlrProjectionResultA0,
     HlrProjectionResultB0,
+    HlrProjectionResultC0,
     MeshCollectionA0,
     MeshHlrProjectionRequestB0,
+    MeshHlrProjectionRequestC0,
     MeshIllustrationInputB0,
+    MeshIllustrationInputC0,
     MeshIllustrationGeometryInputB0,
+    MeshIllustrationGeometryInputC0,
     MeshIllustrationGeometryB0,
+    MeshIllustrationGeometryC0,
     MeshIllustrationResultB0,
+    MeshIllustrationResultC0,
+    ModelBoundsOptionsA0,
+    ModelBoundsResultA0,
+    ModelHlrProjectionRequestC0,
+    ModelHlrProjectionResultC0,
     OperationFailureA0,
     OperationFailureB0,
     OperationFailureC0,
@@ -81,13 +92,16 @@ from ._paths import executable_path
 from ._step_media_type import STEP_MEDIA_TYPE, canonical_step_media_type
 
 if TYPE_CHECKING:
-    from ._model_illustration import ModelIllustrationGeometry
+    from ._model_illustration import ModelIllustrationGeometry, ModelIllustrationGeometryC0
     from ._tessellation import ModelTessellation
     from ._generated.contracts.models import ModelTessellationRequestA0
     from ._generated.contracts.models import (
         ModelIllustrationGeometryRequestB0,
+        ModelIllustrationGeometryRequestC0,
         ModelIllustrationRequestB0,
+        ModelIllustrationRequestC0,
         ModelIllustrationResultB0,
+        ModelIllustrationResultC0,
     )
     from ._indexed_mesh_packet_a0 import IndexedTriangleMeshA0
 
@@ -368,7 +382,7 @@ class _GeometerIpcExecution(_GeometerIpcSession):
     def execute(
         self,
         operation: str,
-        request: IpcRequestValueA0 | IpcRequestValueB0,
+        request: IpcRequestValueA0 | IpcRequestValueB0 | IpcRequestValueC0,
         attachments: tuple[Attachment, ...] = (),
         *,
         timeout: float | None = None,
@@ -446,7 +460,17 @@ class _GeometerIpcExecution(_GeometerIpcSession):
         *,
         timeout: float | None = None,
     ) -> ModelIllustrationResultB0:
-        """Illustrate one STEP model or analytic scene without a mesh round trip."""
+        """Illustrate one STEP model or analytic scene without a mesh round trip.
+
+        .. deprecated:: 2026.12.4
+            Use :meth:`model_illustration_c0` instead.
+        """
+        warnings.warn(
+            "geometer.GeometerClient.model_illustration is deprecated and will be removed in a future release; "
+            "use geometer.GeometerClient.model_illustration_c0 instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         from ._model_illustration import model_illustration
 
         return model_illustration(cast("GeometerIpcClient", self), request, model, timeout)
@@ -458,10 +482,61 @@ class _GeometerIpcExecution(_GeometerIpcSession):
         *,
         timeout: float | None = None,
     ) -> "ModelIllustrationGeometry":
-        """Return renderer-neutral drawing geometry for a model or analytic scene."""
+        """Return renderer-neutral drawing geometry for a model or analytic scene.
+
+        .. deprecated:: 2026.12.4
+            Use :meth:`model_illustration_geometry_c0` instead.
+        """
+        warnings.warn(
+            "geometer.GeometerClient.model_illustration_geometry is deprecated and will be removed in a future "
+            "release; use geometer.GeometerClient.model_illustration_geometry_c0 instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         from ._model_illustration import model_illustration_geometry
 
         return model_illustration_geometry(cast("GeometerIpcClient", self), request, model, timeout)
+
+    def model_illustration_c0(
+        self,
+        request: ModelIllustrationRequestC0,
+        model: bytes | None = None,
+        *,
+        media_type: str = STEP_MEDIA_TYPE,
+        timeout: float | None = None,
+    ) -> ModelIllustrationResultC0:
+        """Illustrate one STEP model or analytic scene with C0 arc-fitted SVG output."""
+        from ._model_illustration import model_illustration_c0
+
+        return model_illustration_c0(
+            cast("GeometerIpcClient", self), request, model, timeout, media_type=media_type
+        )
+
+    def model_illustration_geometry_c0(
+        self,
+        request: ModelIllustrationGeometryRequestC0,
+        model: bytes | None = None,
+        *,
+        media_type: str = STEP_MEDIA_TYPE,
+        timeout: float | None = None,
+    ) -> "ModelIllustrationGeometryC0":
+        """Return C0 renderer-neutral drawing geometry with chained arc-fitted paths."""
+        from ._model_illustration import model_illustration_geometry_c0
+
+        return model_illustration_geometry_c0(
+            cast("GeometerIpcClient", self), request, model, timeout, media_type=media_type
+        )
+
+    def model_bounds(
+        self,
+        model: bytes,
+        options: ModelBoundsOptionsA0 | None = None,
+        *,
+        media_type: str = STEP_MEDIA_TYPE,
+        timeout: float | None = None,
+    ) -> ModelBoundsResultA0:
+        """Compute axis-aligned millimeter bounds for a STEP model attachment."""
+        return _execute_model_bounds(cast("GeometerIpcClient", self), model, options, media_type, timeout)
 
     def model_tessellation(
         self,
@@ -486,7 +561,16 @@ class _GeometerIpcExecution(_GeometerIpcSession):
 
         Uses the governed geometry JSON attachment; array order is paint order.
         Supplied HLR must be visible-only polylines from the same model and view.
+
+        .. deprecated:: 2026.12.4
+            Use :meth:`mesh_illustration_geometry_c0` instead.
         """
+        warnings.warn(
+            "geometer.GeometerClient.mesh_illustration_geometry is deprecated and will be removed in a future "
+            "release; use geometer.GeometerClient.mesh_illustration_geometry_c0 instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         from ._illustration_geometry import mesh_illustration_geometry
 
         return mesh_illustration_geometry(cast("GeometerIpcClient", self), input, timeout, hlr_projection)
@@ -502,10 +586,43 @@ class _GeometerIpcExecution(_GeometerIpcSession):
         millimeter model/frame and exactly one matching view. Native composition
         applies show_hlr_* styling, layer ordering and mirror_x. Arcs and more
         than 1,000,000 segments are rejected; hidden lines are not re-filtered.
+
+        .. deprecated:: 2026.12.4
+            Use :meth:`mesh_illustration_c0` instead.
         """
+        warnings.warn(
+            "geometer.GeometerClient.mesh_illustration is deprecated and will be removed in a future release; "
+            "use geometer.GeometerClient.mesh_illustration_c0 instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         from ._illustration import mesh_illustration
 
         return mesh_illustration(cast("GeometerIpcClient", self), input, timeout, hlr_projection)
+
+    def mesh_illustration_geometry_c0(
+        self,
+        input: MeshIllustrationGeometryInputC0,
+        *,
+        hlr_projection: HlrProjectionResultC0 | HlrProjectionResultB0 | None = None,
+        timeout: float | None = None,
+    ) -> MeshIllustrationGeometryC0:
+        """Return C0 millimeter drawing geometry with chained arc-fitted paths and regions."""
+        from ._illustration_geometry import mesh_illustration_geometry_c0
+
+        return mesh_illustration_geometry_c0(cast("GeometerIpcClient", self), input, timeout, hlr_projection)
+
+    def mesh_illustration_c0(
+        self,
+        input: MeshIllustrationInputC0,
+        *,
+        hlr_projection: HlrProjectionResultC0 | HlrProjectionResultB0 | None = None,
+        timeout: float | None = None,
+    ) -> MeshIllustrationResultC0:
+        """Render C0 arc-fitted SVG, optionally composed with matching C0 or B0 HLR."""
+        from ._illustration import mesh_illustration_c0
+
+        return mesh_illustration_c0(cast("GeometerIpcClient", self), input, timeout, hlr_projection)
 
     def model_hlr_projection(
         self,
@@ -515,9 +632,19 @@ class _GeometerIpcExecution(_GeometerIpcSession):
         media_type: str = STEP_MEDIA_TYPE,
         timeout: float | None = None,
     ) -> HlrProjectionResultA0:
-        """Project a STEP attachment through the governed HLR A0 operation."""
+        """Project a STEP attachment through the governed HLR A0 operation.
 
-        return self._hlr_projection(
+        .. deprecated:: 2026.12.4
+            Use :meth:`model_hlr_projection_c0` instead.
+        """
+        warnings.warn(
+            "geometer.GeometerClient.model_hlr_projection is deprecated and will be removed in a future release; "
+            "use geometer.GeometerClient.model_hlr_projection_c0 instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return _execute_hlr_a0(
+            cast("GeometerIpcClient", self),
             MODEL_HLR_OPERATION,
             "model",
             media_type,
@@ -533,28 +660,18 @@ class _GeometerIpcExecution(_GeometerIpcSession):
         *,
         timeout: float | None = None,
     ) -> HlrProjectionResultB0:
-        """Project the same transformed/clipped mesh fragment used by B0 illustration."""
-        from ._generated.contracts.codecs import encode_mesh_collection_a0_json
+        """Project the same transformed/clipped mesh fragment used by B0 illustration.
 
-        client = cast("GeometerIpcClient", self)
-        response = client.execute(
-            "geometry.mesh_hlr_projection.b0",
-            request,
-            (
-                Attachment(
-                    name="mesh_collection",
-                    media_type="application/vnd.wavenumber.geometer.mesh-collection+json",
-                    data=encode_mesh_collection_a0_json(meshes),
-                ),
-            ),
-            timeout=timeout,
+        .. deprecated:: 2026.12.4
+            Use :meth:`mesh_hlr_projection_c0` instead.
+        """
+        warnings.warn(
+            "geometer.GeometerClient.mesh_hlr_projection is deprecated and will be removed in a future release; "
+            "use geometer.GeometerClient.mesh_hlr_projection_c0 instead.",
+            DeprecationWarning,
+            stacklevel=2,
         )
-        if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
-            raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
-        if response.attachments or not isinstance(response.outcome.result, HlrProjectionResultB0):
-            client._terminate()
-            raise GeometerIpcProtocolError("B0 mesh HLR returned an incompatible response")
-        return response.outcome.result
+        return _execute_mesh_hlr_b0(cast("GeometerIpcClient", self), meshes, request, timeout)
 
     def mesh_hlr_projection_b0(
         self,
@@ -563,9 +680,39 @@ class _GeometerIpcExecution(_GeometerIpcSession):
         *,
         timeout: float | None = None,
     ) -> HlrProjectionResultB0:
-        """Generation-explicit alias for canonical B0 mesh HLR."""
+        """Generation-explicit alias for canonical B0 mesh HLR.
 
-        return self.mesh_hlr_projection(meshes, request, timeout=timeout)
+        .. deprecated:: 2026.12.4
+            Use :meth:`mesh_hlr_projection_c0` instead.
+        """
+        warnings.warn(
+            "geometer.GeometerClient.mesh_hlr_projection_b0 is deprecated and will be removed in a future release; "
+            "use geometer.GeometerClient.mesh_hlr_projection_c0 instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return _execute_mesh_hlr_b0(cast("GeometerIpcClient", self), meshes, request, timeout)
+
+    def mesh_hlr_projection_c0(
+        self,
+        meshes: MeshCollectionA0,
+        request: MeshHlrProjectionRequestC0 | None = None,
+        *,
+        timeout: float | None = None,
+    ) -> HlrProjectionResultC0:
+        """Project a colored mesh collection through the governed C0 HLR operation."""
+        return _execute_mesh_hlr_c0(cast("GeometerIpcClient", self), meshes, request, timeout)
+
+    def model_hlr_projection_c0(
+        self,
+        model: bytes,
+        request: ModelHlrProjectionRequestC0 | None = None,
+        *,
+        media_type: str = STEP_MEDIA_TYPE,
+        timeout: float | None = None,
+    ) -> ModelHlrProjectionResultC0:
+        """Project a STEP attachment through the governed C0 HLR operation."""
+        return _execute_model_hlr_c0(cast("GeometerIpcClient", self), model, request, media_type, timeout)
 
     def mesh_hlr_projection_a0(
         self,
@@ -574,12 +721,22 @@ class _GeometerIpcExecution(_GeometerIpcSession):
         *,
         timeout: float | None = None,
     ) -> HlrProjectionResultA0:
-        """Project an encoded or structured indexed mesh through Fast HLR A0."""
+        """Project an encoded or structured indexed mesh through Fast HLR A0.
 
+        .. deprecated:: 2026.12.4
+            Use :meth:`mesh_hlr_projection_c0` instead.
+        """
+        warnings.warn(
+            "geometer.GeometerClient.mesh_hlr_projection_a0 is deprecated and will be removed in a future release; "
+            "use geometer.GeometerClient.mesh_hlr_projection_c0 instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         from ._indexed_mesh_packet_a0 import IndexedTriangleMeshA0, encode_indexed_triangle_mesh_a0_packet
 
         packet = encode_indexed_triangle_mesh_a0_packet(mesh) if isinstance(mesh, IndexedTriangleMeshA0) else mesh
-        return self._hlr_projection(
+        return _execute_hlr_a0(
+            cast("GeometerIpcClient", self),
             MESH_HLR_OPERATION,
             "mesh",
             INDEXED_MESH_MEDIA_TYPE,
@@ -587,33 +744,6 @@ class _GeometerIpcExecution(_GeometerIpcSession):
             options or HlrProjectionOptionsA0(),
             timeout,
         )
-
-    def _hlr_projection(
-        self,
-        operation: str,
-        attachment_name: str,
-        media_type: str,
-        data: bytes,
-        options: HlrProjectionOptionsA0,
-        timeout: float | None,
-    ) -> HlrProjectionResultA0:
-        client = cast("GeometerIpcClient", self)
-        # The IPC request union also contains presence-only model-bounds options.
-        # Preserve the HLR default while making the logical variant unambiguous.
-        if options.output_detail is None:
-            options = replace(options, output_detail=True)
-        response = client.execute(
-            operation,
-            options,
-            (Attachment(name=attachment_name, media_type=media_type, data=data),),
-            timeout=timeout,
-        )
-        if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
-            raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
-        if response.attachments or not isinstance(response.outcome.result, HlrProjectionResultA0):
-            client._terminate()
-            raise GeometerIpcProtocolError("HLR response contains an incompatible result")
-        return response.outcome.result
 
 
 class _GeometerIpcResponse(_GeometerIpcExecution):
@@ -1037,3 +1167,130 @@ def _protocol_error_message(frame: Frame) -> str:
     except Exception:
         return "server returned invalid protocol_error JSON"
     return f"server protocol error: {control.diagnostic.message}"
+
+
+def _execute_model_bounds(
+    client: GeometerIpcClient,
+    model: bytes,
+    options: ModelBoundsOptionsA0 | None,
+    media_type: str,
+    timeout: float | None,
+) -> ModelBoundsResultA0:
+    response = client.execute(
+        "geometry.model_bounds.a0",
+        options or ModelBoundsOptionsA0(),
+        (Attachment(name="model", media_type=media_type, data=model),),
+        timeout=timeout,
+    )
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
+        raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
+    if response.attachments or not isinstance(response.outcome.result, ModelBoundsResultA0):
+        client._terminate()
+        raise GeometerIpcProtocolError("model bounds returned an incompatible response")
+    return response.outcome.result
+
+
+def _execute_mesh_hlr_b0(
+    client: GeometerIpcClient,
+    meshes: MeshCollectionA0,
+    request: MeshHlrProjectionRequestB0,
+    timeout: float | None,
+) -> HlrProjectionResultB0:
+    from ._generated.contracts.codecs import encode_mesh_collection_a0_json
+
+    response = client.execute(
+        "geometry.mesh_hlr_projection.b0",
+        request,
+        (
+            Attachment(
+                name="mesh_collection",
+                media_type="application/vnd.wavenumber.geometer.mesh-collection+json",
+                data=encode_mesh_collection_a0_json(meshes),
+            ),
+        ),
+        timeout=timeout,
+    )
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
+        raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
+    if response.attachments or not isinstance(response.outcome.result, HlrProjectionResultB0):
+        client._terminate()
+        raise GeometerIpcProtocolError("B0 mesh HLR returned an incompatible response")
+    return response.outcome.result
+
+
+def _execute_mesh_hlr_c0(
+    client: GeometerIpcClient,
+    meshes: MeshCollectionA0,
+    request: MeshHlrProjectionRequestC0 | None,
+    timeout: float | None,
+) -> HlrProjectionResultC0:
+    from ._generated.contracts.codecs import encode_mesh_collection_a0_json
+
+    effective = request or MeshHlrProjectionRequestC0()
+    response = client.execute(
+        "geometry.mesh_hlr_projection.c0",
+        effective,
+        (
+            Attachment(
+                name="mesh_collection",
+                media_type="application/vnd.wavenumber.geometer.mesh-collection+json",
+                data=encode_mesh_collection_a0_json(meshes),
+            ),
+        ),
+        timeout=timeout,
+    )
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
+        raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
+    if response.attachments or not isinstance(response.outcome.result, HlrProjectionResultC0):
+        client._terminate()
+        raise GeometerIpcProtocolError("C0 mesh HLR returned an incompatible response")
+    return response.outcome.result
+
+
+def _execute_model_hlr_c0(
+    client: GeometerIpcClient,
+    model: bytes,
+    request: ModelHlrProjectionRequestC0 | None,
+    media_type: str,
+    timeout: float | None,
+) -> ModelHlrProjectionResultC0:
+    effective = request or ModelHlrProjectionRequestC0()
+    response = client.execute(
+        "geometry.model_hlr_projection.c0",
+        effective,
+        (Attachment(name="model", media_type=media_type, data=model),),
+        timeout=timeout,
+    )
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
+        raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
+    if response.attachments or not isinstance(response.outcome.result, ModelHlrProjectionResultC0):
+        client._terminate()
+        raise GeometerIpcProtocolError("C0 model HLR returned an incompatible response")
+    return response.outcome.result
+
+
+def _execute_hlr_a0(
+    client: GeometerIpcClient,
+    operation: str,
+    attachment_name: str,
+    media_type: str,
+    data: bytes,
+    options: HlrProjectionOptionsA0,
+    timeout: float | None,
+) -> HlrProjectionResultA0:
+    # The IPC request union also contains presence-only model-bounds options.
+    # Preserve the HLR default while making the logical variant unambiguous.
+    if options.output_detail is None:
+        options = replace(options, output_detail=True)
+    response = client.execute(
+        operation,
+        options,
+        (Attachment(name=attachment_name, media_type=media_type, data=data),),
+        timeout=timeout,
+    )
+    if isinstance(response.outcome, (OperationFailureA0, OperationFailureB0, OperationFailureC0)):
+        raise GeometerOperationError(response.outcome.operation, response.outcome.diagnostics)
+    if response.attachments or not isinstance(response.outcome.result, HlrProjectionResultA0):
+        client._terminate()
+        raise GeometerIpcProtocolError("HLR response contains an incompatible result")
+    return response.outcome.result

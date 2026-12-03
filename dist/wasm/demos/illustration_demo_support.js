@@ -7,9 +7,9 @@ export const MESH_QUALITY_PRESETS = {
     },
     balanced: {
         linearDeflectionMm: 0.1,
-        angularDeflectionDegrees: (0.5 * 180) / Math.PI,
+        angularDeflectionDegrees: 28.65,
         hlrDeflectionCoefficient: 0.004,
-        hlrAngularDeflectionDegrees: (0.5 * 180) / Math.PI,
+        hlrAngularDeflectionDegrees: 28.65,
     },
     fine: {
         linearDeflectionMm: 0.03,
@@ -33,8 +33,11 @@ export const DEMO_MODEL_ORDER = [
 ];
 export function formatBytes(value) {
     return value >= 1024 * 1024
-        ? `${(value / (1024 * 1024)).toFixed(2)} MiB`
-        : `${Math.max(1, Math.round(value / 1024))} KiB`;
+        ? `${(value / (1024 * 1024)).toFixed(2)} MB`
+        : `${Math.max(1, Math.round(value / 1024))} KB`;
+}
+export function formatDecimal(value, maxDecimals) {
+    return String(Number(value.toFixed(maxDecimals)));
 }
 export function formatMs(value) {
     return value >= 1000 ? `${(value / 1000).toFixed(2)} s` : `${Math.max(1, Math.round(value))} ms`;
@@ -52,4 +55,28 @@ export const DEFAULT_SURFACE_MESH_KEY = surfaceMeshKey(MESH_QUALITY_PRESETS.bala
 export function normalizeTuple(value) {
     const length = Math.hypot(value[0], value[1], value[2]) || 1;
     return [value[0] / length, value[1] / length, value[2] / length];
+}
+export function assetUrl(path) {
+    if (path.startsWith("data:") || path.startsWith("blob:"))
+        return path;
+    return `/${path.split("/").map(encodeURIComponent).join("/")}`;
+}
+export async function fetchArrayBuffer(path) {
+    const response = await fetch(assetUrl(path));
+    if (!response.ok)
+        throw new Error(`Asset fetch failed (${response.status}): ${path}`);
+    return response.arrayBuffer();
+}
+export function downloadBlob(name, content, type) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+export function sanitizeFileStem(name) {
+    return (name ?? "model")
+        .replace(/\.(?:step|stp|glb|gltf)$/iu, "")
+        .replace(/[^a-z0-9._-]+/giu, "-");
 }

@@ -25,11 +25,75 @@ file-oriented commands remain unchanged.</p>
 .\dist\native\windows-x64\geometer.exe step-project-hlr input.step output.json
 .\dist\native\windows-x64\geometer.exe step-project-svg input.step output.svg --mode outline --view top
 .\dist\native\windows-x64\geometer.exe planar-step planar-step-request.json output.step
+.\dist\native\windows-x64\geometer.exe step-assembly assembly.json output.step
+.\dist\native\windows-x64\geometer.exe glb-assembly assembly.json output.glb
 .\dist\native\windows-x64\geometer.exe init-request request.json --step input.step --operation step_hlr_projection_json --output output.json
 .\dist\native\windows-x64\geometer.exe run request.json response.json
 .\dist\native\windows-x64\geometer.exe planar-batch-solve request.bin response.bin --warmup 1 --repeat 5 --metrics metrics.json
 .\dist\native\windows-x64\geometer.exe serve --stdio
 </code></pre>
+<h3 id="step-assembly-manifests">STEP assembly manifests</h3>
+<p><code>step-assembly</code> writes one AP214 or AP242 file from self-contained STEP models and
+analytic primitives. The native file command reads paths relative to the manifest
+or accepts absolute paths. Each definition has a unique <code>id</code>. Each occurrence
+has a display <code>name</code> and a row-major 4 × 4 transform in millimetres using
+column vectors (<code>R * diag(sx, sy, sz)</code> with proper rotation <code>R</code> and positive
+scales <code>sx, sy, sz &gt; 0</code>, including rigid <code>1, 1, 1</code>). The last row is
+<code>[0, 0, 0, 1]</code>. The matrix includes the complete placement in the assembly
+frame. An explicit <code>group</code> creates a named subassembly at the identity location
+for all surviving occurrences in that group, including one remaining occurrence.
+See <a href="assembly-and-micro-step.html">Assembly Export, Micro-STEP, and Draco GLB</a> for
+full schema details and Python/Rust bindings.</p>
+<pre><code class="language-json">{
+  &quot;schema&quot;: &quot;geometer.step_assembly.a0&quot;,
+  &quot;name&quot;: &quot;fixture&quot;,
+  &quot;protocol&quot;: &quot;ap242&quot;,
+  &quot;definitions&quot;: [
+    {&quot;id&quot;: &quot;block&quot;, &quot;step&quot;: &quot;block.step&quot;, &quot;strip_root&quot;: true},
+    {&quot;id&quot;: &quot;pin&quot;, &quot;kind&quot;: &quot;cylinder&quot;, &quot;radius_mm&quot;: 0.6, &quot;height_mm&quot;: -3, &quot;color&quot;: [0.8, 0.6, 0.2], &quot;opacity&quot;: 1}
+  ],
+  &quot;occurrences&quot;: [
+    {&quot;definition&quot;: &quot;block&quot;, &quot;name&quot;: &quot;housing&quot;, &quot;transform&quot;: [1,0,0,20, 0,1,0,0, 0,0,1,0, 0,0,0,1]},
+    {&quot;definition&quot;: &quot;pin&quot;, &quot;name&quot;: &quot;contact&quot;, &quot;transform&quot;: [1,0,0,20, 0,1,0,2, 0,0,1,0, 0,0,0,1]}
+  ]
+}
+</code></pre>
+<p><code>protocol</code> accepts <code>ap214</code> and <code>ap242</code>. A file definition preserves nested
+occurrence placements, names and surface colors. Setting <code>strip_root</code> clears
+placements of the imported free roots. A cylinder starts at the local origin
+and extends along +Z for positive height and −Z for negative height. A sphere
+uses <code>kind: &quot;sphere&quot;</code> and <code>radius_mm</code> and is centered at the origin.</p>
+<p>Primitive definitions and all occurrences accept optional <code>color</code> (three
+sRGB channels in [0,1]) and <code>opacity</code> (0 transparent, 1 opaque). An occurrence
+override carries through nested geometry. Changing only opacity preserves
+source surface colors. Occurrences with the same definition and overrides share
+their STEP representation. Distinct appearances can produce distinct styled
+representations. A failed write preserves any existing output.</p>
+<p>For a detailed model already drawn in the assembly frame, set
+<code>&quot;preserve_representation&quot;: true</code> on its file definition. Geometer can carry the
+original STEP faces, edges and styles straight into the assembly. This requires
+a single aligned root, millimetres and the same STEP schema edition as the
+output. A single required occurrence at the origin with its original appearance
+uses this path. Other placements, groups and overrides use the regular importer.</p>
+<p>File definitions default to required. With <code>&quot;optional&quot;: true</code>, a malformed,
+externally referenced, or empty STEP payload omits its occurrences. Each
+rejected definition produces one JSON diagnostic on stderr containing
+<code>code</code> (<code>step_definition_unreadable</code>), <code>definition</code>, and <code>reason</code>.
+Rejection of a required definition exits with status 2. Manifest, filesystem,
+kernel, and publication errors exit with status 1. At least one occurrence
+must remain to produce an assembly.</p>
+<h3 id="glb-assembly-manifests">GLB assembly manifests</h3>
+<p><code>glb-assembly</code> writes one binary glTF 2.0 (<code>.glb</code>) scene in Y-up metres from a
+<code>geometer.glb_assembly.a0</code> manifest (<code>schemas/geometer-glb-assembly.a0.schema.json</code>).
+It supports <code>textured_slab</code> definitions (from external PNGs or 2D colored face
+layers rasterized in C++ with 2×2 MSAA and encoded via LodePNG), <code>extrusion</code>
+2.5D prisms, <code>cylinder</code>/<code>sphere</code> primitives, and in-process OCCT-tessellated
+<code>step</code> definitions. Set <code>&quot;compression&quot;: &quot;draco&quot;</code> for per-primitive
+<code>KHR_draco_mesh_compression</code> (lossless float32 positions, preserving glTF
+instancing and PNG textures), and attach opaque JSON <code>&quot;extras&quot;</code> on the manifest
+root or individual occurrences. Optional unreadable STEP models emit one JSON
+line per rejected definition on stderr (<code>code</code>: <code>glb_definition_unreadable</code>).
+See <a href="assembly-and-micro-step.html">Assembly Export, Micro-STEP, and Draco GLB</a>.</p>
 <p><code>serve --stdio</code> is a machine protocol endpoint, not an interactive command.
 stdin and stdout contain only binary <code>GMIPCA01</code> frames, while diagnostics and
 logs use stderr. Use a maintained Python, Node/TypeScript or Rust client; see

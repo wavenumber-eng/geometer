@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" data-generator="wn.geometer.contract_docs" data-generator-generation="a0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="wn.geometer.contract_docs:a0">
+  <meta name="wn-catalog-sha256" content="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6">
+  <title>Assembly Export, Micro-STEP, and Draco GLB — Geometer</title>
+  <link rel="stylesheet" href="../../../../../design/styles.css">
+</head>
+<body class="generated-model-doc" data-doc-status="generated" data-generated="true" data-wn-watermark="true" data-source-catalog-sha256="916728f02470d7faf11a8fe96e9cb1c40b7e0bfa0de286ef3ee545c40a40f7c6" data-page-kind="guide" data-authority="authored-markdown">
+<main>
+<nav class="nav"><a href="../../../guides.html">Documentation index</a></nav><aside class="callout">Generated presentation of authored documentation. Edit Markdown source <code>docs/design/assembly-and-micro-step.md</code>, not this HTML. Contract structure remains governed separately by TypeSpec and its promotion manifest.</aside><header><h1 id="assembly-export-micro-step-and-draco-glb">Assembly Export, Micro-STEP, and Draco GLB</h1></header>
+<p>Geometer provides a CAD-tool-agnostic 3D assembly pipeline spanning three
+complementary surfaces:</p>
+<ol>
+<li><strong>Analytic 2.5D Micro-STEP</strong> (<code>geometer-micro-step</code> Rust crate and
+<code>geometer.micro_step</code> Python module) — zero-dependency ISO 10303-21
+AP242/AP214 writers for watertight 2.5D extruded B-Rep solids with exact
+<code>PLANE</code>, <code>CYLINDRICAL_SURFACE</code>, <code>LINE</code>, and <code>CIRCLE</code> geometry, automatic
+shape deduplication, assembly instancing, and <code>SURFACE_STYLE_TRANSPARENT</code>.</li>
+<li><strong>Native STEP assembly (<code>geometer step-assembly</code>)</strong> — combines self-contained
+STEP files (including direct Part-21 entity grafting via
+<code>preserve_representation: true</code>), analytic cylinders, and analytic spheres
+under rigid or positively scaled 4×4 placements.</li>
+<li><strong>Native GLB assembly (<code>geometer glb-assembly</code>)</strong> — produces a single binary
+glTF 2.0 (<code>.glb</code>) scene in right-handed Y-up metres from textured slabs (PNG
+files or 2D colored face layers rasterized in C++), analytic extrusions,
+cylinders, spheres, and in-process OCCT-tessellated STEP models, with
+verbatim pass-through glTF <code>extras</code> and optional per-primitive Google Draco
+(<code>KHR_draco_mesh_compression</code>).</li>
+</ol>
+<p>All three layers are strictly domain-agnostic: callers lower domain concepts
+into analytic 2D rings, 3D placements, colors/opacities, STEP files, and opaque
+JSON metadata.</p>
+<hr>
+<h2 id="1-analytic-25d-micro-step">1. Analytic 2.5D Micro-STEP</h2>
+<h3 id="rust-geometer-micro-step">Rust (<code>geometer-micro-step</code>)</h3>
+<p>Standalone MIT crate at <code>src/rust/geometer-micro-step</code> with zero runtime
+dependencies (no OCCT, no <code>serde_json</code>).</p>
+<pre><code class="language-rust">use std::path::Path;
+
+use geometer_micro_step::{
+    MicroStepBuildOptions, StepBody, StepExtrusionProfile, StepRing, StepSchema, StepShape2D,
+    write_micro_step,
+};
+
+let outer = StepRing::polygon(vec![[0.0, 0.0], [30.0, 0.0], [30.0, 20.0], [0.0, 20.0]])
+    .expect(&quot;valid closed ring&quot;);
+let body = StepBody::leaf(
+    &quot;slab&quot;,
+    [0.12, 0.42, 0.22],
+    0.0,
+    1.6,
+    vec![StepShape2D::Profile(StepExtrusionProfile {
+        outer,
+        holes: Vec::new(),
+    })],
+);
+write_micro_step(
+    Path::new(&quot;slab.step&quot;),
+    &quot;assembly_root&quot;,
+    &amp;[body],
+    MicroStepBuildOptions {
+        schema: StepSchema::Ap242,
+        ..MicroStepBuildOptions::default()
+    },
+)?;
+</code></pre>
+<h3 id="python-geometermicro_step">Python (<code>geometer.micro_step</code>)</h3>
+<p>Standard-library-only module exported from <code>wn-geometer</code>:</p>
+<pre><code class="language-python">from geometer import micro_step
+
+outer = micro_step.StepRing.from_points([(0.0, 0.0), (30.0, 0.0), (30.0, 20.0), (0.0, 20.0)])
+body = micro_step.StepBody(
+    name=&quot;slab&quot;,
+    color_rgb=(0.12, 0.42, 0.22),
+    z0_mm=0.0,
+    z1_mm=1.6,
+    shapes=(micro_step.StepExtrusionProfile(outer=outer),),
+)
+micro_step.write_micro_step(&quot;slab.step&quot;, model_name=&quot;board&quot;, bodies=[body], schema=&quot;ap242&quot;)
+</code></pre>
+<h3 id="preserved-part-21-grafting-into-step-assembly">Preserved Part-21 Grafting into <code>step-assembly</code></h3>
+<p>When combining a Micro-STEP layered extruded model with external STEP
+parts, set <code>&quot;preserve_representation&quot;: true</code> (with <code>&quot;strip_root&quot;: false</code>) on
+the Micro-STEP definition in the <code>geometer.step_assembly.a0</code> manifest. Geometer
+grafts the Part-21 entity graph directly into the output <code>STEPControl_Writer</code>
+model without round-tripping thousands of planar B-Rep solids through OCCT
+XCAF, preserving exact analytic geometry and styles at minimal time and memory
+cost.</p>
+<hr>
+<h2 id="2-step-assembly-geometer-step-assembly">2. STEP Assembly (<code>geometer step-assembly</code>)</h2>
+<p>Schema: <code>schemas/geometer-step-assembly.a0.schema.json</code></p>
+<h3 id="transform-semantics">Transform Semantics</h3>
+<p>Each occurrence <code>transform</code> is a row-major 4×4 matrix in millimetres acting on
+column vectors, with last row <code>[0, 0, 0, 1]</code>. The upper-left 3×3 matrix must
+decompose cleanly as <code>R * diag(sx, sy, sz)</code> where <code>R</code> is a proper rotation
+(<code>det(R) = +1</code>, orthonormal columns) and <code>sx, sy, sz &gt; 0</code>:</p>
+<ul>
+<li><strong>Rigid (<code>sx = sy = sz = 1</code>):</strong> Placed directly via <code>TopLoc_Location</code>.</li>
+<li><strong>Uniform scale (<code>sx = sy = sz != 1</code>):</strong> Prototype geometry is rescaled once
+per quantized <code>(definition, color, opacity, scale)</code> key using
+<code>XCAFDoc_Editor::RescaleGeometry</code>, keeping hierarchy, colors, and instancing
+intact.</li>
+<li><strong>Anisotropic scale:</strong> Prototype leaf shapes are transformed once per
+quantized scale key via <code>BRepBuilderAPI_GTransform</code>, preserving per-leaf
+colors and sharing the scaled prototype across identically scaled occurrences.</li>
+<li><strong>Shear, zero scale, or reflection (<code>det &lt;= 0</code>):</strong> Rejected with a validation
+error; existing output files are never overwritten on failure.</li>
+</ul>
+<h3 id="python--rust-wrappers">Python &amp; Rust Wrappers</h3>
+<pre><code class="language-python">import geometer
+
+result = geometer.step_assembly(manifest_dict, &quot;output.step&quot;)
+for diag in result.diagnostics:
+    print(diag.code, diag.definition, diag.reason)
+</code></pre>
+<pre><code class="language-rust">use geometer_client::run_step_assembly;
+
+let result = run_step_assembly(&amp;geometer_exe, &amp;manifest_path, &amp;output_path)?;
+</code></pre>
+<hr>
+<h2 id="3-glb-assembly-geometer-glb-assembly">3. GLB Assembly (<code>geometer glb-assembly</code>)</h2>
+<p>Schema: <code>schemas/geometer-glb-assembly.a0.schema.json</code></p>
+<p><code>geometer glb-assembly &lt;manifest.json&gt; &lt;output.glb&gt;</code> converts a CAD-neutral
+manifest in board Z-up millimetres into a single binary glTF 2.0 <code>.glb</code> in
+right-handed Y-up metres (<code>(x, y, z)_mm -&gt; (x, z, -y) * 0.001</code>).</p>
+<h3 id="definition-kinds">Definition Kinds</h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>step</code></td>
+<td>External STEP file tessellated in-process once per unique <code>(definition, color, opacity)</code> key using OCCT <code>BRepMesh_IncrementalMesh</code> + <code>RWMesh_FaceIterator</code>. Supports <code>strip_root</code> and <code>optional: true</code>.</td>
+</tr>
+<tr>
+<td><code>cylinder</code></td>
+<td>Analytic cylinder from <code>z = 0</code> to <code>height_mm</code> (positive or negative) along local Z.</td>
+</tr>
+<tr>
+<td><code>sphere</code></td>
+<td>Analytic sphere centered at the local origin.</td>
+</tr>
+<tr>
+<td><code>extrusion</code></td>
+<td>Triangulated 2.5D prism (<code>z0_mm</code> to <code>z1_mm</code>) built from <code>disk</code>, <code>annulus</code>, or <code>outer</code>/<code>holes</code> rings using <code>mapbox/earcut.hpp</code>. Ideal for geometry-mode surface features.</td>
+</tr>
+<tr>
+<td><code>textured_slab</code></td>
+<td>Multi-section slab with solid edge walls, optional semi-transparent <code>caps</code>, and UV-mapped top/bottom face textures supplied either as external PNG files (<code>png</code>) or as 2D colored face layers (<code>background</code> + <code>layers</code>) rasterized in C++ with 2×2 subpixel anti-aliasing and encoded via LodePNG.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="per-primitive-google-draco-compression">Per-Primitive Google Draco Compression</h3>
+<p>Setting <code>&quot;compression&quot;: &quot;draco&quot;</code> compresses every mesh primitive with vendored
+Google Draco (<code>KHR_draco_mesh_compression</code>) while preserving:</p>
+<ul>
+<li><strong>Exact float32 vertex positions</strong> (<code>quantization = 0</code>) so thin stacked layers
+and seated component bases never shift or z-fight.</li>
+<li><strong>glTF node/mesh instancing</strong> — repeated occurrences share one compressed
+glTF mesh definition.</li>
+<li><strong>Uncompressed PNG face textures</strong> — embedded PNG images remain untouched in
+their own <code>bufferView</code> entries.</li>
+</ul>
+<p>Consumers that load Draco-compressed GLBs in Three.js must attach a
+<code>DRACOLoader</code> to <code>GLTFLoader</code>; <code>&quot;compression&quot;: &quot;plain&quot;</code> requires only
+<code>GLTFLoader</code>.</p>
+<h3 id="pass-through-gltf-extras">Pass-Through glTF <code>extras</code></h3>
+<p>Both the manifest root and individual occurrences accept an opaque JSON object
+<code>&quot;extras&quot;</code>. Geometer copies these objects verbatim onto <code>scenes[0].extras</code> and
+each occurrence's glTF <code>node.extras</code>, allowing downstream viewers and tooling to
+attach arbitrary domain metadata without teaching Geometer about any CAD tool.</p>
+<h3 id="python--rust-wrappers-1">Python &amp; Rust Wrappers</h3>
+<pre><code class="language-python">import geometer
+
+result = geometer.glb_assembly(manifest_dict, &quot;output.glb&quot;)
+for diag in result.diagnostics:
+    print(diag.code, diag.definition, diag.reason)
+</code></pre>
+<pre><code class="language-rust">use geometer_client::run_glb_assembly;
+
+let result = run_glb_assembly(&amp;geometer_exe, &amp;manifest_path, &amp;output_path)?;
+</code></pre>
+
+</main>
+</body>
+</html>

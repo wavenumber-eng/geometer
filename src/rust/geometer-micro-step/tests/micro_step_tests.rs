@@ -101,7 +101,10 @@ fn parse_hex_color_handles_non_ascii_without_panicking() {
     assert_eq!(parse_hex_color(Some("€"), fallback), fallback);
     assert_eq!(parse_hex_color(Some("€€"), fallback), fallback);
     assert_eq!(parse_hex_color(Some("#€€"), fallback), fallback);
-    assert_eq!(parse_hex_color(Some("#f08"), fallback), [1.0, 0.0, 136.0 / 255.0]);
+    assert_eq!(
+        parse_hex_color(Some("#f08"), fallback),
+        [1.0, 0.0, 136.0 / 255.0]
+    );
 }
 
 #[test]
@@ -120,5 +123,8 @@ fn escapes_backslashes_and_apostrophes_in_step_strings() {
     let (step, _) = build_micro_step(r"model\root", &[body], MicroStepBuildOptions::default())
         .expect("build with backslash");
     assert!(step.contains(r"'part\\A''1'"), "missing escaped body name");
-    assert!(step.contains(r"'model\\root'"), "missing escaped model name");
+    assert!(
+        step.contains(r"'model\\root'"),
+        "missing escaped model name"
+    );
 }

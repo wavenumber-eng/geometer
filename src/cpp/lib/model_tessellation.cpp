@@ -1,6 +1,7 @@
 #include "geometer/model_tessellation.h"
 
 #include "model_tessellation_status.h"
+#include "step_read_status.h"
 #include "step_xcaf_root_frame.h"
 
 #include <BRepMesh_Context.hxx>
@@ -16,8 +17,10 @@
 #include <Standard_Failure.hxx>
 #include <TCollection_ExtendedString.hxx>
 #include <TDocStd_Document.hxx>
+#include <TopExp_Explorer.hxx>
 #include <UnitsMethods_LengthUnit.hxx>
 #include <XCAFDoc_DocumentTool.hxx>
+#include <XCAFDoc_ShapeTool.hxx>
 #include <XCAFPrs_DocumentExplorer.hxx>
 
 #include <cmath>
@@ -158,8 +161,38 @@ void collect_meshes(const Handle(TDocStd_Document) & document, std::size_t max_t
             collection->meshes.push_back(face_mesh(face, collection->meshes.size()));
         }
     }
-    if (collection->meshes.empty())
-        throw std::runtime_error("STEP tessellation produced no visible triangle meshes.");
+}
+
+// An empty mesh can mean either authored invisibility or a mesher failure.
+// Only verified invisibility of every source face is a local source omission.
+bool all_surfaces_hidden(const Handle(TDocStd_Document) & document)
+{
+    bool saw_face = false;
+    for (XCAFPrs_DocumentExplorer nodes(document, XCAFPrs_DocumentExplorerFlags_OnlyLeafNodes);
+         nodes.More(); nodes.Next())
+    {
+        const auto& node = nodes.Current();
+        const auto shape = XCAFDoc_ShapeTool::GetShape(node.RefLabel);
+        int count = 0;
+        for (TopExp_Explorer faces(shape, TopAbs_FACE); faces.More(); faces.Next())
+            ++count;
+        if (count == 0)
+            continue;
+        saw_face = true;
+        if (!node.Style.IsVisible())
+            continue;
+        int hidden = 0;
+        for (RWMesh_FaceIterator face(node.RefLabel, node.Location, true, node.Style); face.More();
+             face.Next())
+        {
+            if (face.FaceStyle().IsVisible())
+                return false;
+            ++hidden;
+        }
+        if (hidden != count)
+            return false;
+    }
+    return saw_face;
 }
 } // namespace
 
@@ -181,9 +214,11 @@ int model_tessellation_from_bytes(const unsigned char* data, std::size_t size,
         }
         return code;
     };
-    if (!meshes || !data || size == 0 || size > 268435456)
+    if (!meshes || (!data && size != 0) || size > 268435456)
         return fail(
             1, "STEP tessellation requires nonempty model bytes (at most 256 MiB) and an output.");
+    if (size == 0)
+        return fail(model_tessellation_detail::invalid_model, "Empty STEP model.");
     try
     {
         std::string validated;
@@ -195,7 +230,10 @@ int model_tessellation_from_bytes(const unsigned char* data, std::size_t size,
         reader.SetColorMode(true);
         reader.SetNameMode(true);
         reader.SetMatMode(true);
-        if (reader.ReadStream("memory.step", stream) != IFSelect_RetDone)
+        const auto read = read_step_stream(reader, "memory.step", stream);
+        if (read == StepReadStatus::invalid_model)
+            return fail(model_tessellation_detail::invalid_model, "Invalid STEP model syntax.");
+        if (read != StepReadStatus::ok)
             return fail(1, "Failed reading STEP bytes for tessellation.");
         STEPConstruct_ExternRefs external(reader.Reader().WS());
         external.LoadExternRefs();
@@ -205,14 +243,18 @@ int model_tessellation_from_bytes(const unsigned char* data, std::size_t size,
         Handle(TDocStd_Document) document =
             new TDocStd_Document(TCollection_ExtendedString("XmlOcaf"));
         XCAFDoc_DocumentTool::SetLengthUnit(document, 1.0, UnitsMethods_LengthUnit_Millimeter);
+        if (!reader.NbRootsForTransfer())
+            return fail(model_tessellation_detail::invalid_model,
+                        "STEP contains no transferable geometry.");
         if (!reader.Transfer(document))
             return fail(1, "Failed transferring STEP geometry and colors.");
         if (options.root_placement.value_or(contracts::ModelRootPlacement::strip) ==
             contracts::ModelRootPlacement::strip)
             strip_free_shape_root_locations(document);
         const auto shape = free_shape_compound(document);
-        if (shape.IsNull())
-            return fail(1, "STEP transfer produced no shapes.");
+        if (shape.IsNull() || !TopExp_Explorer(shape, TopAbs_FACE).More())
+            return fail(model_tessellation_detail::invalid_model,
+                        "STEP transfer produced no surface geometry.");
         Handle(BRepMesh_Context) context = new BRepMesh_Context();
         BRepMesh_IncrementalMesh mesher;
         mesher.SetShape(shape);
@@ -249,6 +291,15 @@ int model_tessellation_from_bytes(const unsigned char* data, std::size_t size,
                        "unless allow_partial=true.");
         contracts::MeshCollectionA0 output;
         collect_meshes(document, options.max_triangles.value_or(750000), problems, &output);
+        if (output.meshes.empty())
+        {
+            if (!problems.faces && model_tessellation_detail::meshing_succeeded(true, flags) &&
+                all_surfaces_hidden(document))
+                return fail(model_tessellation_detail::invalid_model,
+                            "STEP has no visible surfaces.");
+            return fail(1,
+                        "STEP tessellation produced no usable triangles for its source surfaces.");
+        }
         if (warnings && problems.faces)
         {
             warnings->push_back(

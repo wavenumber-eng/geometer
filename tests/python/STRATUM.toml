@@ -249,3 +249,17 @@ file = "test_public_exports.py"
 name = "Public Export Completeness And Ergonomics"
 description = "Checks geometer.__all__ and geometer.codecs completeness against the contract catalog, C0 transitive reachability, default-literal dataclasses, unversioned aliases, C0 geometry validation, and legacy A0/B0 deprecation warnings."
 test_case_type = "unit"
+
+[[subtests]]
+id = "PY_039"
+file = "test_micro_step.py"
+name = "Analytic Micro-STEP Writer"
+description = "Checks stdlib-only analytic 2.5D Micro-STEP AP242/AP214 B-Rep, arc edges, transparency, and instanced assembly emission."
+test_case_type = "unit"
+
+[[subtests]]
+id = "PY_040"
+file = "test_assembly_cli.py"
+name = "STEP And GLB Assembly Python Wrappers"
+description = "Checks Python geometer.step_assembly and geometer.glb_assembly wrappers, preserved Micro-STEP graft, non-rigid scaling, Draco compression, glTF extras, and structured rejection diagnostics."
+test_case_type = "integration"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TypeAlias
 
-from . import codecs
+from . import codecs, micro_step
 from ._api import (
     GeometerBatchConfig,
     GeometerBatchResult,
@@ -24,6 +24,12 @@ from ._api import (
     step_to_glb,
     version,
     write_planar_step,
+)
+from ._assembly import (
+    AssemblyDiagnostic,
+    AssemblyResult,
+    glb_assembly,
+    step_assembly,
 )
 from ._contract_runtime import ContractError
 from ._errors import GeometerError
@@ -321,6 +327,8 @@ __all__ = [
     "AnalyticSourceSummaryA0",
     "AnalyticSphere",
     "AnalyticSphereA0",
+    "AssemblyDiagnostic",
+    "AssemblyResult",
     "ClippingLimits",
     "ContractError",
     "Diagnostic",
@@ -539,12 +547,14 @@ __all__ = [
     "encode_contract_json",
     "encode_indexed_triangle_mesh_a0_packet",
     "executable_path",
+    "glb_assembly",
     "hlr_projection_json",
     "mesh_hlr_projection_c0",
     "mesh_illustration",
     "mesh_illustration_c0",
     "mesh_illustration_geometry",
     "mesh_illustration_geometry_c0",
+    "micro_step",
     "model_bounds",
     "model_bounds_json",
     "model_hlr_projection_c0",
@@ -561,6 +571,7 @@ __all__ = [
     "project_model_hlr",
     "project_step_hlr",
     "run_batch",
+    "step_assembly",
     "step_to_glb",
     "version",
     "write_planar_step",

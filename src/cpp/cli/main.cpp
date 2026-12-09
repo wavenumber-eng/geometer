@@ -4,6 +4,8 @@
 #include "projection_cli_options.h"
 #ifndef __EMSCRIPTEN__
 #include "geometer/c_api.h"
+#include "glb_assembly_command.h"
+#include "step_assembly_command.h"
 #endif
 
 #include <rapidjson/document.h>
@@ -1090,6 +1092,16 @@ int main(int argc, char* argv[])
         clean_exit(result);
     }
 
+#ifndef __EMSCRIPTEN__
+    if (std::strcmp(argv[1], "step-assembly") == 0)
+    {
+        clean_exit(step_assembly_command(argc, argv));
+    }
+    if (std::strcmp(argv[1], "glb-assembly") == 0)
+    {
+        clean_exit(glb_assembly_command(argc, argv));
+    }
+#endif
     if (std::strcmp(argv[1], "planar-step") == 0)
     {
         if (argc < 4)

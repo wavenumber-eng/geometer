@@ -25,7 +25,7 @@ def release_version(tag: str) -> str:
 
 
 def helper_asset_name(version: str, platform: str) -> str:
-    """Name the 8-file helper archive: executable, attestation and six licenses."""
+    """Name the 11-file helper archive: executable, attestation and nine licenses."""
 
     if platform not in HELPER_PLATFORMS:
         raise ValueError(f"no helper release asset for platform: {platform}")

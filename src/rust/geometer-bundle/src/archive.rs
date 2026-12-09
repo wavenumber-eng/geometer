@@ -3,10 +3,13 @@
 use sha2::{Digest, Sha256};
 use std::io::{Cursor, Read};
 
-pub const FILES: [&str; 8] = [
+pub const FILES: [&str; 11] = [
     "geometer.build-attestation.json",
     "geometer.exe",
     "licenses/CLIPPER2_LICENSE.txt",
+    "licenses/DRACO_LICENSE.txt",
+    "licenses/EARCUT_LICENSE.txt",
+    "licenses/LODEPNG_LICENSE.txt",
     "licenses/OCCT_LGPL_EXCEPTION.txt",
     "licenses/OCCT_LICENSE_LGPL_21.txt",
     "licenses/RAPIDJSON_LICENSE.txt",
@@ -63,7 +66,7 @@ pub fn decode(bytes: &[u8], platform: Platform) -> Result<Contents, String> {
     let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|error| error.to_string())?;
     if zip.len() != FILES.len() {
         return Err(
-            "Geometer package must contain exactly the helper, receipt and six licenses".into(),
+            "Geometer package must contain exactly the helper, receipt and nine licenses".into(),
         );
     }
     let mut entries = Vec::new();

@@ -1,6 +1,7 @@
 #include "model_tessellation_operation.h"
 #include "geometer/model_tessellation.h"
 #include "geometer/sha256.h"
+#include "model_tessellation_status.h"
 #include "step_media_type.h"
 
 #include <cstdint>
@@ -54,10 +55,13 @@ void execute_model_tessellation(const unsigned char* request, std::size_t size,
     {
         fail(code == 102   ? "geometer.operation.resource_limit_exceeded"
              : code == 103 ? "geometer.contract.external_model_reference"
-                           : "geometer.operation.tessellation_failed",
+             : code == model_tessellation_detail::invalid_model
+                 ? "geometer.contract.invalid_model"
+                 : "geometer.operation.tessellation_failed",
              status.message,
-             code == 103 ? contracts::DiagnosticCategory::contract
-                         : contracts::DiagnosticCategory::operation);
+             (code == 103 || code == model_tessellation_detail::invalid_model)
+                 ? contracts::DiagnosticCategory::contract
+                 : contracts::DiagnosticCategory::operation);
         return;
     }
     std::string json;

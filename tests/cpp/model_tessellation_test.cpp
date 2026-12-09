@@ -1,19 +1,26 @@
 #include "geometer/model_tessellation.h"
+#include "model_tessellation_operation.h"
 #include "model_tessellation_status.h"
 
 #include <BRepBuilderAPI_MakeEdge.hxx>
+#include <BRepPrimAPI_MakeBox.hxx>
+#include <STEPCAFControl_Writer.hxx>
 #include <STEPConstruct_ExternRefs.hxx>
 #include <STEPControl_Reader.hxx>
 #include <STEPControl_Writer.hxx>
 #include <StepBasic_ProductDefinition.hxx>
 #include <StepData_StepModel.hxx>
+#include <TDocStd_Document.hxx>
 #include <UnitsMethods.hxx>
-#include <sstream>
+#include <XCAFDoc_ColorTool.hxx>
+#include <XCAFDoc_DocumentTool.hxx>
+#include <XCAFDoc_ShapeTool.hxx>
 
 #include <cmath>
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <sstream>
 #include <stdexcept>
 #include <vector>
 
@@ -90,11 +97,52 @@ void reject_empty_surface_output()
     geometer::contracts::MeshCollectionA0 meshes;
     geometer::Status status;
     std::vector<std::string> warnings;
-    require(
-        geometer::model_tessellation_from_bytes(reinterpret_cast<const unsigned char*>(data.data()),
-                                                data.size(), {}, &meshes, &status, &warnings) != 0,
-        "partial request accepted no usable faces");
+    require(geometer::model_tessellation_from_bytes(
+                reinterpret_cast<const unsigned char*>(data.data()), data.size(), {}, &meshes,
+                &status, &warnings) == geometer::model_tessellation_detail::invalid_model,
+            "partial request accepted no usable faces");
     require(meshes.meshes.empty() && warnings.empty(), "empty output returned partial success");
+}
+
+void check_typed_invalid_model()
+{
+    const std::string request = R"({"schema":"geometry.model_tessellation.request.a0"})";
+    for (const std::string malformed : {std::string{}, std::string("broken STEP data")})
+    {
+        geometer::OperationExecution execution;
+        const auto* data = reinterpret_cast<const unsigned char*>(malformed.data());
+        geometer::execute_model_tessellation(
+            reinterpret_cast<const unsigned char*>(request.data()), request.size(),
+            {{"model", "model/step", data, malformed.size()}}, &execution);
+        const auto* failure =
+            std::get_if<geometer::contracts::OperationFailureA0>(&execution.outcome);
+        require(failure && failure->diagnostics.size() == 1 &&
+                    failure->diagnostics.front().code == "geometer.contract.invalid_model" &&
+                    failure->diagnostics.front().category ==
+                        geometer::contracts::DiagnosticCategory::contract &&
+                    execution.attachments.empty(),
+                "source model rejection lost its typed diagnostic");
+    }
+}
+
+void reject_entirely_hidden_source()
+{
+    occ::handle<TDocStd_Document> doc = new TDocStd_Document("XmlOcaf");
+    auto tool = XCAFDoc_DocumentTool::ShapeTool(doc->Main());
+    auto label = tool->AddShape(BRepPrimAPI_MakeBox(1.0, 2.0, 3.0).Shape(), false);
+    XCAFDoc_DocumentTool::ColorTool(doc->Main())->SetVisibility(label, false);
+    STEPCAFControl_Writer writer;
+    std::ostringstream source;
+    require(writer.Transfer(doc) && writer.WriteStream(source) == IFSelect_RetDone,
+            "could not create hidden source");
+    const auto data = source.str();
+    require(data.find("INVISIBILITY") != std::string::npos, "fixture has no authored visibility");
+    geometer::contracts::MeshCollectionA0 meshes;
+    geometer::Status status;
+    require(geometer::model_tessellation_from_bytes(
+                reinterpret_cast<const unsigned char*>(data.data()), data.size(), {}, &meshes,
+                &status) == geometer::model_tessellation_detail::invalid_model,
+            "hidden source lost local diagnostic");
 }
 
 struct RestoreUnits
@@ -181,6 +229,8 @@ int main()
         check_status_policy();
         check_partial_connector();
         reject_empty_surface_output();
+        check_typed_invalid_model();
+        reject_entirely_hidden_source();
         check_unit_independence();
         reject_external_reference();
     }

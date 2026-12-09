@@ -67,7 +67,7 @@ def qualify_helper(executable: Path, platform: str) -> dict[str, Any]:
 
 
 def helper_files(executable: Path, platform: str) -> list[tuple[Path, str]]:
-    """Return the exact helper closure: executable, its attestation and the six licenses."""
+    """Return the exact helper closure: executable, its attestation and its license notices."""
 
     attestation = sidecar_path(executable)
     files = [(executable, executable.name), (attestation, attestation.name)]

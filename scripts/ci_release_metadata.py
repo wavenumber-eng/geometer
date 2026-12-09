@@ -92,10 +92,19 @@ def check_surfaces() -> None:
         rust_version = tomllib.load(handle)["package"]["version"]
     with (ROOT / "src" / "rust" / "geometer-sys" / "Cargo.toml").open("rb") as handle:
         rust_sys_version = tomllib.load(handle)["package"]["version"]
+    with (ROOT / "src" / "rust" / "geometer-micro-step" / "Cargo.toml").open("rb") as handle:
+        rust_micro_step_version = tomllib.load(handle)["package"]["version"]
     with (ROOT / "src" / "rust" / "geometer-client" / "Cargo.lock").open("rb") as handle:
         lock = tomllib.load(handle)
     rust_lock_version = next(
         package["version"] for package in lock["package"] if package["name"] == "geometer-client"
+    )
+    with (ROOT / "src" / "rust" / "geometer-micro-step" / "Cargo.lock").open("rb") as handle:
+        micro_step_lock = tomllib.load(handle)
+    rust_micro_step_lock_version = next(
+        package["version"]
+        for package in micro_step_lock["package"]
+        if package["name"] == "geometer-micro-step"
     )
     with (ROOT / "docs" / "contracts" / "promotion-manifest.toml").open("rb") as handle:
         manifest_abi = str(tomllib.load(handle)["c_abi"]["generation"])
@@ -107,7 +116,9 @@ def check_surfaces() -> None:
         "src/ts/geometer/package.json": ts_version,
         "src/rust/geometer-client/Cargo.toml": rust_version,
         "src/rust/geometer-sys/Cargo.toml": rust_sys_version,
+        "src/rust/geometer-micro-step/Cargo.toml": rust_micro_step_version,
         "src/rust/geometer-client/Cargo.lock": rust_lock_version,
+        "src/rust/geometer-micro-step/Cargo.lock": rust_micro_step_lock_version,
     }
     mismatches = [f"{path}={actual}" for path, actual in observed.items() if actual != version]
     mismatches.extend(

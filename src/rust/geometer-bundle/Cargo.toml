@@ -1,6 +1,6 @@
 [package]
 name = "geometer-bundle"
-version = "2026.12.4"
+version = "2026.12.9"
 edition = "2024"
 rust-version = "1.89"
 description = "Bounded Geometer archive admission and digest-addressed executable materialization"

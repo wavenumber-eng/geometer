@@ -12,8 +12,10 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "src" / "rust" / "geometer-client" / "Cargo.toml"
+MICRO_STEP_MANIFEST = ROOT / "src" / "rust" / "geometer-micro-step" / "Cargo.toml"
 TEST_PROFILE = os.environ.get("GEOMETER_TEST_PROFILE", "all")
 PRODUCTION_TEST_TARGETS = (
+    "assembly_commands",
     "contract_vectors",
     "external_process",
     "failure_paths",
@@ -61,6 +63,23 @@ def test_rust_format_lint_and_live_conformance() -> None:
             "disk-cache",
         )
     run(*WN_DEV_STD, "audit", str(MANIFEST.parent), "--scope", "language")
+
+
+def test_micro_step_crate_format_lint_and_tests() -> None:
+    run("cargo", "fmt", "--manifest-path", str(MICRO_STEP_MANIFEST), "--all", "--", "--check")
+    run(
+        "cargo",
+        "clippy",
+        "--manifest-path",
+        str(MICRO_STEP_MANIFEST),
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings",
+    )
+    run("cargo", "test", "--manifest-path", str(MICRO_STEP_MANIFEST), "--locked")
+    run(*WN_DEV_STD, "audit", str(MICRO_STEP_MANIFEST.parent), "--scope", "language")
 
 
 def test_clean_staged_source_consumer_runs_illustration_ipc(tmp_path: Path) -> None:

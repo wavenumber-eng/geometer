@@ -49,10 +49,17 @@ Maximum accepted output: 2,000,000 triangles (or the lower requested cap),
 2,000,000 vertices across the collection, 65,536 meshes/leaf occurrences and
 256 MiB serialized mesh JSON. Transport envelopes allow 32 MiB; mesh payloads
 use the existing bounded attachment path. Incomplete work, cancellation, stale/unknown status flags and no usable
-visible triangles reject the call even with partial output enabled. Malformed
-STEP and limit errors are operation failures, and the persistent process can
-service the next call. Strict mode (`allow_partial=false`) also rejects local
+visible triangles reject the call even with partial output enabled. The
+persistent process can service the next call. Strict mode (`allow_partial=false`) also rejects local
 face failures and identifies native flags and problematic-face counts.
+The typed operation reports `geometer.contract.invalid_model` for empty data,
+confirmed STEP syntax rejection, absence of transferable roots or source
+surfaces, and verified source invisibility. Ambiguous transfer failures and
+failed meshing of existing surfaces are execution failures. Models referring to other STEP files report
+`geometer.contract.external_model_reference`. Native reader exceptions,
+interrupted meshing and other execution failures remain
+`geometer.operation.tessellation_failed`. Resource limits retain their own
+operation diagnostic.
 While serving IPC, OCCT diagnostics go to stderr, never the binary stdout stream.
 
 These are input/output acceptance limits, **not a hard peak-memory or CPU bound

@@ -24,7 +24,7 @@ ROWS = [
     (
         "`packages/geometer-<platform>.zip`",
         "Qualified helper package for bundling",
-        "The exact archive (executable, attestation and six licenses) that alx's `dependencies/geometer-<platform>.release.json` pins, embedded by `appz build pcbe` and alx. Windows is the static-CRT (`/MT`) executable from `scripts/appz_build.py`; the public `native/windows-x64/` executable is `/MD`.",
+        "The exact archive (executable, attestation and nine licenses) that alx's `dependencies/geometer-<platform>.release.json` pins, embedded by `appz build pcbe` and alx. Windows is the static-CRT (`/MT`) executable from `scripts/appz_build.py`; the public `native/windows-x64/` executable is `/MD`.",
     ),
     (
         "`wasm/geometer.browser-build-attestation.json`",

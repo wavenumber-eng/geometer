@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wavenumber-eng/geometer/schemas/geometer-step-assembly.a0.schema.json",
+  "title": "Geometer STEP Assembly Manifest A0",
+  "description": "CAD-neutral manifest for `geometer step-assembly <manifest.json> <output.step>`. Combines self-contained STEP models (including preserved Micro-STEP representations) and analytic cylinders/spheres with instanced 4x4 affine placements (rigid rotation + optional positive scale).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "name", "protocol", "definitions", "occurrences"],
+  "properties": {
+    "schema": {
+      "const": "geometer.step_assembly.a0"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Top-level assembly product name."
+    },
+    "protocol": {
+      "type": "string",
+      "enum": ["ap242", "ap214"],
+      "description": "ISO 10303-21 STEP application protocol."
+    },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Definition"
+      }
+    },
+    "occurrences": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Occurrence"
+      }
+    }
+  },
+  "$defs": {
+    "Rgb": {
+      "type": "array",
+      "description": "Normalized sRGB color triple [r, g, b] in 0..1.",
+      "prefixItems": [
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 }
+      ],
+      "minItems": 3,
+      "items": false
+    },
+    "Transform4x4": {
+      "type": "array",
+      "description": "Row-major 4x4 affine matrix in millimetres acting on column vectors. Last row must be [0,0,0,1]; upper-left 3x3 must have orthogonal columns with positive scales and positive determinant (rigid rotation with optional positive scale).",
+      "items": { "type": "number" },
+      "minItems": 16,
+      "maxItems": 16
+    },
+    "Definition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "step", "strip_root"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "step": { "type": "string", "minLength": 1, "description": "Path to a STEP file, resolved relative to the manifest directory." },
+            "strip_root": { "type": "boolean", "description": "When true, strip the imported STEP's root placement/assembly wrapper." },
+            "optional": { "type": "boolean", "default": false, "description": "When true, unreadable STEP models emit a JSON stderr diagnostic and are omitted instead of failing the assembly." },
+            "preserve_representation": { "type": "boolean", "default": false, "description": "Graft the Part-21 entity graph directly without OCCT XCAF re-serialization (preserves SURFACE_STYLE_TRANSPARENT and instancing; requires strip_root=false and optional=false)." }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "radius_mm", "height_mm"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "kind": { "const": "cylinder" },
+            "radius_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "height_mm": { "type": "number", "not": { "const": 0 }, "description": "Signed cylinder extrusion height in millimetres along +Z/-Z spanning [min(0, height_mm), max(0, height_mm)]." },
+            "color": { "$ref": "#/$defs/Rgb" },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "optional": { "type": "boolean", "default": false }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "radius_mm"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "kind": { "const": "sphere" },
+            "radius_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "color": { "$ref": "#/$defs/Rgb" },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "optional": { "type": "boolean", "default": false }
+          }
+        }
+      ]
+    },
+    "Occurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["definition", "name", "transform"],
+      "properties": {
+        "definition": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "group": { "type": "string", "minLength": 1 },
+        "transform": { "$ref": "#/$defs/Transform4x4" },
+        "color": { "$ref": "#/$defs/Rgb" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

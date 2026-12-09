@@ -134,6 +134,7 @@
     "guides/docs/contracts/public-entrypoints.html",
     "guides/docs/contracts/typespec-toolchain.html",
     "guides/docs/design/README.html",
+    "guides/docs/design/assembly-and-micro-step.html",
     "guides/docs/design/assets/fonts/JetBrainsMono/README.html",
     "guides/docs/design/binary-formats.html",
     "guides/docs/design/c-abi.html",

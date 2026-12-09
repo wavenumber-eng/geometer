@@ -52,10 +52,17 @@ describe only the meshes actually returned.</p>
 2,000,000 vertices across the collection, 65,536 meshes/leaf occurrences and
 256 MiB serialized mesh JSON. Transport envelopes allow 32 MiB; mesh payloads
 use the existing bounded attachment path. Incomplete work, cancellation, stale/unknown status flags and no usable
-visible triangles reject the call even with partial output enabled. Malformed
-STEP and limit errors are operation failures, and the persistent process can
-service the next call. Strict mode (<code>allow_partial=false</code>) also rejects local
+visible triangles reject the call even with partial output enabled. The
+persistent process can service the next call. Strict mode (<code>allow_partial=false</code>) also rejects local
 face failures and identifies native flags and problematic-face counts.
+The typed operation reports <code>geometer.contract.invalid_model</code> for empty data,
+confirmed STEP syntax rejection, absence of transferable roots or source
+surfaces, and verified source invisibility. Ambiguous transfer failures and
+failed meshing of existing surfaces are execution failures. Models referring to other STEP files report
+<code>geometer.contract.external_model_reference</code>. Native reader exceptions,
+interrupted meshing and other execution failures remain
+<code>geometer.operation.tessellation_failed</code>. Resource limits retain their own
+operation diagnostic.
 While serving IPC, OCCT diagnostics go to stderr, never the binary stdout stream.</p>
 <p>These are input/output acceptance limits, <strong>not a hard peak-memory or CPU bound
 inside OCCT</strong>. STEP transfer and meshing precede output validation; generated

@@ -46,6 +46,22 @@ target_link_libraries(geometer_planar_step_test PRIVATE geometer_lib)
 
 add_test(NAME geometer_planar_step_test COMMAND geometer_planar_step_test)
 
+if(NOT EMSCRIPTEN)
+    add_executable(geometer_step_assembly_test step_assembly_test.cpp)
+    target_link_libraries(geometer_step_assembly_test PRIVATE geometer_lib)
+    add_test(NAME geometer_step_assembly_test COMMAND geometer_step_assembly_test
+        "${CMAKE_SOURCE_DIR}/tests/fixtures/step/generated_topology/generated_fused_slab.step")
+    add_test(NAME geometer_step_assembly_cli_test COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/step_assembly_cli.py" "$<TARGET_FILE:geometer>")
+    add_executable(geometer_glb_assembly_test glb_assembly_test.cpp)
+    target_include_directories(geometer_glb_assembly_test PRIVATE
+        ${CMAKE_SOURCE_DIR}/third_party/draco/src
+    )
+    target_link_libraries(geometer_glb_assembly_test PRIVATE geometer_lib)
+    add_test(NAME geometer_glb_assembly_test COMMAND geometer_glb_assembly_test
+        "${CMAKE_SOURCE_DIR}/tests/fixtures/step/embedded_models/SOT-23.STEP")
+endif()
+
 function(configure_geometer_fixture_test target_name)
     if(EMSCRIPTEN)
         target_compile_definitions(${target_name} PRIVATE
@@ -405,6 +421,9 @@ if(WIN32 AND OpenCASCADE_BINARY_DIR)
     set_tests_properties(
         geometer_planar_solve_test
         geometer_planar_step_test
+        geometer_step_assembly_test
+        geometer_step_assembly_cli_test
+        geometer_glb_assembly_test
         geometer_model_bounds_test
         geometer_model_tessellation_test
         geometer_model_illustration_native_test

@@ -10,6 +10,7 @@ readiness. Build and demo procedures live in [developer documentation](../develo
 - [Interface policy and versioning](interface-policy.md)
 - [Standard STEP media types](../geometer/adr/geometer-adr-020-standard-step-media-types.md)
 - [STEP geometry](step-geometry.md) and [planar geometry](planar-geometry.md)
+- [Assembly export, Micro-STEP, and Draco GLB](assembly-and-micro-step.md)
 - [Colored model tessellation A0](model-tessellation-a0.md)
 - [Native mesh illustration and STEP-to-SVG examples](mesh-illustration-native.md)
 - [One-pass model and analytic illustration](model-illustration-a0.md)

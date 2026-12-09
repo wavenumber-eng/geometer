@@ -20,6 +20,10 @@ void print_usage()
                  "  step-project-hlr <input.step> <output.json> Emit HLR projection JSON\n"
                  "  step-project-svg <input.step> <output.svg>  Emit HLR projection SVG\n"
                  "  planar-step <request.json> <output.step>    Emit exact planar STEP\n"
+#ifndef __EMSCRIPTEN__
+                 "  step-assembly <assembly.json> <output.step> Emit a placed STEP assembly\n"
+                 "  glb-assembly <assembly.json> <output.glb>   Emit a placed GLB assembly\n"
+#endif
                  "  run <request.json> <response.json>          Run JSON batch jobs\n"
                  "  init-request <request.json> --step <path>   Write a starter JSON request\n"
                  "  planar-batch-solve <request.bin> <response.bin>\n"

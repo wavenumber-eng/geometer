@@ -4,6 +4,19 @@ All notable changes to geometer are documented here.
 
 ## [Unreleased]
 
+## [2026.12.9] - 2026-12-09
+
+### Added
+
+- `geometer step-assembly` (`geometer.step_assembly.a0`) writes a named AP214 or AP242 assembly from STEP files and analytic cylinders/spheres with positive uniform or anisotropic scaling. Repeated placements with the same definition and appearance share their geometry, and aligned models can graft their Part-21 representation directly (`preserve_representation`) without OCCT XCAF re-serialization.
+- `geometer glb-assembly` (`geometer.glb_assembly.a0`) writes a Y-up binary glTF 2.0 scene from STEP models, analytic cylinders/spheres/extrusions, and multi-section textured slabs with an in-process C++ 2D scanline PNG rasterizer (`lodepng`), `earcut.hpp` triangulation, per-primitive vendored Google Draco 1.5.7 mesh compression (`KHR_draco_mesh_compression`), and verbatim glTF `extras` pass-through.
+- Added MIT-licensed zero-dependency Rust crate `geometer-micro-step` and stdlib-only Python module `geometer.micro_step` for analytic 2.5D AP242/AP214 Micro-STEP emission with `SURFACE_STYLE_TRANSPARENT` and canonical instancing.
+- Exposed `geometer.step_assembly`, `geometer.glb_assembly`, and `geometer.micro_step` in `wn-geometer`, plus `run_step_assembly` and `run_glb_assembly` in `geometer-client`.
+
+### Changed
+
+- Expanded release artifact third-party license closure from six to nine notices to include vendored Draco (`DRACO_LICENSE.txt`), earcut.hpp (`EARCUT_LICENSE.txt`), and LodePNG (`LODEPNG_LICENSE.txt`).
+
 ## [2026.12.4] - 2026-12-04
 
 ### Added

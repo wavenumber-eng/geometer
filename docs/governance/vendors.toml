@@ -33,3 +33,39 @@ owner = "geometer-native"
 update_command = "refresh from the pinned RapidJSON release and reapply the governed OCCT compatibility patch"
 paths = ["third_party/rapidjson/**"]
 consumers = ["scripts/build_occt.py", "scripts/build_wasm.py", "occt-gltf-export"]
+
+[[vendors]]
+id = "draco"
+kind = "source"
+name = "Google Draco"
+upstream_url = "https://github.com/google/draco"
+version = "1.5.7"
+license = "Apache-2.0"
+owner = "geometer-native"
+update_command = "refresh core mesh encoder/decoder sources from the pinned Draco tag and regenerate third_party/draco/sources.cmake"
+paths = ["third_party/draco/**"]
+consumers = ["src/cpp/lib/CMakeLists.txt", "native-glb-assembly"]
+
+[[vendors]]
+id = "earcut"
+kind = "source"
+name = "Mapbox earcut.hpp"
+upstream_url = "https://github.com/mapbox/earcut.hpp"
+version = "2.2.4"
+license = "ISC"
+owner = "geometer-native"
+update_command = "refresh include/mapbox/earcut.hpp from the pinned earcut.hpp release tag"
+paths = ["third_party/earcut/**"]
+consumers = ["src/cpp/lib/CMakeLists.txt", "native-glb-assembly"]
+
+[[vendors]]
+id = "lodepng"
+kind = "source"
+name = "LodePNG"
+upstream_url = "https://github.com/lvandeve/lodepng"
+version = "17d08dd26cac4d63f43af217ebd70318bfb8189c"
+license = "Zlib"
+owner = "geometer-native"
+update_command = "refresh lodepng.h and lodepng.cpp from the pinned LodePNG commit"
+paths = ["third_party/lodepng/**"]
+consumers = ["src/cpp/lib/CMakeLists.txt", "native-glb-assembly"]

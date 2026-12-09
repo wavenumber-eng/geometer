@@ -49,6 +49,7 @@ set(GEOMETER_LIB_SOURCES
     projection_options_json.cpp
     sha256.cpp
     step_media_type.cpp
+    step_read_status.cpp
     step_to_glb.cpp
     step_to_glb_options_json.cpp
     step_xcaf_root_frame.cpp
@@ -62,7 +63,18 @@ set(GEOMETER_LIB_SOURCES
 )
 
 if(NOT EMSCRIPTEN)
+    include(${CMAKE_SOURCE_DIR}/third_party/draco/sources.cmake)
     list(APPEND GEOMETER_LIB_SOURCES
+        glb_assembly.cpp
+        glb_assembly_mesh.cpp
+        glb_assembly_raster.cpp
+        glb_assembly_request.cpp
+        step_assembly.cpp
+        step_assembly_preserved.cpp
+        step_assembly_request.cpp
+        step_assembly_shuo.cpp
+        ${CMAKE_SOURCE_DIR}/third_party/lodepng/lodepng.cpp
+        ${GEOMETER_DRACO_SOURCES}
         ipc_a0_frame.cpp
         ipc_a0_server.cpp
         native_operation_execution_gate.cpp
@@ -162,6 +174,13 @@ function(configure_geometer_native_target target_name)
         ${CMAKE_SOURCE_DIR}/third_party/rapidjson/include
         ${CMAKE_SOURCE_DIR}/third_party/clipper2/include
     )
+    if(NOT EMSCRIPTEN)
+        target_include_directories(${target_name} PRIVATE
+            ${CMAKE_SOURCE_DIR}/third_party/draco/src
+            ${CMAKE_SOURCE_DIR}/third_party/earcut/include
+            ${CMAKE_SOURCE_DIR}/third_party/lodepng
+        )
+    endif()
 
     # The XCAF persistence tests instantiate OCCT presentation classes directly.
     set(toolkits ${GEOMETER_OCCT_LINK_LIBS}

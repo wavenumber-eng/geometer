@@ -1,5 +1,6 @@
 //! Generated Geometer contracts with executable and static native clients.
 
+pub mod assembly;
 mod backend;
 pub mod client;
 mod client_lifecycle;
@@ -26,6 +27,7 @@ mod session_validation;
 mod step_media_type;
 mod tessellation;
 
+pub use assembly::{AssemblyDiagnostic, AssemblyOutput, run_glb_assembly, run_step_assembly};
 pub use client::{
     GeometerClient, GeometerClientError, OperationCall, OperationOutcome, OperationResponse,
     Welcome,

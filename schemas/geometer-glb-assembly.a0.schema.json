@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wavenumber-eng/geometer/schemas/geometer-glb-assembly.a0.schema.json",
+  "title": "Geometer GLB Assembly Manifest A0",
+  "description": "CAD-neutral manifest for `geometer glb-assembly <manifest.json> <output.glb>`. Builds a single binary glTF 2.0 scene in Y-up metres from analytic 2.5D extrusions, textured slabs (from pre-rendered PNGs or 2D colored face layers rasterized in C++), analytic cylinders/spheres, and STEP models tessellated in-process once per definition, with optional per-primitive Draco compression and pass-through glTF extras.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "name", "definitions", "occurrences"],
+  "properties": {
+    "schema": {
+      "const": "geometer.glb_assembly.a0"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "glTF scene name."
+    },
+    "compression": {
+      "type": "string",
+      "enum": ["plain", "draco"],
+      "default": "plain",
+      "description": "Mesh primitive compression. Draco uses KHR_draco_mesh_compression per primitive while preserving glTF node instancing and embedded PNG textures."
+    },
+    "extras": {
+      "type": "object",
+      "description": "Opaque JSON object copied verbatim onto scenes[0].extras."
+    },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Definition"
+      }
+    },
+    "occurrences": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Occurrence"
+      }
+    }
+  },
+  "$defs": {
+    "Point2Mm": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "items": false
+    },
+    "Rgb": {
+      "type": "array",
+      "description": "Normalized sRGB color triple [r, g, b] in 0..1 (converted to linear RGB for glTF baseColorFactor).",
+      "prefixItems": [
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 }
+      ],
+      "minItems": 3,
+      "items": false
+    },
+    "Rgba": {
+      "type": "array",
+      "description": "Normalized sRGB color + alpha [r, g, b, a] in 0..1.",
+      "prefixItems": [
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 }
+      ],
+      "minItems": 4,
+      "items": false
+    },
+    "RingSegment": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["center", "clockwise"],
+          "properties": {
+            "center": { "$ref": "#/$defs/Point2Mm" },
+            "clockwise": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "AnalyticRing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["points"],
+      "properties": {
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/Point2Mm" }
+        },
+        "segs": {
+          "type": "array",
+          "description": "Optional per-edge segment descriptors matching points length; omit for pure straight-line polygons.",
+          "items": { "$ref": "#/$defs/RingSegment" }
+        }
+      }
+    },
+    "AnalyticShape": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["disk"],
+          "properties": {
+            "disk": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["cx", "cy", "radius"],
+              "properties": {
+                "cx": { "type": "number" },
+                "cy": { "type": "number" },
+                "radius": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["annulus"],
+          "properties": {
+            "annulus": {
+              "type": "object",
+              "description": "Circular ring in millimetres. Runtime requires outer_radius > inner_radius.",
+              "additionalProperties": false,
+              "required": ["cx", "cy", "outer_radius", "inner_radius"],
+              "properties": {
+                "cx": { "type": "number" },
+                "cy": { "type": "number" },
+                "outer_radius": { "type": "number", "exclusiveMinimum": 0 },
+                "inner_radius": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outer"],
+          "properties": {
+            "outer": { "$ref": "#/$defs/AnalyticRing" },
+            "holes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/AnalyticRing" }
+            }
+          }
+        }
+      ]
+    },
+    "UvFrame": {
+      "type": "object",
+      "description": "Orthogonal 2D texture mapping frame in millimetres: (min_x, max_y) maps to UV (0, 0) (image top-left), u = (x - min_x) / width, v = (max_y - y) / height. Both top_texture and bottom_texture use this same un-mirrored top-down XY frame.",
+      "additionalProperties": false,
+      "required": ["min_x", "max_y", "width", "height"],
+      "properties": {
+        "min_x": { "type": "number" },
+        "max_y": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "FaceTextureLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["color", "shapes"],
+      "properties": {
+        "color": { "$ref": "#/$defs/Rgba" },
+        "shapes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AnalyticShape" }
+        }
+      }
+    },
+    "FaceTexture": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["png"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "png": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["background", "layers"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "pixels_per_mm": { "type": "number", "exclusiveMinimum": 0, "default": 40.0 },
+            "max_image_side": { "type": "integer", "minimum": 16, "maximum": 8192, "default": 4096 },
+            "background": { "$ref": "#/$defs/Rgba" },
+            "layers": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/FaceTextureLayer" }
+            }
+          }
+        }
+      ]
+    },
+    "SlabBand": {
+      "type": "object",
+      "description": "Extruded thickness band in millimetres. Runtime requires z1_mm > z0_mm.",
+      "additionalProperties": false,
+      "required": ["z0_mm", "z1_mm", "shapes"],
+      "properties": {
+        "z0_mm": { "type": "number" },
+        "z1_mm": { "type": "number" },
+        "shapes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AnalyticShape" }
+        }
+      }
+    },
+    "SlabSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["edge_color", "slabs"],
+      "properties": {
+        "edge_color": { "$ref": "#/$defs/Rgb" },
+        "slabs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/SlabBand" }
+        }
+      }
+    },
+    "FilmCap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["z_mm", "color", "opacity", "shapes"],
+      "properties": {
+        "z_mm": { "type": "number" },
+        "top": { "type": "boolean", "default": true },
+        "color": { "$ref": "#/$defs/Rgb" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "double_sided": { "type": "boolean", "default": true },
+        "shapes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AnalyticShape" }
+        }
+      }
+    },
+    "Transform4x4": {
+      "type": "array",
+      "description": "Row-major 4x4 affine matrix in right-handed Z-up millimetres acting on column vectors. Last row must be [0,0,0,1]; upper-left 3x3 must have nonzero determinant.",
+      "items": { "type": "number" },
+      "minItems": 16,
+      "maxItems": 16
+    },
+    "Definition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "step", "strip_root"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "step": { "type": "string", "minLength": 1 },
+            "strip_root": { "type": "boolean" },
+            "optional": { "type": "boolean", "default": false }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "radius_mm", "height_mm"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "kind": { "const": "cylinder" },
+            "radius_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "height_mm": { "type": "number", "not": { "const": 0 }, "description": "Signed extrusion height in millimetres along +Z/-Z spanning [min(0, height_mm), max(0, height_mm)]." },
+            "color": { "$ref": "#/$defs/Rgb" },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "optional": { "type": "boolean", "default": false }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "radius_mm"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "kind": { "const": "sphere" },
+            "radius_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "color": { "$ref": "#/$defs/Rgb" },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "optional": { "type": "boolean", "default": false }
+          }
+        },
+        {
+          "type": "object",
+          "description": "2.5D extruded analytic solid. Runtime requires z1_mm > z0_mm.",
+          "additionalProperties": false,
+          "required": ["id", "kind", "z0_mm", "z1_mm", "shapes"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "kind": { "const": "extrusion" },
+            "z0_mm": { "type": "number" },
+            "z1_mm": { "type": "number" },
+            "shapes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/AnalyticShape" }
+            },
+            "color": { "$ref": "#/$defs/Rgb" },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "double_sided": { "type": "boolean", "default": false },
+            "optional": { "type": "boolean", "default": false }
+          }
+        },
+        {
+          "type": "object",
+          "description": "Multi-section slab with rasterized or pre-rendered top/bottom PNG textures. Occurrence-level color and opacity overrides are ignored for textured_slab definitions.",
+          "additionalProperties": false,
+          "required": ["id", "kind", "uv_frame", "top_texture", "bottom_texture", "sections"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "kind": { "const": "textured_slab" },
+            "uv_frame": { "$ref": "#/$defs/UvFrame" },
+            "top_texture": { "$ref": "#/$defs/FaceTexture" },
+            "bottom_texture": { "$ref": "#/$defs/FaceTexture" },
+            "sections": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/SlabSection" }
+            },
+            "caps": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/FilmCap" }
+            },
+            "optional": { "type": "boolean", "default": false }
+          }
+        }
+      ]
+    },
+    "Occurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["definition", "name", "transform"],
+      "properties": {
+        "definition": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "group": { "type": "string", "minLength": 1 },
+        "transform": { "$ref": "#/$defs/Transform4x4" },
+        "color": { "$ref": "#/$defs/Rgb" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "extras": {
+          "type": "object",
+          "description": "Opaque JSON object copied verbatim onto this occurrence's glTF node extras."
+        }
+      }
+    }
+  }
+}

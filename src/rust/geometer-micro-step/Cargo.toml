@@ -1,0 +1,17 @@
+[package]
+name = "geometer-micro-step"
+version = "2026.12.9"
+edition = "2024"
+rust-version = "1.89"
+description = "Zero-dependency pure-Rust analytic 2.5D Micro-STEP AP242/AP214 B-Rep and instanced assembly writer"
+license = "MIT"
+repository = "https://github.com/wavenumber-eng/geometer"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+too_many_arguments = "deny"
+too_many_lines = "deny"
+cognitive_complexity = "deny"
+allow_attributes_without_reason = "deny"

@@ -20,6 +20,9 @@ LICENSE_NAMES = {
     "WN_GEOMETER_LICENSE.txt",
     "THIRD_PARTY_NOTICES.md",
     "CLIPPER2_LICENSE.txt",
+    "DRACO_LICENSE.txt",
+    "EARCUT_LICENSE.txt",
+    "LODEPNG_LICENSE.txt",
     "RAPIDJSON_LICENSE.txt",
     "OCCT_LICENSE_LGPL_21.txt",
     "OCCT_LGPL_EXCEPTION.txt",
@@ -60,7 +63,9 @@ def _helper_closure(path: Path) -> tuple[str, str, bytes]:
             or len(names) != len(set(names))
             or set(names) != {executables[0], attestation.SIDECAR_NAME, *licenses}
         ):
-            raise ValueError("helper archive must contain exactly the executable, its attestation and six licenses")
+            raise ValueError(
+                f"helper archive must contain exactly the executable, its attestation and {len(LICENSE_NAMES)} licenses"
+            )
         executable = executables[0]
         digest = hashlib.sha256(archive.read(executable)).hexdigest()
         return executable, digest, archive.read(attestation.SIDECAR_NAME)

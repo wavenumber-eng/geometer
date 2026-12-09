@@ -4,6 +4,7 @@
 
 namespace geometer::model_tessellation_detail
 {
+constexpr int invalid_model = 104;
 constexpr int successful_flags = IMeshData_ReMesh | IMeshData_Reused;
 constexpr int face_problem_flags = IMeshData_OpenWire | IMeshData_SelfIntersectingWire |
                                    IMeshData_Failure | IMeshData_UnorientedWire |

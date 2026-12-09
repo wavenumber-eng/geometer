@@ -7,6 +7,7 @@ GitHub Pages.
 
 ## Release Archive
 
+- [2026-12-09](2026-12-09.md) (`2026.12.9` — Native STEP/GLB assembly composers, Draco/PNG texture rasterizer, Micro-STEP writers)
 - [2026-12-04](2026-12-04.md) (`2026.12.4` — Complete `C0` client exports, deprecations, unified WASM demos, public Releases docs)
 - [2026-12-03](2026-12-03.md) (`2026.12.3` — Yanked; superseded by `2026.12.4`)
 - [2026-11-22](2026-11-22.md) (`2026.11.22` — Breaking `20261122` ABI, Fast HLR default, Rust worker pool)

@@ -6,6 +6,12 @@ add_executable(
     projection_cli_options.cpp
 )
 target_link_libraries(geometer PRIVATE geometer_lib)
+if(NOT EMSCRIPTEN)
+    target_sources(geometer PRIVATE glb_assembly_command.cpp step_assembly_command.cpp)
+    if(WIN32)
+        target_link_libraries(geometer PRIVATE shell32)
+    endif()
+endif()
 target_include_directories(geometer PRIVATE
     ${CMAKE_SOURCE_DIR}/third_party/rapidjson/include
 )

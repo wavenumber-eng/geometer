@@ -24,6 +24,8 @@ PRODUCTION_VALIDATION_TARGETS = (
     "geometer_indexed_mesh_packet_test",
     "geometer_planar_solve_test",
     "geometer_planar_step_test",
+    "geometer_step_assembly_test",
+    "geometer_glb_assembly_test",
     "geometer_model_bounds_test",
     "geometer_model_tessellation_test",
     "geometer_model_source_cache_test",

@@ -54,7 +54,10 @@ fn format_failure_detail(
 ) -> String {
     let mut parts: Vec<String> = other_lines.to_vec();
     for diag in diagnostics {
-        parts.push(format!("{}: {} ({})", diag.code, diag.definition, diag.reason));
+        parts.push(format!(
+            "{}: {} ({})",
+            diag.code, diag.definition, diag.reason
+        ));
     }
     if !parts.is_empty() {
         return parts.join("; ");

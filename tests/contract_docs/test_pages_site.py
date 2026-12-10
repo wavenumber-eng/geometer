@@ -190,9 +190,18 @@ def _assert_release_pages(site_root: Path) -> None:
         assert "**" not in detail_html, f"Raw ** markdown leaked in {detail_path.name}"
         assert "[<code>" not in detail_html, f"Raw [<code> markdown link leaked in {detail_path.name}"
 
-    rel_1204 = (site_root / "releases" / "2026-12-04.html").read_text(encoding="utf-8").replace("<wbr>", "")
+    rel_1209 = (site_root / "releases" / "2026-12-09.html").read_text(encoding="utf-8").replace("<wbr>", "")
     for snippet in (
         "badge-latest",
+        "step-assembly",
+        "glb-assembly",
+        "geometer-micro-step",
+        "2026.12.9",
+    ):
+        assert snippet in rel_1209, ("releases/2026-12-09.html", snippet)
+
+    rel_1204 = (site_root / "releases" / "2026-12-04.html").read_text(encoding="utf-8").replace("<wbr>", "")
+    for snippet in (
         "badge-deprecated",
         "Deprecations",
         "model_illustration_c0",
